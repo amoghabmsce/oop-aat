@@ -1,0 +1,117 @@
+/**
+ * Campus Connect - Unstyled Functional Skeleton Styles
+ * Structural placeholders that establish grid/flex layout without cosmetic styling.
+ * Intentionally barebones so custom UI can replace this presentation cleanly.
+ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-primary);
+  line-height: var(--line-height-normal);
+}
+
+/* App Shell Skeleton */
+.skeleton-app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.skeleton-navbar {
+  border-bottom: var(--border-width) solid var(--color-border);
+  padding: var(--space-3) var(--space-6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--color-bg-secondary);
+}
+
+.skeleton-nav-brand {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-lg);
+  text-decoration: none;
+  color: var(--color-text-primary);
+}
+
+.skeleton-nav-links {
+  display: flex;
+  gap: var(--space-4);
+  list-style: none;
+}
+
+.skeleton-nav-links a {
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  padding: var(--space-1) var(--space-2);
+}
+
+.skeleton-nav-links a.active {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  border-bottom: 2px solid var(--color-primary);
+}
+
+.skeleton-body {
+  display: flex;
+  flex: 1;
+}
+
+.skeleton-sidebar {
+  width: 240px;
+  border-right: var(--border-width) solid var(--color-border);
+  padding: var(--space-4);
+  background-color: var(--color-bg-secondary);
+}
+
+.skeleton-sidebar-section {
+  margin-bottom: var(--space-6);
+}
+
+.skeleton-sidebar-title {
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+  letter-spacing: 0.05em;
+}
+
+.skeleton-main {
+  flex: 1;
+  padding: var(--space-6);
+}
+
+/* Functional Component Placeholders */
+.skeleton-card {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  background-color: var(--color-bg-primary);
+}
+
+.skeleton-badge {
+  display: inline-block;
+  font-size: var(--font-size-xs);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid var(--color-border);
+  margin-right: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.skeleton-status-banner {
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  background-color: var(--color-bg-tertiary);
+}

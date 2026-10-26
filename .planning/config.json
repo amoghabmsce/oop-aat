@@ -1,0 +1,13 @@
+{
+  "mode": "standard",
+  "workflow": {
+    "discuss": true,
+    "plan": true,
+    "execute": true,
+    "verify": true
+  },
+  "git": {
+    "branch_prefix": "step-",
+    "atomic_commits": true
+  }
+}
