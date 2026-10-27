@@ -10,7 +10,7 @@ Per project prioritization, the focus is lean, high-impact features built step-b
 
 ## Active Phases (Streamlined Build Roadmap)
 
-- [ ] **Phase 0: Repo Setup & Foundation** - Monorepo scaffolding (client/ and server/), .gitignore, .env.example, README, ESLint/Prettier, folder structure, GSD project init, docs skeleton, PDF export script. Localhost development setup.
+- [x] **Phase 0: Repo Setup & Foundation** - Monorepo scaffolding (client/ and server/), .gitignore, .env.example, README, ESLint/Prettier, folder structure, GSD project init, docs skeleton, PDF export script. Localhost development setup.
 - [ ] **Phase 1: Login Page & Auth System** - Register, login, logout, refresh token (httpOnly cookies), password reset flow, protected routes, role guard (student, faculty, admin).
 - [ ] **Phase 2: Home Page & Layout Shell** - Layout shell, navbar/sidebar, design tokens, responsive functional skeleton.
 - [ ] **Phase 3: Profile Page & Niche/Skills Management** - View/edit profile, avatar upload, department, graduation year, and Niche/Skill fields ("Skills I Have / Can Share" and "Skills I Want to Learn").
@@ -114,8 +114,8 @@ The following features are designed in architecture but held to avoid initial fe
 
 | Phase    | Description                            | Status      |
 | -------- | -------------------------------------- | ----------- |
-| Phase 0  | Repo Setup & Foundation (Localhost)    | In Progress |
-| Phase 1  | Login Page & Auth System               | Not started |
+| Phase 0  | Repo Setup & Foundation (Localhost)    | Completed   |
+| Phase 1  | Login Page & Auth System               | In Progress |
 | Phase 2  | Home Page & Layout Shell               | Not started |
 | Phase 3  | Profile Page & Niche/Skills Management | Not started |
 | Phase 4  | Home Feed                              | Not started |

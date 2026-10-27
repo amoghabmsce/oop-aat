@@ -56,8 +56,8 @@ campus-connect/
 Clone the repository and install all dependencies across the workspace:
 
 ```bash
-git clone <repository-url>
-cd "Campus Connect V1"
+git clone https://github.com/amoghabmsce/Campus-Connect.git
+cd "Campus-Connect"
 npm install
 ```
 

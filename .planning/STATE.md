@@ -2,14 +2,15 @@
 
 ## Current Status
 
-- **Current Phase**: Phase 0 (Step 0: Repo Setup & Foundation)
-- **Status**: Completed (Awaiting Approval)
-- **Branch**: `step-0-repo-setup`
-- **Current Goal**: Monorepo scaffolding, localhost configuration, docs skeleton, and PDF export script.
+- **Current Phase**: Phase 1 (Login Page & Auth System)
+- **Status**: In Progress
+- **Branch**: `step-1-auth`
+- **Current Goal**: Implement secure authentication (register, login, logout, refresh token with httpOnly cookies), role-based authorization, and modern auth UI (Login/Register).
 
 ## Phase Execution History
 
 - **Phase 0**: Completed. Initialized repository, created GSD artifacts, scaffolded monorepo (`client/` and `server/`), verified `GET /api/health`, established functional skeleton with `tokens.css`, generated `/docs/CampusConnect.pdf`.
+- **Phase 1**: In Progress. Auth controllers, JWT token cookies, password hashing with bcrypt, role guard, React login/register pages.
 
 ## Blockers & Decisions
 
