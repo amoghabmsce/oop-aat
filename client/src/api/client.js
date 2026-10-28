@@ -2,7 +2,28 @@
  * Base API Client
  * Wraps browser fetch with credentials, JSON handling, and base URL defaults.
  */
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const getApiBase = () => {
+  const envUrl = import.meta.env.VITE_API_URL;
+  if (!envUrl) return '/api';
+  if (
+    typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  ) {
+    try {
+      const parsed = new URL(envUrl);
+      if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
+        parsed.hostname = window.location.hostname;
+        return parsed.toString().replace(/\/$/, '');
+      }
+    } catch {
+      return '/api';
+    }
+  }
+  return envUrl;
+};
+
+const API_BASE = getApiBase();
 
 export async function apiRequest(endpoint, options = {}) {
   const url = `${API_BASE}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;

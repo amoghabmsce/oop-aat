@@ -26,6 +26,8 @@ export function useHealth() {
 
   useEffect(() => {
     fetchHealth();
+    const interval = setInterval(fetchHealth, 10000);
+    return () => clearInterval(interval);
   }, []);
 
   return { health, loading, error, refetch: fetchHealth };

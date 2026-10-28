@@ -41,3 +41,8 @@ Thumbs.db
 .eslintcache
 .cache/
 tmp/
+
+# Design packs & local references
+Downloaded packs/
+campus-connect-dashboard-react-vite/
+profile/

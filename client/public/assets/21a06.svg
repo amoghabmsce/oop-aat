@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="608" height="315" viewBox="0 0 608 315" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Campus island">
+<path d="M0 157L304 0L608 157L304 315L0 157Z" fill="#F0F0DA"/>
+<mask id="stroke0_0_84" fill="white">
+<path d="M0 157L304 0L608 157L304 315L0 157Z"/>
+</mask>
+<path d="M0 157L304 0L608 157L304 315L0 157Z" stroke-width="2" stroke="#ACC9BE" mask="url(#stroke0_0_84)"/>
+</g>
+</svg>

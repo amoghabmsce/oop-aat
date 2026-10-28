@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="35" height="54" viewBox="0 0 35 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Campus tree">
+<ellipse id="Tree shadow" cx="18" cy="47" rx="17" ry="4" fill="#507F62" fill-opacity="0.145098"/>
+<rect id="Trunk" x="13" y="22" width="3" height="26" fill="#818D68"/>
+<path id="Tree crown" d="M15 0L30 35.6585C20 45.4472 10 45.4472 0 35.6585L15 0Z" fill="#8BB49B"/>
+<path id="Shaded crown" d="M14 1L30 34C24.6667 39.3333 19.3333 42.3333 14 43V1Z" fill="#6C9A80"/>
+</g>
+</svg>

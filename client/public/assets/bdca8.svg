@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="120" height="117" viewBox="0 0 120 117" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Campus building">
+<path id="Building shadow" d="M7 85L65 65L120 93L62 117L7 85Z" fill="#336C5D" fill-opacity="0.101961"/>
+<path id="Shaded facade" d="M0 28L54 57V111L0 82V28Z" fill="#B1CDB2"/>
+<path id="Sunlit facade" d="M54 57L108 28V82L54 111V57Z" fill="#FFFCED"/>
+<g id="Roof">
+<path d="M0 28L54 0L108 28L54 57L0 28Z" fill="#6FA293"/>
+<mask id="stroke0_0_22" fill="white">
+<path d="M0 28L54 0L108 28L54 57L0 28Z"/>
+</mask>
+<path d="M0 28L54 0L108 28L54 57L0 28Z" stroke-width="1.4" stroke="#174C49" mask="url(#stroke0_0_22)"/>
+</g>
+<mask id="stroke1_0_22" fill="white">
+<path d="M54 6L11 28L54 50L96 28L54 6Z"/>
+</mask>
+<path id="Roof outline" d="M11 28L54 6L96 28L54 50L11 28Z" stroke-width="2" stroke="white" stroke-opacity="0.458824" mask="url(#stroke1_0_22)"/>
+<path id="Facade windows" d="M9 43L18.8636 47.3636V58.2727L9 53.9091V43ZM30.1364 51.7273L40 56.0909V67L30.1364 62.6364V51.7273ZM9 67L18.8636 71.3636V82.2727L9 77.9091V67ZM30.1364 75.7273L40 80.0909V91L30.1364 86.6364V75.7273Z" fill="#F8F9DF"/>
+<path id="Entrance and windows" d="M66 58L75.8462 54V65L66 69V58ZM88.1538 49L98 46V57L88.1538 61V49ZM73.3846 76L88.1538 70V90L73.3846 97V76Z" fill="#16766D"/>
+</g>
+</svg>
