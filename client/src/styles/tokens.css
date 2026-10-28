@@ -4,6 +4,17 @@
  * Drop-in UI layers can override these tokens or target these variables directly.
  */
 :root {
+  /* Campus Atlas / Teal & Sky Brand Palette */
+  --ink: #103f3b;
+  --teal: #147d72;
+  --teal-dark: #0e655d;
+  --mint: #e4f3ed;
+  --line: #dce7e2;
+  --muted: #647b78;
+  --cream: #f8f8f2;
+  --white: #ffffff;
+  --amber: #b67a28;
+
   /* Color Palette - Neutrals */
   --color-bg-primary: #ffffff;
   --color-bg-secondary: #f8fafc;

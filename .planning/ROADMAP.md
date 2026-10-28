@@ -12,7 +12,7 @@ Per project prioritization, the focus is lean, high-impact features built step-b
 
 - [x] **Phase 0: Repo Setup & Foundation** - Monorepo scaffolding (client/ and server/), .gitignore, .env.example, README, ESLint/Prettier, folder structure, GSD project init, docs skeleton, PDF export script. Localhost development setup.
 - [x] **Phase 1: Login Page & Auth System** - Register, login, logout, refresh token (httpOnly cookies), password reset flow, protected routes, role guard (student, faculty, admin).
-- [ ] **Phase 2: Home Page & Layout Shell** - Layout shell, navbar/sidebar, design tokens, responsive functional skeleton.
+- [x] **Phase 2: Home Page & Layout Shell** - Layout shell, navbar/sidebar, design tokens, responsive functional skeleton.
 - [ ] **Phase 3: Profile Page & Niche/Skills Management** - View/edit profile, avatar upload, department, graduation year, and Niche/Skill fields ("Skills I Have / Can Share" and "Skills I Want to Learn").
 - [ ] **Phase 4: Home Feed** - Chronological campus feed: create posts, view posts, text and links, basic interaction.
 - [ ] **Phase 5: Skill Share (Peer Learning Matcher)** - Search and filter students by niche/skills (matching learner with mentor/peer); view matching candidates; initiate connection/communication.
@@ -115,8 +115,8 @@ The following features are designed in architecture but held to avoid initial fe
 | Phase    | Description                            | Status      |
 | -------- | -------------------------------------- | ----------- |
 | Phase 0  | Repo Setup & Foundation (Localhost)    | Completed   |
-| Phase 1  | Login Page & Auth System               | In Progress |
-| Phase 2  | Home Page & Layout Shell               | Not started |
+| Phase 1  | Login Page & Auth System               | Completed   |
+| Phase 2  | Home Page & Layout Shell               | Completed   |
 | Phase 3  | Profile Page & Niche/Skills Management | Not started |
 | Phase 4  | Home Feed                              | Not started |
 | Phase 5  | Skill Share (Peer Learning Matcher)    | Not started |
