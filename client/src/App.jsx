@@ -16,7 +16,8 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
+          <Route path="/login" element={<LoginPage defaultMode="login" />} />
+          <Route path="/register" element={<LoginPage defaultMode="register" />} />
           <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
           <Route path="/" element={<Layout />}>
             <Route index element={<HomePage />} />

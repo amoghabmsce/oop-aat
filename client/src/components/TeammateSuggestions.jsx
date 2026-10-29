@@ -98,3 +98,4 @@ export default function TeammateSuggestions({ connected = [], onToggleConnect })
     </section>
   );
 }
+

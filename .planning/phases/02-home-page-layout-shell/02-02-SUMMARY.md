@@ -21,3 +21,4 @@ Successfully implemented the interactive Home Page Dashboard view adhering to `0
 ## Verification
 - `npm --prefix client run build` passed with exit code 0.
 - All acceptance criteria satisfied.
+

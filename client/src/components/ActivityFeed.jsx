@@ -72,3 +72,4 @@ export default function ActivityFeed({ posts = [] }) {
     </section>
   );
 }
+
