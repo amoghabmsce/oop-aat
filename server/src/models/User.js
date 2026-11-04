@@ -64,14 +64,66 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    yearOfStudy: {
+      type: String,
+      enum: ['', '1st', '2nd', '3rd', '4th', 'Postgraduate'],
+      default: '',
+    },
     gradYear: {
       type: Number,
       default: null,
+    },
+    username: {
+      type: String,
+      lowercase: true,
+      trim: true,
+    },
+    pronouns: {
+      type: String,
+      enum: ['', 'she/her', 'he/him', 'they/them', 'Other', 'Prefer not to say'],
+      default: '',
+    },
+    cover: {
+      type: String,
+      enum: ['atlas', 'garden', 'sky'],
+      default: 'atlas',
+    },
+    headline: {
+      type: String,
+      maxlength: 80,
+      default: '',
+    },
+    location: {
+      type: String,
+      maxlength: 60,
+      default: '',
     },
     bio: {
       type: String,
       maxlength: [300, 'Bio cannot exceed 300 characters'],
       default: '',
+    },
+    interests: {
+      type: [String],
+      default: [],
+    },
+    skillsITeach: {
+      type: [String],
+      default: undefined,
+    },
+    skillsIWantToLearn: {
+      type: [String],
+      default: undefined,
+    },
+    availabilityStatus: {
+      type: String,
+      enum: ['', 'Open to collaborate', 'Looking for a team', 'Busy'],
+      default: '',
+    },
+    avatarKey: {
+      type: String,
+      default: '',
+      select: false,
     },
     skillsToShare: {
       type: [String],
@@ -92,6 +144,14 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+  }
+);
+
+userSchema.index(
+  { username: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { username: { $type: 'string' } },
   }
 );
 

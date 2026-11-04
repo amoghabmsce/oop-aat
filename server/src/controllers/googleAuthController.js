@@ -5,14 +5,95 @@ import {
   generateAccessToken,
   generateRefreshToken,
   setTokenCookies,
+  verifyAccessToken,
+  verifyRefreshToken,
 } from '../utils/token.js';
+import OAuthAttempt from '../models/OAuthAttempt.js';
+import {
+  clearOAuthStateCookie,
+  decryptOAuthState,
+  encryptOAuthState,
+  oauthCookieOptions,
+  OAUTH_BOOT_ID,
+  OAUTH_STATE_MAX_AGE,
+  OAUTH_STATE_COOKIE,
+  validateOAuthStateConfig,
+} from '../utils/oauthState.js';
 import { isEmailAdmin } from '../utils/adminCheck.js';
+import { DEPARTMENTS } from '../../../shared/constants/departments.js';
+import { sanitizePlainText } from '../utils/profileValidation.js';
+
+const STUDY_YEARS = ['1st', '2nd', '3rd', '4th', 'Postgraduate'];
 
 const getRedirectUri = () => {
   return (
     process.env.GOOGLE_REDIRECT_URI ||
-    `${process.env.CLIENT_URL || 'http://localhost:5173'}/auth/google/callback`
+    `${process.env.SERVER_URL || 'http://localhost:5000'}/api/auth/google/callback`
   );
+};
+
+const getFrontendUrl = () => process.env.CLIENT_URL || 'http://localhost:5173';
+
+const sanitizeReturnTo = (value) => {
+  if (
+    typeof value !== 'string' ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    value.includes('\\') ||
+    value.length > 2048
+  ) {
+    return '/';
+  }
+  try {
+    const url = new URL(value, getFrontendUrl());
+    if (url.origin !== new URL(getFrontendUrl()).origin) return '/';
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return '/';
+  }
+};
+
+const redirectToFrontend = (res, returnTo = '/') =>
+  res.redirect(302, new URL(sanitizeReturnTo(returnTo), getFrontendUrl()).toString());
+
+const redirectToLogin = (res, errorCode) => {
+  const loginUrl = new URL('/login', getFrontendUrl());
+  loginUrl.searchParams.set('error', errorCode);
+  return res.redirect(302, loginUrl.toString());
+};
+
+const findAuthenticatedUser = async (req) => {
+  let userId;
+  let fromRefreshToken = false;
+  const accessToken = req.cookies?.accessToken;
+  if (accessToken) {
+    try {
+      userId = verifyAccessToken(accessToken).id;
+    } catch {
+      userId = undefined;
+    }
+  }
+
+  const refreshToken = req.cookies?.refreshToken;
+  if (!userId && refreshToken) {
+    try {
+      userId = verifyRefreshToken(refreshToken).id;
+      fromRefreshToken = true;
+    } catch {
+      userId = undefined;
+    }
+  }
+  if (!userId) return null;
+
+  const user = await User.findById(userId).select('+refreshToken');
+  if (
+    !user ||
+    user.status !== 'active' ||
+    (fromRefreshToken && user.refreshToken !== refreshToken)
+  ) {
+    return null;
+  }
+  return user;
 };
 
 const getOAuthClient = () => {
@@ -33,6 +114,7 @@ const getOAuthClient = () => {
  */
 export const startGoogleAuth = async (req, res, next) => {
   try {
+    validateOAuthStateConfig();
     const clientId = process.env.GOOGLE_CLIENT_ID;
     if (!clientId) {
       return res.status(500).json({
@@ -46,6 +128,22 @@ export const startGoogleAuth = async (req, res, next) => {
 
     // 1. Generate cryptographic random state to prevent CSRF
     const state = crypto.randomBytes(24).toString('hex');
+    const department = String(req.query.department || '').trim();
+    const yearOfStudy = String(req.query.yearOfStudy || '').trim();
+    const returnTo = sanitizeReturnTo(req.query.returnTo);
+    const hasSignupData = Boolean(department || yearOfStudy);
+    if (
+      hasSignupData &&
+      (!DEPARTMENTS.includes(department) || !STUDY_YEARS.includes(yearOfStudy))
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: 'AUTH_SIGNUP_PROFILE_REQUIRED',
+          message: 'Choose a valid department and year of study before signing up.',
+        },
+      });
+    }
 
     // 2. Generate PKCE code_verifier (high-entropy cryptographic random string)
     const codeVerifier = crypto.randomBytes(32).toString('base64url');
@@ -56,15 +154,22 @@ export const startGoogleAuth = async (req, res, next) => {
       .update(codeVerifier)
       .digest('base64url');
 
-    // 4. Store state and code_verifier in a short-lived, httpOnly cookie
-    const isProd = process.env.NODE_ENV === 'production';
-    res.cookie('oauth_state_pkce', JSON.stringify({ state, codeVerifier }), {
-      httpOnly: true,
-      secure: isProd,
-      sameSite: 'lax',
-      maxAge: 10 * 60 * 1000, // 10 minutes
-      path: '/',
+    await OAuthAttempt.create({
+      _id: crypto.createHash('sha256').update(state).digest('hex'),
+      bootId: OAUTH_BOOT_ID,
+      expiresAt: new Date(Date.now() + OAUTH_STATE_MAX_AGE),
     });
+
+    res.cookie(
+      OAUTH_STATE_COOKIE,
+      encryptOAuthState({
+        state,
+        codeVerifier,
+        returnTo,
+        ...(hasSignupData && { department, yearOfStudy }),
+      }),
+      oauthCookieOptions(req)
+    );
 
     // 5. Construct Google OAuth 2.0 authorization URL
     const redirectUri = getRedirectUri();
@@ -114,68 +219,51 @@ export const startGoogleAuth = async (req, res, next) => {
 export const googleAuthCallback = async (req, res) => {
   try {
     const { code, state, error: googleError } = req.query;
-
-    // Check if user cancelled consent at Google screen
-    if (googleError === 'access_denied' || googleError) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'AUTH_USER_CANCELLED',
-          message: 'Sign in was cancelled.',
-        },
-      });
-    }
-
-    // Verify required params
-    if (!code || !state) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'AUTH_INVALID_STATE',
-          message: 'Missing authorization code or state parameter.',
-        },
-      });
-    }
-
-    // Retrieve and validate PKCE state from httpOnly cookie
-    const stateCookie = req.cookies.oauth_state_pkce;
+    const stateCookie = req.cookies?.[OAUTH_STATE_COOKIE];
     if (!stateCookie) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'AUTH_INVALID_STATE',
-          message: 'Missing or expired authentication state session. Please try again.',
-        },
-      });
+      if (await findAuthenticatedUser(req)) return redirectToFrontend(res);
+      return redirectToLogin(res, 'auth_state_expired');
     }
 
-    let savedState, codeVerifier;
+    let oauthState;
     try {
-      const parsed =
-        typeof stateCookie === 'string' ? JSON.parse(stateCookie) : stateCookie;
-      savedState = parsed.state;
-      codeVerifier = parsed.codeVerifier;
+      oauthState = decryptOAuthState(stateCookie);
     } catch {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'AUTH_INVALID_STATE',
-          message: 'Malformed authentication session state.',
-        },
-      });
+      clearOAuthStateCookie(res, req);
+      if (await findAuthenticatedUser(req)) return redirectToFrontend(res);
+      return redirectToLogin(res, 'auth_state_expired');
     }
 
-    // Clear state cookie now that it has been used (one-time use)
-    res.clearCookie('oauth_state_pkce', { path: '/' });
+    clearOAuthStateCookie(res, req);
 
-    if (!savedState || savedState !== state) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'AUTH_INVALID_STATE',
-          message: 'Invalid state parameter. Possible CSRF attack detected.',
-        },
-      });
+    if (!oauthState.state || typeof state !== 'string' || oauthState.state !== state) {
+      if (await findAuthenticatedUser(req)) return redirectToFrontend(res);
+      return redirectToLogin(res, 'auth_state_invalid');
+    }
+
+    const stateHash = crypto.createHash('sha256').update(state).digest('hex');
+    const consumedAttempt = await OAuthAttempt.findOneAndUpdate(
+      {
+        _id: stateHash,
+        bootId: OAUTH_BOOT_ID,
+        consumedAt: null,
+        expiresAt: { $gt: new Date() },
+      },
+      { $set: { consumedAt: new Date() } },
+      { new: true }
+    );
+    if (!consumedAttempt) {
+      if (await findAuthenticatedUser(req)) {
+        return redirectToFrontend(res, oauthState.returnTo);
+      }
+      return redirectToLogin(res, 'auth_state_expired');
+    }
+
+    if (googleError) {
+      return redirectToLogin(res, 'AUTH_USER_CANCELLED');
+    }
+    if (typeof code !== 'string' || !code) {
+      return redirectToLogin(res, 'auth_state_invalid');
     }
 
     // Exchange authorization code + code_verifier for tokens
@@ -184,28 +272,15 @@ export const googleAuthCallback = async (req, res) => {
     try {
       const tokenResponse = await oauthClient.getToken({
         code: String(code),
-        codeVerifier,
+        codeVerifier: oauthState.codeVerifier,
       });
       tokens = tokenResponse.tokens;
-    } catch (exchangeErr) {
-      console.error('[Google OAuth] Token exchange error:', exchangeErr.message);
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'AUTH_INVALID_STATE',
-          message: 'Authorization code exchange failed or expired.',
-        },
-      });
+    } catch {
+      return redirectToLogin(res, 'AUTH_GOOGLE_EXCHANGE_FAILED');
     }
 
     if (!tokens?.id_token) {
-      return res.status(500).json({
-        success: false,
-        error: {
-          code: 'AUTH_SERVER_ERROR',
-          message: 'Failed to retrieve ID token from Google.',
-        },
-      });
+      return redirectToLogin(res, 'AUTH_SERVER_ERROR');
     }
 
     // Server-side check 1: Verify ID token signature, audience, and expiry
@@ -215,37 +290,22 @@ export const googleAuthCallback = async (req, res) => {
         idToken: tokens.id_token,
         audience: process.env.GOOGLE_CLIENT_ID,
       });
-    } catch (verifyErr) {
-      console.error('[Google OAuth] Token verification failed:', verifyErr.message);
-      return res.status(401).json({
-        success: false,
-        error: {
-          code: 'AUTH_INVALID_STATE',
-          message: 'Google ID token verification failed.',
-        },
-      });
+    } catch {
+      return redirectToLogin(res, 'AUTH_GOOGLE_VERIFICATION_FAILED');
     }
 
     const payload = ticket.getPayload();
     if (!payload || !payload.sub || !payload.email) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'AUTH_SERVER_ERROR',
-          message: 'Incomplete user profile received from Google.',
-        },
-      });
+      return redirectToLogin(res, 'AUTH_SERVER_ERROR');
+    }
+    const fullName = sanitizePlainText(payload.name || payload.email.split('@')[0]);
+    if (fullName.length < 2 || fullName.length > 60) {
+      return redirectToLogin(res, 'AUTH_INVALID_PROFILE');
     }
 
     // Server-side check 2: Require email_verified === true
     if (!payload.email_verified) {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'AUTH_EMAIL_UNVERIFIED',
-          message: 'Your Google email address is not verified.',
-        },
-      });
+      return redirectToLogin(res, 'AUTH_EMAIL_UNVERIFIED');
     }
 
     // Server-side check 3: Require email to end with allowed college domain OR be in ADMIN_EMAILS
@@ -263,13 +323,7 @@ export const googleAuthCallback = async (req, res) => {
     const isAllowedDomain = allowedDomains.some((d) => email.endsWith(`@${d}`));
 
     if (!isAllowedDomain && !isAdmin) {
-      return res.status(403).json({
-        success: false,
-        error: {
-          code: 'AUTH_WRONG_DOMAIN',
-          message: `Only accounts with @${allowedDomains.join(' or @')} are permitted.`,
-        },
-      });
+      return redirectToLogin(res, 'AUTH_WRONG_DOMAIN');
     }
 
     // Account Rules:
@@ -287,13 +341,22 @@ export const googleAuthCallback = async (req, res) => {
           user.avatarUrl = payload.picture;
         }
       } else {
+        const newRole = isAdmin ? 'admin' : 'student';
+        if (
+          !DEPARTMENTS.includes(oauthState.department) ||
+          (newRole === 'student' && !STUDY_YEARS.includes(oauthState.yearOfStudy))
+        ) {
+          return redirectToLogin(res, 'AUTH_SIGNUP_PROFILE_REQUIRED');
+        }
         // Create brand new user (Default role: 'student' unless in ADMIN_EMAILS)
         user = new User({
-          name: payload.name || email.split('@')[0],
+          name: fullName,
           email,
           googleId: payload.sub,
           avatarUrl: payload.picture || '',
-          role: isAdmin ? 'admin' : 'student',
+          role: newRole,
+          department: oauthState.department,
+          yearOfStudy: newRole === 'student' ? oauthState.yearOfStudy : '',
           status: 'active',
           emailVerified: true,
         });
@@ -310,14 +373,7 @@ export const googleAuthCallback = async (req, res) => {
 
     // Server-side check: Account suspension check
     if (user.status === 'suspended') {
-      return res.status(403).json({
-        success: false,
-        error: {
-          code: 'AUTH_ACCOUNT_SUSPENDED',
-          message:
-            'This account has been suspended. Please contact campus administration.',
-        },
-      });
+      return redirectToLogin(res, 'AUTH_ACCOUNT_SUSPENDED');
     }
 
     // Update avatar if newer from Google
@@ -333,23 +389,10 @@ export const googleAuthCallback = async (req, res) => {
     await user.save();
 
     // Set httpOnly, secure, SameSite=Lax session cookies
-    setTokenCookies(res, accessToken, refreshToken);
+    setTokenCookies(res, accessToken, refreshToken, req);
 
-    return res.json({
-      success: true,
-      data: {
-        user: user.toJSON(),
-        accessToken,
-      },
-    });
-  } catch (error) {
-    console.error('[Google OAuth Error]:', error);
-    return res.status(500).json({
-      success: false,
-      error: {
-        code: 'AUTH_SERVER_ERROR',
-        message: 'Authentication service temporarily unavailable.',
-      },
-    });
+    return redirectToFrontend(res, oauthState.returnTo);
+  } catch {
+    return redirectToLogin(res, 'AUTH_SERVER_ERROR');
   }
 };

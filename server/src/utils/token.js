@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { isHttpsRequest } from './oauthState.js';
 
 const ACCESS_TOKEN_SECRET =
   process.env.JWT_ACCESS_SECRET || 'campus_connect_jwt_access_fallback_secret_key';
@@ -58,14 +59,14 @@ export const verifyRefreshToken = (token) => {
 /**
  * Set auth tokens as httpOnly secure cookies
  */
-export const setTokenCookies = (res, accessToken, refreshToken) => {
-  const isProd = process.env.NODE_ENV === 'production';
+export const setTokenCookies = (res, accessToken, refreshToken, req) => {
+  const secure = isHttpsRequest(req);
 
   // Access Token Cookie
   res.cookie('accessToken', accessToken, {
     httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? 'none' : 'lax',
+    secure,
+    sameSite: 'lax',
     maxAge: ACCESS_COOKIE_MAX_AGE,
     path: '/',
   });
@@ -74,8 +75,8 @@ export const setTokenCookies = (res, accessToken, refreshToken) => {
   if (refreshToken) {
     res.cookie('refreshToken', refreshToken, {
       httpOnly: true,
-      secure: isProd,
-      sameSite: isProd ? 'none' : 'lax',
+      secure,
+      sameSite: 'lax',
       maxAge: REFRESH_COOKIE_MAX_AGE,
       path: '/',
     });
@@ -85,12 +86,11 @@ export const setTokenCookies = (res, accessToken, refreshToken) => {
 /**
  * Clear auth cookies
  */
-export const clearTokenCookies = (res) => {
-  const isProd = process.env.NODE_ENV === 'production';
+export const clearTokenCookies = (res, req) => {
   const cookieOptions = {
     httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? 'none' : 'lax',
+    secure: isHttpsRequest(req),
+    sameSite: 'lax',
     path: '/',
   };
 

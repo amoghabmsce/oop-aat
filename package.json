@@ -14,9 +14,12 @@
     "dev:client": "npm run dev -w client",
     "build:client": "npm run build -w client",
     "test": "npm run test -w server",
-    "lint": "prettier --check .",
+    "lint": "prettier --check . && npm run check:fonts",
+    "check:fonts": "node scripts/check-fonts.js",
     "format": "prettier --write .",
-    "docs:pdf": "node docs/export-pdf.js"
+    "docs:pdf": "node docs/export-pdf.js",
+    "seed:demo": "npm run seed:demo -w server --",
+    "seed:demo:remove": "npm run seed:demo:remove -w server --"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

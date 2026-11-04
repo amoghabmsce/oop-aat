@@ -7,6 +7,10 @@ import {
   clearTokenCookies,
 } from '../utils/token.js';
 import { isEmailAdmin, syncUserRole } from '../utils/adminCheck.js';
+import { DEPARTMENTS } from '../../../shared/constants/departments.js';
+import { sanitizePlainText } from '../utils/profileValidation.js';
+
+const STUDY_YEARS = ['1st', '2nd', '3rd', '4th', 'Postgraduate'];
 
 /**
  * Register a new user
@@ -14,12 +18,33 @@ import { isEmailAdmin, syncUserRole } from '../utils/adminCheck.js';
  */
 export const register = async (req, res, next) => {
   try {
-    const { name, email, password, role, department, gradYear, bio } = req.body;
+    const { name, email, password, role, department, yearOfStudy, gradYear, bio } =
+      req.body;
+    const fullName = sanitizePlainText(name);
 
-    if (!name || !email || !password) {
+    if (!fullName || !email || !password || !department) {
       return res.status(400).json({
         success: false,
-        error: { message: 'Name, email, and password are required.' },
+        error: {
+          message: 'Name, email, department, and password are required.',
+        },
+      });
+    }
+
+    if (fullName.length < 2 || fullName.length > 60) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          field: 'name',
+          message: 'Full name must be between 2 and 60 characters.',
+        },
+      });
+    }
+
+    if (!DEPARTMENTS.includes(String(department).trim())) {
+      return res.status(400).json({
+        success: false,
+        error: { field: 'department', message: 'Choose a listed department.' },
       });
     }
 
@@ -27,6 +52,20 @@ export const register = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         error: { message: 'Password must be at least 6 characters long.' },
+      });
+    }
+
+    // Enforce role assignment: 'admin' is strictly restricted to ADMIN_EMAILS whitelist
+    const isAdmin = isEmailAdmin(email);
+    const assignedRole = isAdmin ? 'admin' : role === 'faculty' ? 'faculty' : 'student';
+
+    if (assignedRole === 'student' && !STUDY_YEARS.includes(yearOfStudy)) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          field: 'yearOfStudy',
+          message: 'Year of study is required for students.',
+        },
       });
     }
 
@@ -39,22 +78,15 @@ export const register = async (req, res, next) => {
       });
     }
 
-    // Enforce role assignment: 'admin' is strictly restricted to ADMIN_EMAILS whitelist
-    const isAdmin = isEmailAdmin(email);
-    const assignedRole = isAdmin
-      ? 'admin'
-      : role === 'faculty'
-      ? 'faculty'
-      : 'student';
-
     const user = new User({
-      name: name.trim(),
+      name: fullName,
       email: email.toLowerCase().trim(),
       password,
       role: assignedRole,
       department: department?.trim() || '',
+      yearOfStudy: assignedRole === 'student' ? yearOfStudy : '',
       gradYear: gradYear ? Number(gradYear) : null,
-      bio: bio?.trim() || '',
+      bio: sanitizePlainText(bio),
     });
 
     // Create tokens
@@ -65,7 +97,7 @@ export const register = async (req, res, next) => {
     await user.save();
 
     // Set cookies
-    setTokenCookies(res, accessToken, refreshToken);
+    setTokenCookies(res, accessToken, refreshToken, req);
 
     res.status(201).json({
       success: true,
@@ -125,7 +157,7 @@ export const login = async (req, res, next) => {
     await user.save();
 
     // Set httpOnly cookies
-    setTokenCookies(res, accessToken, refreshToken);
+    setTokenCookies(res, accessToken, refreshToken, req);
 
     res.status(200).json({
       success: true,
@@ -161,7 +193,7 @@ export const refresh = async (req, res, next) => {
     try {
       decoded = verifyRefreshToken(rawRefreshToken);
     } catch (err) {
-      clearTokenCookies(res);
+      clearTokenCookies(res, req);
       return res.status(401).json({
         success: false,
         error: {
@@ -173,7 +205,7 @@ export const refresh = async (req, res, next) => {
 
     const user = await User.findById(decoded.id).select('+refreshToken');
     if (!user || user.refreshToken !== rawRefreshToken) {
-      clearTokenCookies(res);
+      clearTokenCookies(res, req);
       return res.status(401).json({
         success: false,
         error: {
@@ -191,7 +223,7 @@ export const refresh = async (req, res, next) => {
     await user.save();
 
     // Set updated cookies
-    setTokenCookies(res, newAccessToken, newRefreshToken);
+    setTokenCookies(res, newAccessToken, newRefreshToken, req);
 
     res.status(200).json({
       success: true,
@@ -224,7 +256,7 @@ export const logout = async (req, res, next) => {
       }
     }
 
-    clearTokenCookies(res);
+    clearTokenCookies(res, req);
 
     res.status(200).json({
       success: true,
@@ -243,7 +275,7 @@ export const getMe = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id);
     if (!user) {
-      clearTokenCookies(res);
+      clearTokenCookies(res, req);
       return res.status(404).json({
         success: false,
         error: { message: 'User profile not found.' },

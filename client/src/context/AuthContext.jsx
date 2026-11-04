@@ -76,25 +76,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Google OAuth callback processor
-  const handleGoogleCallback = async (code, state) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await authApi.handleGoogleCallback(code, state);
-      if (res?.success && res?.data?.user) {
-        setUser(res.data.user);
-        return res.data.user;
-      }
-      throw new Error('Google authentication failed');
-    } catch (err) {
-      setError(err.message || 'Failed to authenticate with Google');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
-
   // Logout handler
   const logout = async () => {
     try {
@@ -116,7 +97,6 @@ export const AuthProvider = ({ children }) => {
     register,
     logout,
     signInWithGoogle: authApi.signInWithGoogle,
-    handleGoogleCallback,
     checkAuth,
     setUser,
   };

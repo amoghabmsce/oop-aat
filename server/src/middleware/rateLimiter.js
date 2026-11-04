@@ -1,14 +1,13 @@
 import rateLimit from 'express-rate-limit';
 
 /**
- * Rate limiter for sensitive authentication endpoints
- * Protects against brute-force attacks and abuse.
+ * Rate limiter for sensitive authentication endpoints.
  */
 export const authRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
-  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
-  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
   handler: (req, res) => {
     res.status(429).json({
       success: false,
@@ -20,3 +19,82 @@ export const authRateLimiter = rateLimit({
   },
 });
 
+export const profileUpdateRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      success: false,
+      error: {
+        code: 'PROFILE_RATE_LIMITED',
+        message: 'Too many profile updates. Please try again later.',
+      },
+    });
+  },
+});
+
+export const profileAvatarRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      success: false,
+      error: {
+        code: 'PROFILE_AVATAR_RATE_LIMITED',
+        message: 'Too many avatar uploads. Please try again later.',
+      },
+    });
+  },
+});
+
+export const postRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      success: false,
+      error: {
+        code: 'POST_RATE_LIMITED',
+        message: 'Too many feed requests. Please try again later.',
+      },
+    });
+  },
+});
+
+export const teammateActionRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      success: false,
+      error: {
+        code: 'TEAMMATE_RATE_LIMITED',
+        message: 'Too many teammate actions. Please try again later.',
+      },
+    });
+  },
+});
+
+export const skillShareRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      success: false,
+      error: {
+        code: 'RATE_LIMIT_EXCEEDED',
+        message: 'Too many skill share actions. Please try again later.',
+      },
+    });
+  },
+});

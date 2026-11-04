@@ -1,129 +1,441 @@
-# Roadmap: Campus Connect
+# Campus Connect Roadmap
 
 ## Overview
 
-Campus Connect is a campus community platform tailored for student collaboration, peer skill-sharing, hackathon team formation, and campus connection. Built on the MERN stack with clean separation between functional logic and presentation, allowing custom UI to be dropped in seamlessly.
+Campus Connect is a campus community platform for student collaboration, peer skill-sharing, and campus connection. This roadmap follows the approved scope in [FEATURES.md](./FEATURES.md) and records completed history, active work, and planned phases in one standard GSD-style sequence.
 
-Per project prioritization, the focus is lean, high-impact features built step-by-step, with heavier modules (Clubs, Real-time Chat, Announcements/Events) kept on hold until core collaboration flows are validated.
-
----
-
-## Active Phases (Streamlined Build Roadmap)
-
-- [x] **Phase 0: Repo Setup & Foundation** - Monorepo scaffolding (client/ and server/), .gitignore, .env.example, README, ESLint/Prettier, folder structure, GSD project init, docs skeleton, PDF export script. Localhost development setup.
-- [x] **Phase 1: Login Page & Auth System** - Register, login, logout, refresh token (httpOnly cookies), password reset flow, protected routes, role guard (student, faculty, admin).
-- [x] **Phase 2: Home Page & Layout Shell** - Layout shell, navbar/sidebar, design tokens, responsive functional skeleton.
-- [ ] **Phase 3: Profile Page & Niche/Skills Management** - View/edit profile, avatar upload, department, graduation year, and Niche/Skill fields ("Skills I Have / Can Share" and "Skills I Want to Learn").
-- [ ] **Phase 4: Home Feed** - Chronological campus feed: create posts, view posts, text and links, basic interaction.
-- [ ] **Phase 5: Skill Share (Peer Learning Matcher)** - Search and filter students by niche/skills (matching learner with mentor/peer); view matching candidates; initiate connection/communication.
-- [ ] **Phase 6: Hackathon Teammate Finder** - Create hackathon team recruitment posts with required skillsets (e.g. frontend designer, UI/UX, backend); browse/filter listings; apply to join and send notification to post owner.
-- [ ] **Phase 7: Campus Copilot Chatbot (AI Foundation)** - Google Gemini API integration: secure server proxy, rate limiting, campus Q&A, and search helper tool.
-
----
-
-## On-Hold Phases (Deferred for Future Milestones)
-
-The following features are designed in architecture but held to avoid initial feature overload:
-
-- **Announcements & Events**: Official verified faculty announcements and calendar event RSVP system.
-- **Real-Time Chat**: Advanced Socket.IO 1-on-1 and group chat rooms with typing indicators.
-- **Clubs & Communities**: Dedicated student organization directory and club administration pages.
-- **Admin Panel**: Platform-wide user management, suspension controls, and aggregated usage metrics.
-- **Hardening, Full Verification & Deployment**: Comprehensive security stress-testing, automated end-to-end suites, and cloud production deployment.
-
----
-
-## Phase Details
-
-### Phase 0: Repo Setup & Foundation
-
-**Goal**: Monorepo scaffolding, tooling, GSD initialization, docs structure, and PDF export script. Localhost environment.
-**Success Criteria**:
-
-1. Monorepo builds and installs dependencies without errors.
-2. Server starts locally with `/api/health` returning 200 OK.
-3. Client Vite app starts and mounts the functional skeleton layout.
-4. Linter and code formatting execute without errors.
-5. `npm run docs:pdf` successfully builds `/docs/CampusConnect.pdf`.
-
-### Phase 1: Login Page & Auth System
-
-**Goal**: Secure authentication and role-based authorization system with dual tokens in httpOnly cookies.
-**Success Criteria**:
-
-1. User can register, login, and logout.
-2. Access token refreshed automatically via httpOnly refresh token cookie.
-3. Role guards restrict student, faculty, and admin routes appropriately.
-
-### Phase 2: Home Page & Layout Shell
-
-**Goal**: Layout shell with navbar, sidebar, placeholder content slots, and design-tokens file.
-**Success Criteria**:
-
-1. Unstyled functional skeleton renders properly on desktop and mobile.
-2. Navigation links route to placeholder pages without full reloads.
-3. Design tokens (`tokens.css`) centralize colors, typography, and spacing scales.
-
-### Phase 3: Profile Page & Niche/Skills Management
-
-**Goal**: User profile with avatar and dedicated Skill Share / Niche attributes.
-**Success Criteria**:
-
-1. Users can update bio, department, graduation year, and avatar.
-2. Users can add/remove "Skills I Know / Can Share" (e.g. Python, UI/UX, React).
-3. Users can add/remove "Skills I Want to Learn".
-
-### Phase 4: Home Feed
-
-**Goal**: Simple, reliable campus community feed.
-**Success Criteria**:
-
-1. Authenticated users can publish text posts.
-2. Feed displays posts in reverse chronological order with author details.
-
-### Phase 5: Skill Share (Peer Learning Matcher)
-
-**Goal**: Enable students to discover peers matching complementary skills.
-**Success Criteria**:
-
-1. Filter interface allows searching for students offering specific skills.
-2. Filter matches students who want to learn X with students who know X.
-3. User can view matching profile cards and click to initiate contact/message request.
-
-### Phase 6: Hackathon Teammate Finder
-
-**Goal**: Enable students to recruit team members based on required roles and skills for hackathons.
-**Success Criteria**:
-
-1. User/team can post a hackathon listing specifying needed roles (e.g., "Frontend Developer", "Pitch Lead").
-2. Students can browse open hackathon team listings and filter by needed role.
-3. Interested students can send an application/interest notification to the team creator.
-
-### Phase 7: Campus Copilot Chatbot (AI Foundation)
-
-**Goal**: Server-side Gemini API integration for intelligent campus queries and tool-assisted search.
-**Success Criteria**:
-
-1. Chatbot endpoint proxies questions to Gemini with system prompt.
-2. Function calling allows the model to search Skill Share profiles and Hackathon posts.
-3. Fallback message returned if AI is offline, ensuring the core platform remains unaffected.
-
----
+The original Phases 0–7 are retained below for continuity. Phases 3–7 were superseded by the approved feature sequence and are historical references only; do not execute them as separate phases. Their current scope is represented by Phases 10, 11, 18, and 19, or remains conditional in Phase 20.
 
 ## Progress
 
-| Phase    | Description                            | Status      |
-| -------- | -------------------------------------- | ----------- |
-| Phase 0  | Repo Setup & Foundation (Localhost)    | Completed   |
-| Phase 1  | Login Page & Auth System               | Completed   |
-| Phase 2  | Home Page & Layout Shell               | Completed   |
-| Phase 3  | Profile Page & Niche/Skills Management | Not started |
-| Phase 4  | Home Feed                              | Not started |
-| Phase 5  | Skill Share (Peer Learning Matcher)    | Not started |
-| Phase 6  | Hackathon Teammate Finder              | Not started |
-| Phase 7  | Campus Copilot Chatbot                 | Not started |
-| Deferred | Announcements & Events                 | On Hold     |
-| Deferred | Real-time Chat                         | On Hold     |
-| Deferred | Clubs & Communities                    | On Hold     |
-| Deferred | Admin Panel                            | On Hold     |
-| Deferred | Hardening & Full Release               | On Hold     |
+| Phase | Name                                | Status                                   |
+| ----- | ----------------------------------- | ---------------------------------------- |
+| 0     | Repository setup and foundation     | Complete                                 |
+| 1     | Login and authentication foundation | Complete                                 |
+| 2     | Home page and layout shell          | Complete                                 |
+| 3     | Profile page and skills (legacy)    | Superseded by Phase 11                   |
+| 4     | Home feed (legacy)                  | Superseded by Phase 10                   |
+| 5     | Skill Share (legacy)                | Superseded by Phase 18                   |
+| 6     | Hackathon teammate finder (legacy)  | Superseded; see conditional Phase 20     |
+| 7     | Campus Copilot (legacy)             | Superseded by Phase 19                   |
+| 08    | Foundation: tokens and shared shell | In progress; early shell slice delivered |
+| 09    | Authentication and onboarding       | Planned; existing auth is incomplete     |
+| 10    | Home feed                           | Partial implementation; incomplete       |
+| 11    | Profile                             | Partial implementation; incomplete       |
+| 12    | Events and announcements            | Not started                              |
+| 13    | Clubs                               | Not started                              |
+| 14    | Chat                                | Not started                              |
+| 15    | Notifications                       | Not started                              |
+| 16    | Search                              | Not started                              |
+| 17    | Admin                               | Not started                              |
+| 18    | Skill Share                         | Core backend, API, and UI delivered      |
+| 19    | Campus Copilot                      | Not started                              |
+| 20    | Find Teammates (Hackathons)         | Core backend, API, and UI delivered      |
+
+Phase 0 is setup history; the project state tracks 20 numbered delivery phases after it. Completing a partial slice early does not mark its corresponding phase complete.
+
+## Phases
+
+### Phase 0: Repository setup and foundation
+
+**Status:** Complete.
+
+**Goal:** Establish the monorepo, local development foundation, documentation pipeline, and initial client/server skeleton.
+
+**Requirements:** REQ-SETUP-01–07.
+
+**Dependencies:** None.
+
+**Success criteria:**
+
+1. Client and server workspaces install and run.
+2. `GET /api/health` returns a successful response.
+3. React/Vite mounts the client skeleton.
+4. Formatting and documentation PDF export are available.
+
+**Plans:** Completed historical setup.
+
+### Phase 1: Login page and authentication foundation
+
+**Status:** Complete as historical foundation; remaining authentication work is tracked in Phase 09.
+
+**Goal:** Deliver initial registration, login, logout, session cookies, and protected routes.
+
+**Requirements:** REQ-AUTH-01–04.
+
+**Dependencies:** Phase 0.
+
+**Success criteria:**
+
+1. Users can register, log in, and log out.
+2. Passwords are hashed and session tokens use httpOnly cookies.
+3. Protected routes and role guards are available.
+
+**Plans:** Completed historical phase.
+
+### Phase 2: Home page and layout shell
+
+**Status:** Complete as the original shell/UI phase; subsequent shell and feed work continues in Phases 08 and 10.
+
+**Goal:** Establish the initial responsive shell, navigation, design tokens, and Home UI.
+
+**Requirements:** Initial shell and Home requirements; current detailed scope is SHELL-00–07, NAV-01–05, and HOME-00–08.
+
+**Dependencies:** Phases 0–1.
+
+**Success criteria:**
+
+1. Initial app shell renders on desktop and mobile.
+2. Navigation and token foundation are established.
+3. Initial Home UI is available.
+
+**Plans:** Completed historical phase; verification artifacts are retained under `.planning/phases/02-home-page-layout-shell/`.
+
+### Phase 3: Profile page and Niche/Skills management (legacy)
+
+**Status:** Superseded; historical reference only. Do not execute separately.
+
+**Goal:** Original proposal for profile viewing/editing and niche/skill attributes.
+
+**Requirements:** Original profile and skill requirements; current approved profile scope is PROF-00–10.
+
+**Dependencies:** Original authentication and shell phases.
+
+**Success criteria:** Superseded by the approved, expanded profile acceptance criteria in Phase 11.
+
+**Current scope:** Phase 11.
+
+### Phase 4: Home feed (legacy)
+
+**Status:** Superseded; historical reference only. Do not execute separately.
+
+**Goal:** Original proposal for a chronological campus feed and basic interactions.
+
+**Requirements:** Original feed requirements; current approved feed scope is HOME-00–08.
+
+**Dependencies:** Original authentication and shell phases.
+
+**Success criteria:** Superseded by the approved feed acceptance criteria in Phase 10.
+
+**Current scope:** Phase 10.
+
+### Phase 5: Skill Share (legacy)
+
+**Status:** Superseded; historical reference only. Do not execute separately.
+
+**Goal:** Original proposal for discovering peers by complementary skills.
+
+**Requirements:** Original peer skill matching requirements; current approved Skill Share scope is SKILL-00–05.
+
+**Dependencies:** Original profile and authentication phases.
+
+**Success criteria:** Superseded by the approved Skill Share lifecycle in Phase 18.
+
+**Current scope:** Phase 18.
+
+### Phase 6: Hackathon teammate finder (legacy)
+
+**Status:** Superseded and not approved for execution.
+
+**Goal:** Original proposal for hackathon team listings, browsing, and applications.
+
+**Requirements:** HACK-00–01, pending scope definition and approval.
+
+**Dependencies:** Authentication, profiles, and notifications.
+
+**Success criteria:** No implementation criteria are active until HACK-00 is decided.
+
+**Current scope:** Conditional Phase 20, only after scope approval.
+
+### Phase 7: Campus Copilot chatbot (legacy)
+
+**Status:** Superseded; historical reference only. Do not execute separately.
+
+**Goal:** Original proposal for a Gemini-powered campus Q&A and search helper.
+
+**Requirements:** Current approved Copilot scope is COP-00–02.
+
+**Dependencies:** Server-side AI integration and approved campus search tools.
+
+**Success criteria:** Superseded by the approved Copilot scope in Phase 19.
+
+**Current scope:** Phase 19.
+
+### Phase 08: Foundation — tokens and shared shell
+
+**Status:** In progress. An approved responsive shell/navigation slice has been delivered early; this phase remains open and has no formal execution plan yet.
+
+**Goal:** Close shared shell, navigation, token, accessibility, and responsive gaps while preserving completed foundation work.
+
+**Requirements:** SHELL-00–07, NAV-01–05, PLAT-00–02, PLAT-04.
+
+**Dependencies:** Completed Phases 0 and 2.
+
+**Success criteria:**
+
+1. Shared navigation destinations work or are deliberately deferred.
+2. Search, account, and notification controls have defined, tested behavior.
+3. Campus Atlas typography uses no more than two font families.
+4. Responsive behavior and the accessibility checklist pass.
+
+**Progress:** Typography centralization and the font check are implemented. Search, Notifications, and Messages links remain visible by approval but their destinations are not implemented; the full shell and accessibility requirements remain open.
+
+**Plans:** Not created.
+
+### Phase 09: Authentication and onboarding
+
+**Status:** Not phase-complete; the existing login/session foundation is implemented, but approved auth requirements remain incomplete.
+
+**Goal:** Complete first-run onboarding, student signup policy, verification, recovery, and role-safe authenticated sessions.
+
+**Requirements:** ONB-00–01, AUTH-00–05, AUTH-07, PLAT-05.
+
+**Dependencies:** Phase 08 and the existing authentication/session foundation.
+
+**Success criteria:**
+
+1. First-run onboarding is shown once and completion persists.
+2. Password and Google signup enforce required campus fields and domain policy.
+3. Users cannot self-assign roles; administrator exceptions follow approved policy.
+4. Password verification, resend, and reset flows work.
+5. Session guards enforce authentication and roles.
+
+**Known gaps:** Password registration lacks college-domain validation and email verification; password reset is incomplete; role assignment policy still needs correction and verification.
+
+**Plans:** Not created.
+
+### Phase 10: Home feed
+
+**Status:** Partial implementation; phase remains incomplete.
+
+**Goal:** Deliver a persisted campus feed with the approved composer, filtering, engagement, and live updates.
+
+**Requirements:** HOME-00–08.
+
+**Dependencies:** Phases 08–09; announcement data for pinned content; club membership for My clubs.
+
+**Success criteria:**
+
+1. Posts persist and load newest-first; the composer publishes approved post types.
+2. All and My clubs filters work, with pinned announcements shown appropriately.
+3. Likes, comments, and the new-post indicator work.
+4. Sample-only data is removed from shipped behavior.
+5. Feed behavior passes persistence and authorization checks.
+
+**Progress:** An early Home slice provides authenticated, rate-limited post list/create/delete endpoints, persisted Team Requests, cursor pagination, filters, load-more/retry, and the shared composer. `/find-teammates` reuses this flow; `/sessions` is an authenticated empty state. Pinned announcements, My clubs, likes/comments, new-post indication, realtime delivery, and session data are not complete. Mongo-backed end-to-end verification remains outstanding.
+
+**Plans:** Not created for the remaining work.
+
+### Phase 11: Profile
+
+**Status:** Partial implementation; remaining launch gaps and phase-level verification are open.
+
+**Goal:** Complete authenticated own/other profile views and owner-only editing with validated profile data and protected avatar handling.
+
+**Requirements:** PROF-00–08, PROF-10.
+
+**Dependencies:** Phases 08–09; the current profile schema, API, client service, and hooks.
+
+**Success criteria:**
+
+1. Own and peer views show server-backed profile data to authorized campus members.
+2. Owners can edit approved fields; system fields and unknown fields cannot be changed.
+3. Avatar upload validates content and size, stores generated files safely, and removes replaced uploads.
+4. Derived counts use real data.
+5. Unsaved-change behavior and profile tests pass.
+
+**Held scope:** PROF-09 remains out of scope as recorded in FEATURES.md.
+
+**Plans:** Not created for the remaining work.
+
+### Phase 12: Events and announcements
+
+**Status:** Not started.
+
+**Goal:** Support authorized campus announcements and event discovery, details, and RSVP.
+
+**Requirements:** ANN-00, EVT-00–02.
+
+**Dependencies:** Phases 08–09; notification and realtime infrastructure for live counts.
+
+**Success criteria:**
+
+1. Authorized users can publish announcements and events.
+2. Campus members can browse event lists and details.
+3. RSVP state persists and live counts remain correct.
+4. Access control is enforced by the server.
+
+**Plans:** Not created.
+
+### Phase 13: Clubs
+
+**Status:** Not started.
+
+**Goal:** Enable club discovery, club pages, and membership actions.
+
+**Requirements:** CLUB-00–01.
+
+**Dependencies:** Phases 08–09 and 11; Phase 10 for the My clubs feed.
+
+**Success criteria:**
+
+1. Directory and detail routes use persisted club data.
+2. Joining and leaving update membership and counts.
+3. Membership permissions and My clubs filtering are correct.
+
+**Plans:** Not created.
+
+### Phase 14: Chat
+
+**Status:** Not started.
+
+**Goal:** Provide secure direct and group conversations with realtime delivery.
+
+**Requirements:** CHAT-00–02, PLAT-03.
+
+**Dependencies:** Phases 08–09, profile identity, and realtime transport.
+
+**Success criteria:**
+
+1. Server-side conversation membership is enforced.
+2. Message history persists and live delivery reaches authorized participants.
+3. Typing, unread, and reconnect behavior pass acceptance checks.
+
+**Plans:** Not created.
+
+### Phase 15: Notifications
+
+**Status:** Not started; the current Navbar popover is static.
+
+**Goal:** Replace sample notifications with persistent notifications, a live bell/dropdown, and a full notifications page.
+
+**Requirements:** NOTIF-00–01.
+
+**Dependencies:** Phases 08–09 and notification-producing actions from events, chat, feed, clubs, and Skill Share.
+
+**Success criteria:**
+
+1. Notifications are generated from approved campus actions and persisted.
+2. Dropdown and full page show the same current notification state.
+3. Read/dismiss actions and unread counts remain consistent across clients.
+
+**Plans:** Not created.
+
+### Phase 16: Search
+
+**Status:** Not started; the current Navbar field does not provide search results.
+
+**Goal:** Search approved campus entities and provide an authorized, filterable results experience.
+
+**Requirements:** SRCH-00–02.
+
+**Dependencies:** Phases 08–09 and the profile, feed, events, clubs, and Skill Share data sources.
+
+**Success criteria:**
+
+1. Navbar search submits and preserves the query on the results route.
+2. Results support approved entity filters and useful empty states.
+3. Authorization is enforced and results link to valid destinations.
+
+**Plans:** Not created.
+
+### Phase 17: Admin
+
+**Status:** Not started; the current admin page is only a summary.
+
+**Goal:** Build server-authorized user management, moderation, audit history, and aggregate analytics.
+
+**Requirements:** ADMIN-00–04.
+
+**Dependencies:** Phases 08–09, authoritative admin role assignment, and audit logging.
+
+**Success criteria:**
+
+1. Admin-only APIs and UI support approved user-management actions.
+2. Moderation actions and action history are available to authorized administrators.
+3. Analytics are aggregate-only and do not expose inappropriate user data.
+4. Non-admin access is denied by the server.
+
+**Plans:** Not created.
+
+### Phase 18: Skill Share
+
+**Status:** Completed; full-stack implementation delivered across backend, API client, hooks, modular pages, and verified against design tokens.
+
+**Goal:** Complete peer skill discovery and the skill-exchange lifecycle.
+
+**Requirements:** SKILL-00–03, SKILL-06–13 (SKILL-04–05 and SKILL-14–21 held for future milestones).
+
+**Dependencies:** Phases 09, 11, 15, and 17 for authentication, profiles, notifications, and moderation.
+
+**Success criteria:**
+
+1. Users can browse offers and requests, search, filter by category and intent, and open details.
+2. Owners can create offers and requests, manage post lifecycle (close, reopen, delete), and view their own listings.
+3. Sessions support request, accept, decline, cancellation, and scheduling with conflict checking.
+4. UI adheres strictly to Campus Atlas tokens, two fonts (Lora/Inter), 44px tap targets, and responsive sheets.
+
+**Decision note:** SKILL-04 reviews and SKILL-14..21 held items remain in the follow-up backlog.
+
+### Phase 19: Campus Copilot
+
+**Status:** Not started; the current widget shows a future-release notice.
+
+**Goal:** Deliver a server-side Gemini assistant with safe search tools and review-before-publish drafts.
+
+**Requirements:** COP-00–02.
+
+**Dependencies:** Phases 09 and 15–18, server-side secrets, and approved search/tool APIs.
+
+**Success criteria:**
+
+1. Users can have a real conversation with Campus Copilot.
+2. Supported campus questions return safe responses; failures do not break core workflows.
+3. Tool results are structured and limited to authorized information.
+4. Drafts require explicit user review and publish confirmation.
+
+**Plans:** Not created.
+
+### Phase 20: Find Teammates (Hackathons)
+
+**Status:** Core backend, API, and UI delivered.
+
+**Goal:** Deliver the full-stack Find Teammates feature with persistent data model, open-first ordering, 3-team quota checks, atomic applicant admission, and responsive List, New, and Detail pages.
+
+**Requirements:** TEAM-01–10 (Done); HACK-01 (Done); TEAM-11–14 (New); TEAM-15–20 (Later).
+
+**Success criteria:**
+
+1. Students can browse, search, and filter open team requirements by view (`all`, `mine`, `joined`).
+2. Hosts can create vacancies with validated roles, skills, and dates in campus timezone.
+3. Applicants can request to join and cancel pending requests; 3-team limit and spot availability enforced server-side.
+4. Hosts can admit applicants with concurrency locking or decline requests.
+5. Members can leave teams; hosts can close, reopen, delete, or remove members.
+6. Development demo seeder sets up 8 fictional students and 9 realistic posts across all states.
+7. The old placeholder skeleton banner and Phase 6 labels are removed; /hackathon route points cleanly to /find-teammates.
+
+**Follow-up (Later):**
+- TEAM-11: Home feed reading team requests from new tables.
+- TEAM-12: "Request to join" button on Home feed cards.
+- TEAM-13: Direct peer invites and notification delivery.
+- TEAM-14: Host editing of team vacancy details.
+- TEAM-15: Skill, role, department, and year filters.
+- TEAM-16: Separate tabs and all-requests dedicated page.
+- TEAM-17: Groups and messaging for formed teams.
+- TEAM-18: Contact lines and external event links.
+- TEAM-19: Roles/notes on join and re-applying after decline.
+- TEAM-20: Post reports, notifications, "N new posts" pill, sticky action bar, and Copilot.
+
+## Deferred and undecided work
+
+**Deferred:**
+
+- SHELL-08: dark mode; the product remains light-only.
+- PROF-09: held profile extras, as listed in FEATURES.md.
+- Production deployment and broad hardening remain deferred until planned and approved.
+
+**Decision backlog:**
+
+- AUTH-06: faculty access request and admin approval.
+- SKILL-04: Skill Share reviews.
+- HACK-00: define Hackathon scope before activating Phase 20.

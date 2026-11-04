@@ -1,262 +1,345 @@
-# Campus Connect - Comprehensive Project Documentation
+# Campus Connect
 
----
+## Project summary
 
-## 1. Project Overview, Goals, and User Roles
+**Campus Connect** is a campus community web application for student discovery,
+peer skill-sharing, collaboration, and campus information. The project is a
+JavaScript monorepo with a React/Vite client, an Express API, and MongoDB through
+Mongoose.
 
-Campus Connect is a campus community platform tailored for student collaboration, peer skill-sharing, hackathon team formation, and community interaction.
+This document describes the code and planning state reviewed on **November 1,
+2026**. It distinguishes working foundations from features that are still
+placeholders or planned work. It intentionally contains no credential values,
+private environment settings, or personal account data.
 
-### Goals
+## Product goals and roles
 
-- Connect students with complementary skills for peer-to-peer learning ("Skill Share").
-- Enable students to find and recruit teammates for hackathons based on specific role needs ("Hackathon Teammate Finder").
-- Provide a clean, unstyled functional skeleton where custom UI designs can be dropped into placeholder components without altering underlying logic.
-- Run locally for rapid development and validation before cloud database provisioning.
+- Help campus members present their academic interests and skills.
+- Give students a place to discover peer-learning opportunities and teammates.
+- Provide a responsive home and profile experience with consistent campus
+  branding.
+- Add persistent campus collaboration features in planned phases.
 
-### User Roles
+The user model supports `student`, `faculty`, and `admin` roles. Google sign-in
+assigns ordinary new accounts the student role; an explicit configured admin
+email allowlist is an exception. Password registration currently accepts a
+faculty role from the request, which is a policy gap tracked in the feature
+inventory.
 
-- **Student**: Default member role. Can customize their skill niche, browse matching peers, create/join hackathon team posts, share feed posts, and chat with Campus Copilot.
-- **Faculty**: Academic/department staff role. Can post verified updates and participate in campus networking.
-- **Admin**: Administrative governance role for managing system health and user roles.
+## Current implementation
 
----
+| Area | Current status |
+| --- | --- |
+| Workspace foundation | React/Vite client and Express/Mongoose server run as npm workspaces. |
+| Authentication | Password registration/login/logout/session refresh, protected routes, Google OAuth with PKCE, and role guards are implemented. |
+| Shared app shell | Layout, navigation, responsive styles, design tokens, account menu, mobile tab bar, Copilot placeholder, and an API-offline indicator are present. |
+| Home | Responsive home feed UI and empty states are present. Demo posts, peers, and sessions are development-only; posts created in the demo composer are local UI state, not persisted. |
+| Profile | Owner/peer view and edit routes, profile API, validation, tags, avatar upload, and unsaved-change handling are implemented. Counts for posts, clubs, and events are placeholders. |
+| About | A public informational route is implemented. |
+| Skill Share | `/skills` exists as a placeholder; no complete matching or session API is present. |
+| Hackathon Finder | `/hackathon` exists as a disabled/skeleton experience; the feature scope is not yet approved. |
+| Admin | `/admin` has a summary UI; full user-management and moderation APIs are not implemented. |
+| Copilot | The widget currently explains that the feature is planned; no live Gemini conversation/API is implemented. |
+| Other campus features | Events, announcements, clubs, persistent notifications, search results, and chat are not complete. |
 
-## 2. Feature List and Build Status
+### Application routes
 
-| Feature Module                                          | Phase  | Priority / Status       |
-| ------------------------------------------------------- | ------ | ----------------------- |
-| Repo Setup & Monorepo Foundation                        | Step 0 | In Progress (Localhost) |
-| Login & Auth System (JWT + httpOnly cookies, RBAC)      | Step 1 | Active                  |
-| Home Page & Layout Shell (Functional Skeleton + Tokens) | Step 2 | Active                  |
-| Profile Page & Niche/Skills Management                  | Step 3 | Active                  |
-| Home Feed (Create/Read Posts)                           | Step 4 | Active                  |
-| Skill Share (Peer Learning Matcher)                     | Step 5 | Active (New)            |
-| Hackathon Teammate Finder (Team Posts & Notifications)  | Step 6 | Active (New)            |
-| Campus Copilot AI Chatbot (Gemini API Integration)      | Step 7 | Active                  |
-| Announcements & Events                                  | Future | On Hold                 |
-| Real-time Socket.IO Chat (Direct & Group Rooms)         | Future | On Hold                 |
-| Clubs & Communities Directory                           | Future | On Hold                 |
-| Admin Panel & Platform Governance                       | Future | On Hold                 |
-| Hardening, Verification & Full Production Deployment    | Future | On Hold                 |
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `/login` | Public | Sign in |
+| `/register` | Public | Create an account |
+| `/` | App shell | Home |
+| `/about` | Public | About Campus Connect |
+| `/skills` | App shell | Skill Share placeholder |
+| `/hackathon` | App shell | Hackathon Finder placeholder |
+| `/profile` | Authenticated | Current member's profile |
+| `/profile/:userId` | Authenticated | Another member's profile |
+| `/profile/edit` | Authenticated | Edit the current member's profile |
+| `/admin` | Admin role | Admin summary |
 
----
+The API also has a health endpoint and authentication/profile endpoints listed
+below. A frontend Google callback route is not used: Google returns to the
+backend callback, which exchanges the code and redirects to the client.
 
-## 3. Architecture Diagram and Request Flow
+## Architecture
 
-```
-+-------------------------------------------------------------+
-|                      Client (React + Vite)                  |
-|  - Functional Skeleton Layout & Presentation Views          |
-|  - Logic Hooks (useAuth, useProfile, useSkillShare, etc.)   |
-|  - API Client Services (Axios / Fetch with credentials)     |
-+------------------------------+------------------------------+
-                               |
-                               |  HTTP / REST (JSON)
-                               v
-+-------------------------------------------------------------+
-|                     Server (Node.js + Express)              |
-|  - Middleware: CORS, Cookie Parser, JWT Auth, Input Validation|
-|  - REST Endpoints (/auth, /profile, /feed, /skills, /teams) |
-|  - Campus Copilot Service (Server-side Gemini SDK + Tools)  |
-+------------------------------+------------------------------+
-                               |
-                               |  Mongoose ODM
-                               v
-+-------------------------------------------------------------+
-|                     MongoDB (Localhost / Atlas)             |
-|  - Collections: users, posts, skillProfiles, hackathonTeams |
-|  - (Localhost connection: mongodb://127.0.0.1:27017/campus) |
-+-------------------------------------------------------------+
-```
-
----
-
-## 4. Tech Stack & Architectural Decisions
-
-- **Frontend**: React (Vite) + React Router. Fast development build, modular component structure, and isolated client-side routing.
-- **Backend**: Node.js + Express. Robust, non-blocking asynchronous REST API using modern ES Modules (`type: "module"`).
-- **Database**: MongoDB with Mongoose. Configured for local development (`mongodb://127.0.0.1:27017/campus_connect`), with configuration parameters prepared for MongoDB Atlas connection strings later.
-- **Authentication**: JWT access tokens (short lifespan) with refresh tokens stored in secure, `httpOnly` cookies. Passwords encrypted using `bcrypt`.
-- **AI Engine**: Google Gemini API via server-side Node.js SDK with function calling, keeping all API keys strictly on the server.
-
----
-
-## 5. Folder Structure Tree
-
-```
-campus-connect/
-├── .planning/                  # GSD planning contracts and state
-│   ├── config.json
-│   ├── PROJECT.md
-│   ├── REQUIREMENTS.md
-│   ├── ROADMAP.md
-│   └── STATE.md
-├── docs/                       # Project documentation and PDF export
-│   ├── CampusConnect.md
-│   └── CampusConnect.pdf
-├── client/                     # Frontend client (Vite + React)
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.js
-│   └── src/
-│       ├── api/                # API client and endpoints
-│       ├── components/         # Placeholder functional skeleton components
-│       ├── hooks/              # Custom React hooks (logic layer)
-│       ├── pages/              # Route views (Login, Home, Profile, SkillShare, Teams)
-│       ├── styles/             # Design tokens (tokens.css)
-│       └── utils/              # Helper utilities
-├── server/                     # Backend API server
-│   ├── package.json
-│   └── src/
-│       ├── config/             # DB & environment configs
-│       ├── controllers/        # Route controllers
-│       ├── middleware/         # Auth, validation, error handling
-│       ├── models/             # Mongoose schemas (User, Post, Skill, Team)
-│       ├── routes/             # REST route endpoints
-│       └── utils/              # Helper utilities
-├── .env.example                # Template environment variables
-├── .gitignore
-├── LICENSE                     # MIT License
-├── package.json                # Monorepo root configuration
-└── README.md
+```text
+Browser
+  React 18 + Vite + React Router
+  Pages -> hooks/context -> API services
+      | credentials: include
+      v
+Express API
+  CORS, JSON parsing, cookie parsing, auth, rate limits, validation
+  Controllers -> Mongoose models
+      |
+      v
+MongoDB
 ```
 
----
+### Client
 
-## 6. Database Schema
+- `client/src/pages/` contains route-level page components.
+- `client/src/components/` contains shared shell and feature components.
+- `client/src/hooks/` and `client/src/context/` hold client-side auth/profile
+  behavior.
+- `client/src/api/` and `client/src/services/` isolate HTTP access.
+- `client/src/styles/tokens.css` centralizes Campus Atlas design values; CSS
+  layers use DM Sans and Lora typography.
+- `client/vite.config.js` serves the client on localhost port 5173 and proxies
+  `/api` to the backend on localhost port 5000. The configured API URL may also
+  call the backend directly, with credentialed CORS enabled.
 
-- `users`: Account identity, credentials (`passwordHash`), role (`student`, `faculty`, `admin`), profile details (name, bio, department, graduation year, avatar), and niche/skill tags:
-  - `skillsKnown`: Array of strings (e.g. `["Python", "Machine Learning"]`)
-  - `skillsWanted`: Array of strings (e.g. `["React", "Figma"]`)
-- `posts`: Feed messages, author reference, content text, links, timestamps.
-- `hackathonTeams`: Team/project title, description, creator ID, required roles/skills (e.g. `["Frontend Designer", "Backend Developer"]`), applicants/interest list, timestamps.
-- `notifications`: Recipient ID, sender ID, type (`skill_match`, `team_interest`, `general`), read flag, timestamps.
-- `aiConversations`: User ID, conversation messages, timestamps.
-- `aiUsage`: User ID, request counters, timestamps.
+### Server
 
----
+- `server/src/routes/` declares API routes.
+- `server/src/controllers/` implements request handling.
+- `server/src/middleware/` contains authentication, upload handling, rate
+  limiting, and error handling.
+- `server/src/models/` defines Mongoose data models.
+- `server/src/utils/` contains token, OAuth-state, validation, and other shared
+  server logic.
+- `shared/constants/departments.js` is the shared department list used by
+  registration and profile validation.
 
-## 7. API Reference
+### Persistence
 
-| Method | Path                    | Auth Needed | Request Body / Params                 | Expected Response                        | Errors   |
-| ------ | ----------------------- | ----------- | ------------------------------------- | ---------------------------------------- | -------- |
-| `GET`  | `/api/health`           | None        | None                                  | `{ status: "ok", timestamp: ISOString }` | 500      |
-| `POST` | `/api/v1/auth/register` | None        | `{ name, email, password, role }`     | `{ message: "User registered" }`         | 400, 409 |
-| `POST` | `/api/v1/auth/login`    | None        | `{ email, password }`                 | `{ user: { id, name, email, role } }`    | 400, 401 |
-| `GET`  | `/api/v1/skills/match`  | Student/Any | `?learn=python`                       | `[{ user, skillsKnown, matchingScore }]` | 401      |
-| `POST` | `/api/v1/teams`         | Student/Any | `{ title, description, rolesNeeded }` | `{ team: { ... } }`                      | 400, 401 |
+MongoDB/Mongoose stores user accounts, profiles, and OAuth attempt records.
+There are no implemented persistent Post, Club, Event, Chat, or Notification
+models in the active server routes, so those feature experiences cannot yet
+provide backed data.
 
-_(Will be updated comprehensively during each corresponding step)._
+## Authentication and security
 
----
+### Password-based sessions
 
-## 8. Socket.IO Events
+1. Registration validates account fields, hashes passwords with bcrypt, creates
+   the user, and issues tokens.
+2. Login compares the password with its bcrypt hash.
+3. Access and refresh JWTs are set as `httpOnly`, `SameSite=Lax` cookies.
+4. The access token is short-lived; refresh verifies the stored refresh token,
+   rotates the tokens, and returns the current user.
+5. Protected APIs read the cookie and verify the JWT; role middleware guards
+   admin/faculty-only endpoints where configured.
 
-_(Held on hold for initial phase; will be populated when real-time messaging is integrated)._
+Cookies use `Secure` only when the request is HTTPS. Production deployments
+must be configured with HTTPS and correctly forward the HTTPS protocol through
+their proxy.
 
----
+### Google OAuth
 
-## 9. Authentication and Authorization Flow
+1. The client starts OAuth at the backend Google-auth endpoint.
+2. The backend generates a cryptographic state and PKCE verifier, encrypts
+   OAuth data into a short-lived `httpOnly`, `SameSite=Lax` cookie, and stores a
+   hashed attempt identifier in MongoDB.
+3. Google redirects to the backend callback:
+   `/api/auth/google/callback`.
+4. The backend consumes the attempt once, exchanges the authorization code
+   using the verifier, verifies the Google ID token, checks verified email and
+   allowed college domain, and applies role rules.
+5. The backend sets the session cookies and issues a 302 redirect to the
+   configured client URL. A repeated callback with a valid session redirects
+   to the client instead of showing an expired-state error.
 
-1. User registers or logs in via `/api/v1/auth/login`.
-2. Server verifies password hash with `bcrypt`.
-3. Server issues short-lived JWT access token and long-lived refresh token in `httpOnly` cookies.
-4. Protected routes check the `httpOnly` cookie and attach `req.user`.
-5. Role guard verifies whether `req.user.role` is permitted for restricted endpoints.
+OAuth attempts expire after ten minutes and are bound to the current backend
+process generation, so a backend restart expires in-flight sign-ins. Production
+requires a private `OAUTH_STATE_SECRET`. Use one hostname consistently for the
+client, API, callback URI, CORS origin, and cookies.
 
----
+**Google Cloud redirect URI**
 
-## 10. Frontend Architecture & UI Integration Guide
+- Development: `http://localhost:5000/api/auth/google/callback`
+- Production: `https://<API_HOST>/api/auth/google/callback`
 
-- **Strict Logic/Presentation Separation**: Custom React hooks in `src/hooks/` handle API interaction and local component state.
-- **Design Tokens**: Standardized variables defined in `src/styles/tokens.css` for color palettes, spacing units, and typography hierarchy.
-- **Functional Skeletons**: Plain, semantic HTML placeholders for all components and pages. When custom UI or screenshot designs are provided by the user, only the presentation layer (JSX structure and styling) will be replaced.
+Replace `<API_HOST>` with the deployed HTTPS API hostname and register that
+exact URI in Google Cloud. The production host is deployment-specific.
 
----
+### Profile protection
 
-## 11. Environment Variables
+- Profile routes require authentication; inactive/missing profiles are treated
+  as not found.
+- Only the owner's `/api/profiles/me` routes allow profile updates/uploads.
+- The server allowlists editable profile fields and ignores system/unknown
+  fields.
+- Server validation enforces field lengths, department/year/enumeration rules,
+  username uniqueness/format, and tag limits.
+- Avatar uploads are content-checked JPG/PNG, capped at 2 MB, stored under a
+  generated filename, and rate-limited.
+- Email, role, account status, timestamps, and derived counts are not
+  user-editable.
 
-### Server Environment (`server/.env`)
+## Main data model
 
-- `PORT` (e.g. 5000)
-- `NODE_ENV` (`development` / `production`)
-- `CLIENT_URL` (e.g. `http://localhost:5173`)
-- `MONGO_URI` (e.g. `mongodb://127.0.0.1:27017/campus_connect`)
-- `JWT_ACCESS_SECRET`
-- `JWT_REFRESH_SECRET`
-- `GEMINI_API_KEY` (Used in Step 7)
-- `GEMINI_MODEL` (Used in Step 7)
+### User
 
-### Client Environment (`client/.env`)
+The Mongoose user model includes:
 
-- `VITE_API_URL` (e.g. `http://localhost:5000/api`)
+- Account identity: name, unique email, password hash (when password-based),
+  optional Google ID, email verification, and account status.
+- Authorization: role (`student`, `faculty`, `admin`) and status.
+- Academic data: department and year of study.
+- Profile: username, pronouns, cover preset, headline, location, bio, avatar
+  references, interests, skills taught, skills to learn, and availability.
+- Session data: refresh token excluded from normal serialization.
+- Timestamps: created/updated dates.
 
----
+Passwords and refresh tokens are excluded from normal user JSON output.
+Usernames have a unique partial index. OAuth callback attempts have a separate
+MongoDB model with hashed state ID, process-generation ID, expiration, and
+consumption timestamp.
 
-## 12. Setup and Run Guide (Localhost)
+### Profile response and endpoints
 
-### Prerequisites
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Health and database status |
+| `POST` | `/api/auth/register` | Register with email/password |
+| `POST` | `/api/auth/login` | Login with email/password |
+| `POST` | `/api/auth/refresh` | Rotate session tokens |
+| `POST` | `/api/auth/logout` | Revoke refresh token and clear cookies |
+| `GET` | `/api/auth/me` | Return the authenticated user |
+| `GET` | `/api/auth/google` | Start Google OAuth |
+| `GET` | `/api/auth/google/callback` | Validate OAuth callback, create session, redirect |
+| `GET` | `/api/profiles/me` | Read current member profile |
+| `PATCH` | `/api/profiles/me` | Update owner's editable profile fields |
+| `POST` | `/api/profiles/me/avatar` | Upload owner's avatar |
+| `GET` | `/api/profiles/:userId` | Read another member's profile |
+| `GET` | `/api/profiles/:userId/avatar` | Read an authenticated member's avatar |
 
-- Node.js (v18+ or v20+ LTS, verify)
-- npm (v9+, verify)
-- Local MongoDB instance or local connection string
+The profile API exposes identity, academic/about fields, skills/interests,
+availability, read-only college email and verification status, and member-since.
+Post/club/event counts currently return zero placeholders.
 
-### Local Run Commands
+## Product roadmap
 
-```bash
-# 1. Install dependencies
+The approved feature tree in `.planning/FEATURES.md` is the scope authority.
+The planning state reviewed for this document says Phase 08 has not started.
+Earlier phases 0–2 are recorded complete; the working tree already contains
+profile work that planning says must be verified and integrated.
+
+| Phase | Scope | Status in planning |
+| --- | --- | --- |
+| 08 | Foundation: shell, tokens, responsive behavior, accessibility | Next; not started |
+| 09 | Auth and onboarding completion | Planned |
+| 10 | Persisted Home feed | Planned |
+| 11 | Profile integration and remaining launch gaps | Planned; code/API already present in working tree |
+| 12 | Events and announcements | Planned |
+| 13 | Clubs | Planned |
+| 14 | Direct/group chat and realtime behavior | Planned |
+| 15 | Persistent notifications | Planned |
+| 16 | Search results | Planned |
+| 17 | Admin management, moderation, analytics | Planned |
+| 18 | Skill Share discovery and session lifecycle | Planned |
+| 19 | Campus Copilot with server-side Gemini integration | Planned |
+| 20 | Hackathons | Conditional; not scheduled until scope is approved |
+
+Open decisions include faculty-access approval, Skill Share reviews, and
+Hackathon Finder scope. Production deployment and broad security hardening are
+not yet complete.
+
+## Setup and development
+
+### Requirements
+
+- Node.js and npm compatible with the project manifests.
+- MongoDB connection available to the server.
+- OAuth provider credentials only if testing Google sign-in.
+
+### Install and run
+
+```powershell
 npm install
-
-# 2. Copy environment files
-cp .env.example server/.env
-cp .env.example client/.env
-
-# 3. Start development server concurrently
 npm run dev
 ```
 
----
+The normal local URLs are:
 
-## 13. Testing Guide
+- Client: `http://localhost:5173`
+- API: `http://localhost:5000`
+- Health: `http://localhost:5000/api/health`
 
-- Unit and integration tests run via `npm test`.
-- Health check verified using HTTP request to `/api/health`.
+Set configuration in local ignored environment files and deployment secret
+stores. Required variable names include `MONGO_URI`, `JWT_ACCESS_SECRET`,
+`JWT_REFRESH_SECRET`, `CLIENT_URL`, `SERVER_URL`, `GOOGLE_CLIENT_ID`,
+`GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `OAUTH_STATE_SECRET`, and
+`VITE_API_URL` as applicable. Never place secret values in source control,
+documentation, screenshots, or chat messages.
 
----
+### Useful commands
 
-## 14. Security Checklist
+```powershell
+npm run dev
+npm run build:client
+npm test
+npm run docs:pdf
+```
 
-- [x] Passwords hashed using bcrypt.
-- [x] Tokens stored exclusively in `httpOnly` cookies.
-- [x] Server-side validation on all incoming payload bodies.
-- [x] Zero credential secrets committed to git.
+`npm run docs:pdf` converts this Markdown file into `docs/CampusConnect.pdf`.
 
----
+## Verification snapshot and known gaps
 
-## 15. Step-by-Step Build Log
+The server test suite passed **22 tests** during the recent OAuth fix; the
+client production build and focused Prettier validation also passed. OAuth
+unit/integration coverage includes encrypted-state tampering/expiry behavior,
+cookie attributes, and expired callback redirects.
 
-- **Step 0: Repo Setup & Foundation (Localhost)**:
-  - Branch: `step-0-repo-setup`
-  - Created monorepo scaffolding with npm workspaces (`server` and `client`).
-  - Implemented Express server with ES modules, centralized error handling, and `GET /api/health` endpoint.
-  - Initialized Vite + React frontend skeleton with React Router DOM v6.
-  - Created centralized design tokens (`client/src/styles/tokens.css`) and functional skeleton layout (`client/src/styles/skeleton.css`).
-  - Built placeholder functional pages for Login, Home Feed, Profile with Niche Skills, Skill Share Matcher, and Hackathon Teammate Finder.
-  - Implemented automated PDF export pipeline (`npm run docs:pdf`) generating `/docs/CampusConnect.pdf`.
-  - Added native Node.js integration tests passing with 100% success rate.
+A complete Google user-consent login was not available during that verification,
+so successful provider login, callback reload/Back behavior, cancellation,
+wrong-domain behavior, and post-redirect current-user fetch still need manual
+end-to-end testing against the configured Google Cloud app.
 
----
+Other known gaps:
 
-## 16. Known Issues and Future Roadmap
+- The `.planning/STATE.md` roadmap phase has not caught up with already-present
+  profile implementation.
+- Home composer/posts are not persisted; production displays empty states.
+- Profile activity counts are placeholders.
+- `/skills`, `/hackathon`, and `/admin` are not complete feature flows.
+- There is no live Gemini Copilot API, persistent notification service,
+  events/announcements, clubs, or chat implementation.
+- Production API hostname, OAuth registration, HTTPS/proxy setup, database
+  deployment, and secret-store configuration depend on deployment choices.
 
-- Features currently on hold (Announcements & Events, Real-time Chat, Clubs & Communities, Admin Panel) will be prioritized in Milestone 2 following validation of Skill Share and Hackathon Finder workflows.
+## Scope held for profile launch
 
----
+The disabled profile feature flags keep these items out of the launch UI:
+messaging, profile strength, badges, Skill Share ratings/sessions, education,
+GPA and student identifiers, program/batch, personal/social contacts,
+faculty-only fields, privacy/settings, online presence/last active, community
+promotion, activity tabs, Skill Share links on tags, and report/block actions.
 
-## 17. AI Assistant: Campus Copilot (Design Specification)
+## Project structure
 
-Campus Copilot will be integrated as a lightweight assistant widget powered by the Google Gemini API with server-side function calling.
+```text
+.
+├── .planning/             # Project scope, requirements, roadmap, and state
+├── client/                # React + Vite application
+│   └── src/
+│       ├── api/           # HTTP APIs
+│       ├── components/    # Shared shell and feature UI
+│       ├── constants/     # Shared client feature options/flags
+│       ├── context/       # Authentication context
+│       ├── hooks/         # Client feature hooks
+│       ├── pages/         # Route pages
+│       ├── services/      # Feature API services
+│       ├── styles/        # Design tokens and CSS
+│       └── utils/         # Client utilities
+├── server/                # Express + Mongoose API
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   └── utils/
+│   └── test/
+├── shared/constants/      # Constants shared by client and server
+├── docs/                  # Project documentation and PDF export
+├── package.json           # npm workspaces and root commands
+└── README.md
+```
 
-- **Skill Search Tool**: Model translates plain-language requests (e.g. "Find someone who can teach me Python") into database skill matches.
-- **Hackathon Matcher Tool**: Model checks open hackathon requirements against student profiles.
-- **Server-Side Isolation**: All API keys, prompt templates, and execution permissions remain strictly on the server.
+## License
+
+The repository includes an MIT license. Consult the root `LICENSE` file for
+the exact license text.

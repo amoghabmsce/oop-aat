@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-export default function Toast({ message, onClose }) {
+export default function Toast({ message, onClose, variant = 'success' }) {
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(() => {
@@ -12,7 +12,7 @@ export default function Toast({ message, onClose }) {
   if (!message) return null;
 
   return (
-    <div className="toast" role="status">
+    <div className={`toast${variant === 'error' ? ' profile-toast-error' : ''}`} role={variant === 'error' ? 'alert' : 'status'}>
       <span>
         <svg
           width="14"
@@ -32,4 +32,3 @@ export default function Toast({ message, onClose }) {
     </div>
   );
 }
-

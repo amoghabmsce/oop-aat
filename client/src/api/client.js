@@ -23,7 +23,7 @@ const getApiBase = () => {
   return envUrl;
 };
 
-const API_BASE = getApiBase();
+export const API_BASE = getApiBase().replace(/\/$/, '');
 
 export async function apiRequest(endpoint, options = {}) {
   const url = `${API_BASE}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;

@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
+import { DEPARTMENTS } from '../../../shared/constants/departments.js';
+import { YEAR_OF_STUDY_OPTIONS } from '../constants/profileOptions.js';
 import '../styles/tokens.css';
 import '../styles/login-spec.css';
 
@@ -35,12 +37,68 @@ const imgSymbol7 = `${assetPathPrefix}/888be.svg`;
 const imgSymbol8 = `${assetPathPrefix}/bac4c.svg`;
 const imgSymbol9 = `${assetPathPrefix}/cdd08.svg`;
 
+const AUTH_ERROR_MESSAGES = {
+  auth_state_expired: 'Your sign-in took too long or was already used. Please try again.',
+  auth_state_invalid: "We couldn't verify this sign-in. Please try again.",
+  auth_user_cancelled: 'Sign in was cancelled.',
+  auth_wrong_domain: 'Use your verified college email to sign in.',
+  auth_email_unverified: 'Your Google email address is not verified.',
+  auth_account_suspended:
+    'This account has been suspended. Please contact campus administration.',
+  auth_pending_approval: 'Your account is pending approval.',
+  auth_account_pending_approval: 'Your account is pending approval.',
+  auth_signup_profile_required:
+    'Choose your department and year of study, then try again.',
+  auth_google_exchange_failed: "Google couldn't complete sign-in. Please try again.",
+  auth_google_verification_failed:
+    "Google couldn't verify your sign-in. Please try again.",
+  auth_network_error:
+    'A network error interrupted sign-in. Check your connection and try again.',
+  auth_server_error: 'The sign-in service is temporarily unavailable. Please try again.',
+};
+
+const getAuthErrorCode = (error) => {
+  const candidates =
+    typeof error === 'string'
+      ? [error]
+      : [
+          error?.code,
+          error?.errorCode,
+          error?.error?.code,
+          error?.data?.error?.code,
+        ];
+  return candidates.find((code) => typeof code === 'string') || '';
+};
+
+const getFriendlyAuthError = (error) => {
+  const normalizedCode = getAuthErrorCode(error).toLowerCase();
+  return (
+    AUTH_ERROR_MESSAGES[normalizedCode] ||
+    "Google sign-in couldn't be completed. Please try again."
+  );
+};
+
 export default function LoginPage({ defaultMode = 'login' }) {
-  const { user, isAuthenticated, login, register, logout, signInWithGoogle } = useAuth();
+  const { user, isAuthenticated, loading, login, register, logout, signInWithGoogle } =
+    useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || '/';
+  const returnLocation = location.state?.from;
+  const queryReturnTo = new URLSearchParams(location.search).get('returnTo');
+  const requestedReturnTo =
+    typeof returnLocation === 'string'
+      ? returnLocation
+      : returnLocation
+        ? `${returnLocation.pathname || '/'}${returnLocation.search || ''}${returnLocation.hash || ''}`
+        : queryReturnTo;
+  const from =
+    typeof requestedReturnTo === 'string' &&
+    requestedReturnTo.startsWith('/') &&
+    !requestedReturnTo.startsWith('//') &&
+    !requestedReturnTo.includes('\\')
+      ? requestedReturnTo
+      : '/';
 
   // Determine initial mode based on route or prop
   const initialMode = location.pathname === '/register' ? 'register' : defaultMode;
@@ -50,6 +108,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
   const [submitting, setSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [errorCode, setErrorCode] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [invalidField, setInvalidField] = useState('');
 
@@ -84,27 +143,37 @@ export default function LoginPage({ defaultMode = 'login' }) {
 
   // Auto redirect if already authenticated
   useEffect(() => {
-    if (isAuthenticated) {
+    if (!loading && isAuthenticated) {
       navigate(from, { replace: true });
     }
-  }, [isAuthenticated, navigate, from]);
+  }, [isAuthenticated, loading, navigate, from]);
 
-  // Read URL params from OAuth callback
+  // Display OAuth errors once, then remove them from the address bar.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const urlMessage = params.get('message');
     const urlError = params.get('error');
-    if (urlMessage) {
-      setErrorMsg(urlMessage);
-    } else if (urlError) {
-      setErrorMsg(urlError);
-    }
-  }, [location.search]);
+    if (!urlError) return;
+
+    setErrorCode(urlError);
+    setErrorMsg(getFriendlyAuthError(urlError));
+    params.delete('error');
+    params.delete('message');
+    const search = params.toString();
+    navigate(
+      {
+        pathname: location.pathname,
+        search: search ? `?${search}` : '',
+        hash: location.hash,
+      },
+      { replace: true, state: location.state }
+    );
+  }, [location.hash, location.pathname, location.search, location.state, navigate]);
 
   // Mode switcher handler with URL sync
   const handleSwitchMode = (targetMode) => {
     setMode(targetMode);
     setErrorMsg('');
+    setErrorCode('');
     setSuccessMsg('');
     setInvalidField('');
     navigate(targetMode === 'register' ? '/register' : '/login', { replace: true });
@@ -113,19 +182,48 @@ export default function LoginPage({ defaultMode = 'login' }) {
   // Google OAuth flow
   const handleGoogleSignIn = async () => {
     setErrorMsg('');
+    setErrorCode('');
     setSuccessMsg('');
+    if (mode === 'register') {
+      if (!formData.department) {
+        setErrorMsg('Please choose your department.');
+        setInvalidField('department');
+        return;
+      }
+      if (!formData.yearOfStudy) {
+        setErrorMsg('Please choose your year of study.');
+        setInvalidField('yearOfStudy');
+        return;
+      }
+    }
     setIsGoogleLoading(true);
 
     try {
       if (typeof signInWithGoogle === 'function') {
-        await signInWithGoogle();
+        await signInWithGoogle(
+          mode === 'register'
+            ? {
+                department: formData.department,
+                yearOfStudy: formData.yearOfStudy,
+                returnTo: from,
+              }
+            : { returnTo: from }
+        );
       } else {
         const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-        window.location.href = `${apiUrl}/auth/google`;
+        const params = new URLSearchParams();
+        if (mode === 'register') {
+          params.set('department', formData.department);
+          params.set('yearOfStudy', formData.yearOfStudy);
+        }
+        params.set('returnTo', from);
+        window.location.href = `${apiUrl}/auth/google${params.size ? `?${params}` : ''}`;
       }
     } catch (err) {
       setIsGoogleLoading(false);
-      setErrorMsg(err.message || 'Failed to initiate Google sign in.');
+      const code = getAuthErrorCode(err) || 'auth_network_error';
+      setErrorCode(code);
+      setErrorMsg(getFriendlyAuthError(code));
     }
   };
 
@@ -136,6 +234,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
     password: '',
     confirmPassword: '',
     department: '',
+    yearOfStudy: '',
     termsAccepted: false,
   });
 
@@ -162,9 +261,24 @@ export default function LoginPage({ defaultMode = 'login' }) {
         setInvalidField('name');
         return;
       }
+      if (formData.name.trim().length < 2 || formData.name.trim().length > 60) {
+        setErrorMsg('Full name must be between 2 and 60 characters.');
+        setInvalidField('name');
+        return;
+      }
       if (!formData.email.trim()) {
         setErrorMsg('Please enter your college email.');
         setInvalidField('email');
+        return;
+      }
+      if (!formData.department) {
+        setErrorMsg('Please choose your department.');
+        setInvalidField('department');
+        return;
+      }
+      if (!formData.yearOfStudy) {
+        setErrorMsg('Please choose your year of study.');
+        setInvalidField('yearOfStudy');
         return;
       }
       if (!formData.password) {
@@ -195,12 +309,15 @@ export default function LoginPage({ defaultMode = 'login' }) {
           email: formData.email.toLowerCase().trim(),
           password: formData.password,
           department: formData.department,
+          yearOfStudy: formData.yearOfStudy,
         });
+        setErrorCode('');
+        setErrorMsg('');
         setSuccessMsg('Account created successfully! Welcome to Campus Connect.');
         setTimeout(() => navigate(from, { replace: true }), 700);
       } catch (err) {
         setErrorMsg(err.message || 'Registration failed. Email may already be in use.');
-        setInvalidField('email');
+        setInvalidField(err.details?.field || err.details?.error?.field || 'email');
       } finally {
         setSubmitting(false);
       }
@@ -223,6 +340,8 @@ export default function LoginPage({ defaultMode = 'login' }) {
           email: formData.email.toLowerCase().trim(),
           password: formData.password,
         });
+        setErrorCode('');
+        setErrorMsg('');
         setSuccessMsg('Welcome back! Redirecting...');
         setTimeout(() => navigate(from, { replace: true }), 700);
       } catch (err) {
@@ -233,6 +352,15 @@ export default function LoginPage({ defaultMode = 'login' }) {
       }
     }
   };
+
+  if (loading || isAuthenticated) {
+    return (
+      <div className="auth-loading" role="status" aria-live="polite">
+        <span className="auth-loading-spinner" aria-hidden="true" />
+        <p>{loading ? 'Checking your session…' : 'Redirecting…'}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-page">
@@ -252,7 +380,8 @@ export default function LoginPage({ defaultMode = 'login' }) {
             </div>
             <p className="auth-brand-wordmark">
               Campus<span className="auth-brand-space"> </span>
-              <br className="auth-brand-br" />Connect
+              <br className="auth-brand-br" />
+              Connect
             </p>
           </Link>
 
@@ -260,25 +389,25 @@ export default function LoginPage({ defaultMode = 'login' }) {
           <div className="auth-nav-action">
             {isAuthenticated && user ? (
               <div className="flex items-center gap-[12px]">
-                <span className="text-[12px] font-['Inter:Medium'] text-[#174c49]">
+                <span className="text-[12px] text-[#174c49]">
                   Signed in as <strong>{user.name}</strong> ({user.role})
                 </span>
-                <button
-                  type="button"
-                  onClick={logout}
-                  className="auth-secondary-btn"
-                >
+                <button type="button" onClick={logout} className="auth-secondary-btn">
                   Sign Out
                 </button>
               </div>
             ) : (
               <>
                 <p className="auth-nav-prompt">
-                  {mode === 'register' ? 'Already have an account?' : 'Need a new account?'}
+                  {mode === 'register'
+                    ? 'Already have an account?'
+                    : 'Need a new account?'}
                 </p>
                 <button
                   type="button"
-                  onClick={() => handleSwitchMode(mode === 'register' ? 'login' : 'register')}
+                  onClick={() =>
+                    handleSwitchMode(mode === 'register' ? 'login' : 'register')
+                  }
                   className="auth-secondary-btn"
                 >
                   {mode === 'register' ? 'Sign In' : 'Create Account'}
@@ -295,10 +424,12 @@ export default function LoginPage({ defaultMode = 'login' }) {
           {/* Left Side: Illustrated Campus Atlas & Community Message (Desktop Sticky) */}
           <div className="auth-left-panel">
             {/* Scaled Atlas Illustration */}
+            {/* font-check-ignore: begin */}
             <div
               ref={atlasRef}
               className="auth-atlas-container"
               data-name="Illustrated campus atlas"
+              aria-hidden="true"
             >
               <div
                 className="auth-atlas-canvas"
@@ -308,8 +439,8 @@ export default function LoginPage({ defaultMode = 'login' }) {
               >
                 {/* Grid lines */}
                 {[
-                  684, 644, 604, 564, 524, 484, 444, 404, 364, 324, 284, 244, 204, 164, 124,
-                  84, 44, 4,
+                  684, 644, 604, 564, 524, 484, 444, 404, 364, 324, 284, 244, 204, 164,
+                  124, 84, 44, 4,
                 ].map((leftPos) => (
                   <div
                     key={`v-${leftPos}`}
@@ -317,18 +448,20 @@ export default function LoginPage({ defaultMode = 'login' }) {
                     style={{ left: `${leftPos}px` }}
                   />
                 ))}
-                {[447, 407, 367, 327, 287, 247, 207, 167, 127, 87, 47, 7].map((topPos) => (
-                  <div
-                    key={`h-${topPos}`}
-                    className="absolute bg-[#dceaed] h-px left-[-1px] w-[690px] pointer-events-none"
-                    style={{ top: `${topPos}px` }}
-                  />
-                ))}
+                {[447, 407, 367, 327, 287, 247, 207, 167, 127, 87, 47, 7].map(
+                  (topPos) => (
+                    <div
+                      key={`h-${topPos}`}
+                      className="absolute bg-[#dceaed] h-px left-[-1px] w-[690px] pointer-events-none"
+                      style={{ top: `${topPos}px` }}
+                    />
+                  )
+                )}
 
-                <p className="absolute font-['Inter:Semi_Bold'] font-semibold leading-[normal] left-[25px] text-[#174c49] text-[10px] top-[23px] whitespace-nowrap m-0">
+                <p className="absolute font-semibold leading-[normal] left-[25px] text-[#174c49] text-[10px] top-[23px] whitespace-nowrap m-0">
                   THE CAMPUS ATLAS
                 </p>
-                <p className="absolute font-['Inter:Regular'] font-normal leading-[normal] left-[25px] text-[#697f7d] text-[9px] top-[42px] whitespace-nowrap m-0">
+                <p className="absolute font-normal leading-[normal] left-[25px] text-[#697f7d] text-[9px] top-[42px] whitespace-nowrap m-0">
                   A world of connections, mapped for you.
                 </p>
 
@@ -362,7 +495,11 @@ export default function LoginPage({ defaultMode = 'login' }) {
                   />
                 </div>
                 <div className="absolute h-[44px] left-[476px] top-[272px] w-[81px] pointer-events-none">
-                  <img alt="" className="block max-w-none size-full" src={imgWaterRipples} />
+                  <img
+                    alt=""
+                    className="block max-w-none size-full"
+                    src={imgWaterRipples}
+                  />
                 </div>
                 <div className="absolute h-[210px] left-[112px] top-[144px] w-[452px] pointer-events-none">
                   <img
@@ -413,72 +550,106 @@ export default function LoginPage({ defaultMode = 'login' }) {
 
                 {/* Trees */}
                 <div className="absolute h-[54px] left-[430px] top-[329px] w-[28px] pointer-events-none">
-                  <img alt="" className="block max-w-none size-full" src={imgCampusTree} />
+                  <img
+                    alt=""
+                    className="block max-w-none size-full"
+                    src={imgCampusTree}
+                  />
                 </div>
                 <div className="absolute h-[54px] left-[154px] top-[155px] w-[28px] pointer-events-none">
-                  <img alt="" className="block max-w-none size-full" src={imgCampusTree} />
+                  <img
+                    alt=""
+                    className="block max-w-none size-full"
+                    src={imgCampusTree}
+                  />
                 </div>
                 <div className="absolute h-[40px] left-[88px] top-[209px] w-[20px] pointer-events-none">
-                  <img alt="" className="block max-w-none size-full" src={imgCampusTree1} />
+                  <img
+                    alt=""
+                    className="block max-w-none size-full"
+                    src={imgCampusTree1}
+                  />
                 </div>
                 <div className="absolute h-[54px] left-[228px] top-[299px] w-[28px] pointer-events-none">
-                  <img alt="" className="block max-w-none size-full" src={imgCampusTree} />
+                  <img
+                    alt=""
+                    className="block max-w-none size-full"
+                    src={imgCampusTree}
+                  />
                 </div>
                 <div className="absolute h-[54px] left-[251px] top-[286px] w-[28px] pointer-events-none">
-                  <img alt="" className="block max-w-none size-full" src={imgCampusTree} />
+                  <img
+                    alt=""
+                    className="block max-w-none size-full"
+                    src={imgCampusTree}
+                  />
                 </div>
                 <div className="absolute h-[40px] left-[553px] top-[219px] w-[20px] pointer-events-none">
-                  <img alt="" className="block max-w-none size-full" src={imgCampusTree1} />
+                  <img
+                    alt=""
+                    className="block max-w-none size-full"
+                    src={imgCampusTree1}
+                  />
                 </div>
                 <div className="absolute h-[54px] left-[531px] top-[208px] w-[28px] pointer-events-none">
-                  <img alt="" className="block max-w-none size-full" src={imgCampusTree} />
+                  <img
+                    alt=""
+                    className="block max-w-none size-full"
+                    src={imgCampusTree}
+                  />
                 </div>
                 <div className="absolute h-[54px] left-[349px] top-[144px] w-[28px] pointer-events-none">
-                  <img alt="" className="block max-w-none size-full" src={imgCampusTree} />
+                  <img
+                    alt=""
+                    className="block max-w-none size-full"
+                    src={imgCampusTree}
+                  />
                 </div>
                 <div className="absolute h-[40px] left-[320px] top-[127px] w-[20px] pointer-events-none">
-                  <img alt="" className="block max-w-none size-full" src={imgCampusTree1} />
+                  <img
+                    alt=""
+                    className="block max-w-none size-full"
+                    src={imgCampusTree1}
+                  />
                 </div>
 
                 {/* Destination Labels */}
                 <div className="absolute bg-[#fffef8] border border-[#c7dad4] border-solid flex gap-[6px] h-[32px] items-center left-[173px] px-[10px] rounded-[6px] shadow-[0px_4px_5px_0px_rgba(23,76,73,0.04)] top-[84px]">
                   <img alt="" className="size-[14px]" src={imgBookOpen} />
-                  <p className="font-['Inter:Semi_Bold'] font-semibold text-[#174c49] text-[10px] m-0">
-                    Study
-                  </p>
+                  <p className="font-semibold text-[#174c49] text-[10px] m-0">Study</p>
                 </div>
                 <div className="absolute bg-[#fffef8] border border-[#c7dad4] border-solid flex gap-[6px] h-[32px] items-center left-[451px] px-[10px] rounded-[6px] shadow-[0px_4px_5px_0px_rgba(23,76,73,0.04)] top-[122px]">
                   <img alt="" className="size-[14px]" src={imgUsersRound} />
-                  <p className="font-['Inter:Semi_Bold'] font-semibold text-[#174c49] text-[10px] m-0">
-                    Clubs
-                  </p>
+                  <p className="font-semibold text-[#174c49] text-[10px] m-0">Clubs</p>
                 </div>
                 <div className="absolute bg-[#fffef8] border border-[#c7dad4] border-solid flex gap-[6px] h-[32px] items-center left-[344px] px-[10px] rounded-[6px] shadow-[0px_4px_5px_0px_rgba(23,76,73,0.04)] top-[369px]">
                   <img alt="" className="size-[14px]" src={imgCalendarDays} />
-                  <p className="font-['Inter:Semi_Bold'] font-semibold text-[#174c49] text-[10px] m-0">
-                    Events
-                  </p>
+                  <p className="font-semibold text-[#174c49] text-[10px] m-0">Events</p>
                 </div>
                 <div className="absolute bg-[#fffef8] border border-[#c7dad4] border-solid flex gap-[6px] h-[32px] items-center left-[64px] px-[10px] rounded-[6px] shadow-[0px_4px_5px_0px_rgba(23,76,73,0.04)] top-[337px]">
                   <img alt="" className="size-[14px]" src={imgMessagesSquare} />
-                  <p className="font-['Inter:Semi_Bold'] font-semibold text-[#174c49] text-[10px] m-0">
+                  <p className="font-semibold text-[#174c49] text-[10px] m-0">
                     Conversations
                   </p>
                 </div>
 
                 {/* You Are Here Marker */}
                 <div className="absolute h-[64px] left-[314px] top-[208px] w-[46px] pointer-events-none">
-                  <img alt="" className="block max-w-none size-full" src={imgYouAreHerePin} />
+                  <img
+                    alt=""
+                    className="block max-w-none size-full"
+                    src={imgYouAreHerePin}
+                  />
                 </div>
                 <div className="absolute bg-[#16766d] flex h-[23px] items-center left-[282px] px-[9px] rounded-[100px] top-[272px] shadow-sm">
-                  <p className="font-['Inter:Bold'] font-bold text-[8px] text-white whitespace-nowrap m-0">
+                  <p className="font-bold text-[8px] text-white whitespace-nowrap m-0">
                     YOUR NEXT CHAPTER
                   </p>
                 </div>
 
                 {/* Compass */}
                 <div className="absolute h-[68px] left-[598px] top-[25px] w-[54px] pointer-events-none">
-                  <p className="absolute font-['Inter:Semi_Bold'] font-semibold left-[23px] text-[#174c49] text-[9px] top-0 m-0">
+                  <p className="absolute font-semibold left-[23px] text-[#174c49] text-[9px] top-0 m-0">
                     N
                   </p>
                   <img
@@ -502,30 +673,30 @@ export default function LoginPage({ defaultMode = 'login' }) {
                 <div className="absolute flex gap-[18px] items-center left-[25px] top-[430px]">
                   <div className="flex gap-[6px] items-center">
                     <img alt="" className="size-[6px]" src={imgDestinationMarker} />
-                    <p className="font-['Inter:Regular'] text-[#174c49] text-[9px] m-0">
-                      Places to belong
-                    </p>
+                    <p className="text-[#174c49] text-[9px] m-0">Places to belong</p>
                   </div>
                   <div className="flex gap-[6px] items-center">
                     <div className="bg-[#6b9e89] h-[2px] w-[17px]" />
-                    <p className="font-['Inter:Regular'] text-[#174c49] text-[9px] m-0">
-                      Paths to connect
-                    </p>
+                    <p className="text-[#174c49] text-[9px] m-0">Paths to connect</p>
                   </div>
                 </div>
-                <p className="absolute font-['Inter:Regular'] left-[487px] text-[#174c49] text-[9px] top-[432px] m-0">
+                <p className="absolute left-[487px] text-[#174c49] text-[9px] top-[432px] m-0">
                   EXPLORE. CONNECT. BELONG.
                 </p>
               </div>
             </div>
+            {/* font-check-ignore: end */}
 
             {/* Community Message */}
             <div className="auth-community-message">
               <h1 className="auth-community-headline">
-                Your campus.<br />Your community.
+                Your campus.
+                <br />
+                Your community.
               </h1>
               <p className="auth-community-subtext">
-                Discover people, join clubs, and stay connected<br />
+                Discover people, join clubs, and stay connected
+                <br />
                 to everything happening on campus.
               </p>
               <div className="auth-community-bars">
@@ -562,12 +733,34 @@ export default function LoginPage({ defaultMode = 'login' }) {
               {/* Feedback Alerts */}
               {errorMsg && (
                 <div className="auth-alert auth-alert-error" role="alert">
-                  <strong>Error:</strong> {errorMsg}
+                  <svg
+                    className="auth-alert-icon"
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 8v5m0 3h.01" />
+                  </svg>
+                  <span className="auth-alert-copy">{errorMsg}</span>
+                  {getAuthErrorCode(errorCode).toLowerCase() ===
+                    'auth_state_expired' && (
+                    <button
+                      type="button"
+                      className="auth-alert-action"
+                      onClick={handleGoogleSignIn}
+                      disabled={isGoogleLoading}
+                    >
+                      Try again
+                    </button>
+                  )}
                 </div>
               )}
               {successMsg && (
                 <div className="auth-alert auth-alert-success" role="status">
-                  <strong>Success:</strong> {successMsg}
+                  <span className="auth-alert-copy">{successMsg}</span>
                 </div>
               )}
 
@@ -651,12 +844,32 @@ export default function LoginPage({ defaultMode = 'login' }) {
                           disabled={submitting}
                         >
                           {showPassword ? (
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <svg
+                              width="20"
+                              height="20"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
                               <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
                               <line x1="1" y1="1" x2="23" y2="23" />
                             </svg>
                           ) : (
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <svg
+                              width="20"
+                              height="20"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
                               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                               <circle cx="12" cy="12" r="3" />
                             </svg>
@@ -715,7 +928,9 @@ export default function LoginPage({ defaultMode = 'login' }) {
                         />
                       </svg>
                       <span>
-                        {isGoogleLoading ? 'Redirecting to Google...' : 'Continue with Google'}
+                        {isGoogleLoading
+                          ? 'Redirecting to Google...'
+                          : 'Continue with Google'}
                       </span>
                     </button>
 
@@ -798,17 +1013,53 @@ export default function LoginPage({ defaultMode = 'login' }) {
                       <label htmlFor="register-dept" className="auth-label">
                         Department
                       </label>
-                      <input
+                      <select
                         id="register-dept"
                         className="auth-input"
-                        type="text"
                         name="department"
                         value={formData.department}
                         onChange={handleChange}
                         autoComplete="organization"
-                        placeholder="e.g. Computer Science"
+                        required
+                        aria-invalid={invalidField === 'department'}
                         disabled={submitting}
-                      />
+                      >
+                        <option value="">Select your department</option>
+                        {DEPARTMENTS.map((department) => (
+                          <option key={department} value={department}>
+                            {department}
+                          </option>
+                        ))}
+                      </select>
+                      {invalidField === 'department' && errorMsg && (
+                        <span className="auth-field-error">{errorMsg}</span>
+                      )}
+                    </div>
+
+                    <div className="auth-field">
+                      <label htmlFor="register-year" className="auth-label">
+                        Year of study
+                      </label>
+                      <select
+                        id="register-year"
+                        className="auth-input"
+                        name="yearOfStudy"
+                        value={formData.yearOfStudy}
+                        onChange={handleChange}
+                        required
+                        aria-invalid={invalidField === 'yearOfStudy'}
+                        disabled={submitting}
+                      >
+                        <option value="">Select your year</option>
+                        {YEAR_OF_STUDY_OPTIONS.map((year) => (
+                          <option key={year} value={year}>
+                            {year === 'Postgraduate' ? year : `${year} year`}
+                          </option>
+                        ))}
+                      </select>
+                      {invalidField === 'yearOfStudy' && errorMsg && (
+                        <span className="auth-field-error">{errorMsg}</span>
+                      )}
                     </div>
 
                     {/* 7. Password */}
@@ -839,12 +1090,32 @@ export default function LoginPage({ defaultMode = 'login' }) {
                           disabled={submitting}
                         >
                           {showPassword ? (
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <svg
+                              width="20"
+                              height="20"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
                               <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
                               <line x1="1" y1="1" x2="23" y2="23" />
                             </svg>
                           ) : (
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <svg
+                              width="20"
+                              height="20"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
                               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                               <circle cx="12" cy="12" r="3" />
                             </svg>
@@ -872,24 +1143,50 @@ export default function LoginPage({ defaultMode = 'login' }) {
                           autoComplete="new-password"
                           placeholder="Confirm your password"
                           required
-                          aria-invalid={invalidField === 'confirmPassword' ? 'true' : 'false'}
+                          aria-invalid={
+                            invalidField === 'confirmPassword' ? 'true' : 'false'
+                          }
                           disabled={submitting}
                         />
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                           className="auth-password-toggle"
-                          aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                          aria-label={
+                            showConfirmPassword
+                              ? 'Hide confirm password'
+                              : 'Show confirm password'
+                          }
                           aria-pressed={showConfirmPassword}
                           disabled={submitting}
                         >
                           {showConfirmPassword ? (
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <svg
+                              width="20"
+                              height="20"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
                               <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
                               <line x1="1" y1="1" x2="23" y2="23" />
                             </svg>
                           ) : (
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <svg
+                              width="20"
+                              height="20"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              aria-hidden="true"
+                            >
                               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11-8-11-8z" />
                               <circle cx="12" cy="12" r="3" />
                             </svg>
@@ -915,8 +1212,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
                       />
                       <span className="auth-terms-text">
                         I agree to the{' '}
-                        <span className="auth-terms-link">Terms of Service</span>
-                        {' '}and{' '}
+                        <span className="auth-terms-link">Terms of Service</span> and{' '}
                         <span className="auth-terms-link">Privacy Policy</span>
                       </span>
                     </label>
@@ -967,7 +1263,9 @@ export default function LoginPage({ defaultMode = 'login' }) {
                         />
                       </svg>
                       <span>
-                        {isGoogleLoading ? 'Redirecting to Google...' : 'Sign up with Google'}
+                        {isGoogleLoading
+                          ? 'Redirecting to Google...'
+                          : 'Sign up with Google'}
                       </span>
                     </button>
 
@@ -997,7 +1295,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
             <div className="bg-[#16766d] flex items-center justify-center rounded-[100px] size-[30px]">
               <img alt="" className="size-[25px]" src={imgCampusEmblemGlyph1} />
             </div>
-            <p className="font-['Lora:Bold'] font-bold text-[#174c49] text-[15px] m-0">
+            <p className="auth-footer-brand-name font-bold text-[#174c49] text-[15px] m-0">
               Campus Connect
             </p>
           </div>

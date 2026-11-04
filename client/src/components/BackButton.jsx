@@ -65,7 +65,7 @@ export default function BackButton({
       onMouseUp={() => setIsPressed(false)}
       onFocus={() => setIsFocused(true)}
       onBlur={() => setIsFocused(false)}
-      className={`atlas-back-button group relative inline-flex items-center justify-center font-sans font-medium text-[15px] select-none transition-all duration-150 cursor-pointer disabled:cursor-not-allowed ${className}`}
+      className={`atlas-back-button group relative inline-flex items-center justify-center font-medium text-[15px] select-none transition-all duration-150 cursor-pointer disabled:cursor-not-allowed ${className}`}
       style={{
         minWidth: '44px',
         minHeight: '44px',

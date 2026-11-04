@@ -1,0 +1,123 @@
+.text-page-title,
+.atlas-title,
+.atlas-profile-page h1,
+.atlas-profile-page h2.page-title,
+.profile-page h1,
+.profile-edit-page > header h1,
+.about-page h1,
+.about-page h2,
+.welcome-row h1,
+.home-feed-header h1,
+.sessions-page h1,
+.skill-page-title,
+.skill-detail-title,
+.auth-community-headline,
+.auth-card-heading {
+  font: 700 var(--font-size-display) / var(--line-height-display)
+    var(--atlas-font-heading);
+}
+
+.text-wordmark,
+.auth-brand-wordmark,
+.auth-footer-brand-name,
+.dashboard-shell .logo,
+.atlas-profile-page .logo,
+.atlas-mobile-header-inner .logo {
+  font: 700 1.25rem / var(--line-height-heading) var(--atlas-font-heading);
+}
+
+.text-section-heading,
+.atlas-section-title,
+.profile-card h2,
+.profile-edit-section h2,
+.composer-heading h2,
+.section-title h2,
+.side-heading h2 {
+  font: 600 var(--font-size-xl) / var(--line-height-heading) var(--atlas-font-body);
+}
+
+.text-card-title,
+.atlas-community-card h3,
+.notification-popover strong,
+.post-card h3,
+.home-post-card h3 {
+  font: 600 var(--font-size-lg) / var(--line-height-body) var(--atlas-font-body);
+}
+
+.text-dialog-title,
+.profile-modal-dialog h3 {
+  font: 600 var(--font-size-xl) / var(--line-height-heading) var(--atlas-font-body);
+}
+
+.text-body {
+  font: 400 var(--font-size-md) / var(--line-height-body) var(--atlas-font-body);
+}
+
+.text-small,
+.auth-card-subtitle {
+  font: 400 var(--font-size-sm) / var(--line-height-small) var(--atlas-font-body);
+}
+
+.text-meta {
+  font: 400 var(--font-size-sm) / var(--line-height-small) var(--atlas-font-body);
+}
+
+.text-label,
+.auth-label {
+  font: 500 var(--font-size-sm) / var(--line-height-small) var(--atlas-font-body);
+}
+
+.text-button,
+.auth-primary-btn,
+.auth-secondary-btn {
+  font: 600 var(--font-size-md) / var(--line-height-body) var(--atlas-font-body);
+}
+
+.text-nav,
+.atlas-nav-link {
+  font: 500 var(--font-size-md) / var(--line-height-body) var(--atlas-font-body);
+}
+
+.text-badge,
+.auth-chip-text,
+.profile-badge,
+.profile-availability,
+.atlas-tag,
+.skeleton-badge {
+  font: 500 var(--font-size-xs) / var(--line-height-badge) var(--atlas-font-body);
+}
+
+.text-page-title {
+  color: var(--atlas-text);
+}
+
+.text-meta {
+  color: var(--atlas-text-muted-strong);
+}
+
+.auth-alert {
+  font: 400 var(--font-size-sm) / var(--line-height-small) var(--atlas-font-body);
+}
+
+.atlas-sidebar-logo {
+  font: 700 1.25rem / var(--line-height-heading) var(--atlas-font-heading);
+}
+
+@media (max-width: 639px) {
+  .text-page-title,
+  .atlas-title,
+  .atlas-profile-page h1,
+  .atlas-profile-page h2.page-title,
+  .profile-page h1,
+  .profile-edit-page > header h1,
+  .about-page h1,
+  .about-page h2,
+  .welcome-row h1,
+  .home-feed-header h1,
+  .sessions-page h1,
+  .auth-community-headline,
+  .auth-card-heading {
+    font-size: var(--font-size-display-mobile);
+    line-height: var(--line-height-display-mobile);
+  }
+}

@@ -56,7 +56,6 @@ export default function ProtectedRoute({ children, allowedRoles }) {
         </div>
         <h3
           style={{
-            fontFamily: "'Lora', Georgia, serif",
             fontSize: '20px',
             fontWeight: 700,
             color: '#174C49',

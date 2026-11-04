@@ -1,56 +1,153 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Layout from './components/Layout.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
-import SkillSharePage from './pages/SkillSharePage.jsx';
-import HackathonFinderPage from './pages/HackathonFinderPage.jsx';
-import GoogleCallbackPage from './pages/GoogleCallbackPage.jsx';
+import ProfileEditPage from './pages/ProfileEditPage.jsx';
+import SkillShareExplorePage from './pages/SkillShareExplorePage.jsx';
+import SkillShareNewPage from './pages/SkillShareNewPage.jsx';
+import SkillShareDetailPage from './pages/SkillShareDetailPage.jsx';
+import SkillShareMinePage from './pages/SkillShareMinePage.jsx';
+import FindTeammatesListPage from './pages/FindTeammatesListPage.jsx';
+import FindTeammatesNewPage from './pages/FindTeammatesNewPage.jsx';
+import FindTeammatesDetailPage from './pages/FindTeammatesDetailPage.jsx';
 import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
+import AboutPage from './pages/AboutPage.jsx';
+import SessionsPage from './pages/SessionsPage.jsx';
+
+const router = createBrowserRouter([
+  { path: '/login', element: <LoginPage defaultMode="login" /> },
+  { path: '/register', element: <LoginPage defaultMode="register" /> },
+  {
+    path: '/',
+    element: <Layout />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: 'about', element: <AboutPage /> },
+      {
+        path: 'skills',
+        element: (
+          <ProtectedRoute>
+            <SkillShareExplorePage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'skills/new',
+        element: (
+          <ProtectedRoute>
+            <SkillShareNewPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'skills/mine',
+        element: (
+          <ProtectedRoute>
+            <SkillShareMinePage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'skills/:id',
+        element: (
+          <ProtectedRoute>
+            <SkillShareDetailPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'find-teammates',
+        element: (
+          <ProtectedRoute>
+            <FindTeammatesListPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'find-teammates/new',
+        element: (
+          <ProtectedRoute>
+            <FindTeammatesNewPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'find-teammates/:id',
+        element: (
+          <ProtectedRoute>
+            <FindTeammatesDetailPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'hackathon',
+        element: (
+          <ProtectedRoute>
+            <FindTeammatesListPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'sessions',
+        element: (
+          <ProtectedRoute>
+            <SessionsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'profile/edit',
+        element: (
+          <ProtectedRoute>
+            <ProfileEditPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'profile',
+        element: (
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'profile/:userId',
+        element: (
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminDashboardPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '*',
+        element: (
+          <div className="skeleton-card">
+            <h3>404 - Page Not Found</h3>
+            <p>The requested route does not exist.</p>
+          </div>
+        ),
+      },
+    ],
+  },
+]);
 
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<LoginPage defaultMode="login" />} />
-          <Route path="/register" element={<LoginPage defaultMode="register" />} />
-          <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
-          <Route path="/" element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="skills" element={<SkillSharePage />} />
-            <Route path="hackathon" element={<HackathonFinderPage />} />
-            <Route
-              path="profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="admin"
-              element={
-                <ProtectedRoute allowedRoles={['admin']}>
-                  <AdminDashboardPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="*"
-              element={
-                <div className="skeleton-card">
-                  <h3>404 - Page Not Found</h3>
-                  <p>The requested route does not exist.</p>
-                </div>
-              }
-            />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <RouterProvider router={router} />
     </AuthProvider>
   );
 }

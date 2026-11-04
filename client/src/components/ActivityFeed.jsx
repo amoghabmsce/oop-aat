@@ -1,75 +1,88 @@
 import React from 'react';
+import PostCard from './PostCard.jsx';
 
-export default function ActivityFeed({ posts = [] }) {
+export default function ActivityFeed({
+  posts = [],
+  loading = false,
+  loadingMore = false,
+  error,
+  actionError = '',
+  hasMore = false,
+  onRetry,
+  onLoadMore,
+  onDelete,
+  onError,
+  currentUserId,
+  isAdmin = false,
+  emptyTitle = 'No posts yet',
+  emptyMessage = 'Campus team requests will appear here.',
+}) {
   return (
-    <section className="activity-section" id="activity">
-      <div className="section-title">
-        <div>
-          <span className="eyebrow">Community</span>
-          <h2>Campus activity feed</h2>
+    <section className="home-activity-feed" aria-label="Campus feed posts">
+      {actionError && (
+        <p className="home-feed-error" role="alert">
+          {actionError}
+        </p>
+      )}
+      {error && posts.length > 0 && (
+        <div className="home-feed-error" role="alert">
+          <span>Couldn't refresh the feed. Your current posts are still available.</span>
+          <button type="button" onClick={onRetry}>
+            Retry
+          </button>
         </div>
-        <span>{posts.length} {posts.length === 1 ? 'update' : 'updates'}</span>
-      </div>
-
-      <div className="post-list">
-        {posts.map((post) => (
-          <article className="post-card" key={post.id}>
-            <div className="post-meta">
-              <img
-                src={
-                  post.avatar ||
-                  'https://images.unsplash.com/photo-1583902449904-271aee9fcc50?auto=format&fit=crop&w=160&h=160&q=85'
-                }
-                alt=""
-              />
-              <div>
-                <strong>{post.author}</strong>
-                <span>
-                  {post.time} · {post.group}
-                </span>
-              </div>
-              <span
-                className={`post-type ${
-                  post.type === 'Skill Share' ? 'skill' : ''
-                }`}
-              >
-                {post.type}
-              </span>
-            </div>
-            <h3>{post.title}</h3>
-            <p>{post.body}</p>
-            {post.tags && post.tags.length > 0 && (
-              <div className="tag-row">
-                {post.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
-            )}
-          </article>
-        ))}
-
-        {posts.length === 0 && (
-          <div className="empty-state">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+      )}
+      {loading ? (
+        <div className="home-feed-loading" aria-label="Loading feed" aria-busy="true">
+          <span />
+          <span />
+          <span />
+        </div>
+      ) : error && posts.length === 0 ? (
+        <div className="home-feed-error" role="alert">
+          <p>Couldn't load the feed. Please try again.</p>
+          <button type="button" onClick={onRetry}>
+            Retry
+          </button>
+        </div>
+      ) : posts.length > 0 ? (
+        <>
+          <ul className="home-post-list">
+            {posts.map((post) => (
+              <li key={post.id}>
+                <PostCard
+                  post={post}
+                  currentUserId={currentUserId}
+                  isAdmin={isAdmin}
+                  onDelete={onDelete}
+                  onError={onError}
+                />
+              </li>
+            ))}
+          </ul>
+          {hasMore && (
+            <button
+              className="home-feed-load-more"
+              type="button"
+              onClick={onLoadMore}
+              disabled={loadingMore}
             >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-4-4" />
+              {loadingMore ? 'Loading…' : 'Load more'}
+            </button>
+          )}
+        </>
+      ) : (
+        <div className="home-feed-empty">
+          <span className="home-feed-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M4 5h16v12H8l-4 3z" />
+              <path d="M8 9h8M8 13h5" />
             </svg>
-            <strong>No updates found</strong>
-            <p>Try a different class, skill, or student name, or post a new bulletin above.</p>
-          </div>
-        )}
-      </div>
+          </span>
+          <h2>{emptyTitle}</h2>
+          <p>{emptyMessage}</p>
+        </div>
+      )}
     </section>
   );
 }
-

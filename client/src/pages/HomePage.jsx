@@ -1,120 +1,105 @@
-import React, { useState } from 'react';
-import { useAuth } from '../hooks/useAuth.js';
-import BulletinComposer from '../components/BulletinComposer.jsx';
+import React, { useEffect, useState } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { NavigationIcon } from '../constants/navigation.js';
 import ActivityFeed from '../components/ActivityFeed.jsx';
-import TeammateSuggestions from '../components/TeammateSuggestions.jsx';
-import UpcomingSessions from '../components/UpcomingSessions.jsx';
-import Toast from '../components/Toast.jsx';
-
-const initialPosts = [
-  {
-    id: 1,
-    author: 'Leo Sterling',
-    time: '18 mins ago',
-    group: 'CS & Art',
-    type: 'Team Request',
-    title: 'XR Campus Navigation Project',
-    body: 'Building a prototype AR app for campus visitors. Need a Unity developer who understands spatial anchor mapping. We have full design mockups already completed.',
-    tags: ['Unity', 'ARKit', 'C#'],
-    avatar:
-      'https://images.unsplash.com/photo-1583902449904-271aee9fcc50?auto=format&fit=crop&w=160&h=160&q=85',
-  },
-  {
-    id: 2,
-    author: 'Sofia Mendez',
-    time: '1 hour ago',
-    group: 'Business & Finance',
-    type: 'Skill Share',
-    title: 'Financial Modeling with Excel',
-    body: 'Want to learn how to model startup financials? I can teach you the basics of valuation & projections. In return, I’d love some help with basic Python scripts!',
-    tags: ['Excel', 'Valuation', 'Python'],
-    avatar:
-      'https://images.unsplash.com/photo-1609371497456-3a55a205d5eb?auto=format&fit=crop&w=160&h=160&q=85',
-  },
-];
+import FeedFilter from '../components/FeedFilter.jsx';
+import { useAuth } from '../hooks/useAuth.js';
+import { useFeed } from '../hooks/useFeed.js';
 
 export default function HomePage() {
-  const { user } = useAuth();
-  const [posts, setPosts] = useState(initialPosts);
-  const [connected, setConnected] = useState([]);
-  const [toastMessage, setToastMessage] = useState('');
+  const {
+    onOpenPostRequirement,
+    feedRevision = 0,
+    isAuthenticated = false,
+  } = useOutletContext();
+  const { user, loading: authLoading } = useAuth();
+  const [filter, setFilter] = useState('all');
+  const [actionError, setActionError] = useState('');
+  const {
+    items,
+    loading,
+    loadingMore,
+    error,
+    nextCursor,
+    loadMore,
+    refresh,
+    deletePost,
+  } = useFeed(filter === 'all' ? undefined : filter, isAuthenticated);
 
-  const displayName = user?.name ? user.name.split(' ')[0] : 'Maya';
+  useEffect(() => {
+    document.title = 'Home · Campus Connect';
+  }, []);
 
-  const showToast = (message) => {
-    setToastMessage(message);
-  };
+  useEffect(() => {
+    if (feedRevision > 0) refresh();
+  }, [feedRevision, refresh]);
 
-  const handleCreatePost = (newPost) => {
-    const created = {
-      id: Date.now(),
-      author: user?.name || 'Maya Patel',
-      time: 'Just now',
-      group: user?.department || 'Computer Science',
-      type: newPost.type,
-      title:
-        newPost.type === 'Team Request'
-          ? 'New campus collaboration'
-          : 'New skill exchange',
-      body: newPost.body,
-      tags:
-        newPost.type === 'Team Request'
-          ? ['Open role', 'Campus']
-          : ['Peer learning', 'Open'],
-      avatar:
-        user?.avatar ||
-        'https://images.unsplash.com/photo-1609371497456-3a55a205d5eb?auto=format&fit=crop&w=160&h=160&q=85',
-    };
-
-    setPosts((prev) => [created, ...prev]);
-    showToast('Your bulletin is now live');
-  };
-
-  const handleToggleConnect = (name) => {
-    setConnected((prev) => {
-      const isAlreadyConnected = prev.includes(name);
-      if (isAlreadyConnected) {
-        showToast(`Removed ${name}`);
-        return prev.filter((p) => p !== name);
-      } else {
-        showToast(`Connected with ${name}`);
-        return [...prev, name];
-      }
-    });
-  };
+  const emptyLabel =
+    filter === 'team_request'
+      ? 'No team requests yet'
+      : filter === 'skill_share'
+        ? 'No skill shares yet'
+        : 'No campus posts yet';
 
   return (
-    <div>
-      <section className="welcome-row">
+    <div className="home-page">
+      <header className="home-feed-header">
         <div>
-          <span className="eyebrow">Wednesday, October 28</span>
-          <h1>Good afternoon, {displayName}.</h1>
-          <p>Here’s what’s happening across your campus community.</p>
+          <span className="eyebrow">Campus Connect</span>
+          <h1>Home</h1>
+          <p>Find campus teams and share what you're working on.</p>
         </div>
-        <div className="campus-status">
-          <span>
-            <i /> Campus is active
-          </span>
-          <strong>42 students online</strong>
+        {isAuthenticated ? (
+          <button
+            type="button"
+            className="home-create-post"
+            aria-label="Post requirement"
+            onClick={onOpenPostRequirement}
+          >
+            <NavigationIcon name="plus" size={18} />
+            <span>Post requirement</span>
+          </button>
+        ) : (
+          <Link className="home-create-post" to="/login" aria-label="Sign in to post">
+            <NavigationIcon name="plus" size={18} />
+            <span>Sign in to post</span>
+          </Link>
+        )}
+      </header>
+
+      <section className="home-feed" aria-labelledby="home-feed-title">
+        <div className="home-feed-section-header">
+          <div>
+            <h2 id="home-feed-title">Campus feed</h2>
+            <p>Team requests from your campus community</p>
+          </div>
+          <FeedFilter value={filter} onChange={setFilter} />
         </div>
+        <ActivityFeed
+          posts={items}
+          loading={authLoading || loading}
+          loadingMore={loadingMore}
+          error={error}
+          actionError={actionError}
+          hasMore={Boolean(nextCursor)}
+          onRetry={refresh}
+          onLoadMore={loadMore}
+          onDelete={deletePost}
+          onError={(deleteError) =>
+            setActionError(
+              deleteError?.message || 'Unable to delete this post. Please try again.'
+            )
+          }
+          currentUserId={user?.id || user?._id}
+          isAdmin={user?.role === 'admin'}
+          emptyTitle={emptyLabel}
+          emptyMessage={
+            isAuthenticated
+              ? 'There are no feed posts available yet. You can post a team requirement to get started.'
+              : 'Sign in with your campus account to view and post in the campus feed.'
+          }
+        />
       </section>
-
-      <div className="dashboard-grid">
-        <div className="feed-column">
-          <BulletinComposer onPost={handleCreatePost} />
-          <ActivityFeed posts={posts} />
-        </div>
-
-        <aside className="sidebar">
-          <TeammateSuggestions
-            connected={connected}
-            onToggleConnect={handleToggleConnect}
-          />
-          <UpcomingSessions onNotify={showToast} />
-        </aside>
-      </div>
-
-      <Toast message={toastMessage} onClose={() => setToastMessage('')} />
     </div>
   );
 }

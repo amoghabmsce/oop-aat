@@ -19,13 +19,13 @@ Campus Connect is a campus community platform tailored for student collaboration
 3. **Profile Page & Niche/Skills**: Profiles with avatar upload and custom skill definitions ("Skills I Know / Can Share" and "Skills I Want to Learn").
 4. **Home Feed**: Campus post feed for community updates.
 5. **Skill Share**: Peer discovery matching students who want to learn a skill with students who know it.
-6. **Hackathon Teammate Finder**: Posting team role vacancies and receiving applicant notifications.
+6. **Hackathon Teammate Finder**: Scope is pending a decision; see the Backlog in [FEATURES.md](./FEATURES.md).
 7. **Campus Copilot**: Integrated chatbot using Google Gemini API with function calling tools.
 
-## On-Hold Features
+## Previously On-Hold Features
 
-- Announcements & Events
-- Real-time Socket.IO Chat
-- Clubs & Communities
-- Admin Panel
-- Hardening & Deployment
+The earlier roadmap deferred Announcements & Events, Real-time Chat, Clubs, and the Admin Panel. The approved feature tree reopens those areas in the active sequence. Hardening and production deployment remain deferred.
+
+## Approved Feature Scope
+
+[FEATURES.md](./FEATURES.md) is the current feature-scope authority and supersedes the earlier feature ordering and hold classifications. Completed work and the project vision above remain historical context. Faculty access approval and Skill Share reviews remain undecided; Hackathons stays in the backlog until its scope is defined.

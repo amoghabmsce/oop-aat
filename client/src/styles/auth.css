@@ -192,7 +192,6 @@
   width: 100%;
   padding: 10px 14px 10px 38px;
   font-size: var(--font-size-sm);
-  font-family: inherit;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: #ffffff;
@@ -300,7 +299,7 @@
 }
 
 .auth-strength-label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-secondary);
   display: flex;
   justify-content: space-between;

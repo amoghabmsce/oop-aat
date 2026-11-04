@@ -90,19 +90,28 @@ export const authApi = {
   /**
    * Initiate Google OAuth flow with PKCE
    */
-  signInWithGoogle: async () => {
-    // Navigate directly to backend endpoint which generates state, PKCE challenge, and redirects to Google
-    window.location.href = `${API_URL}/auth/google`;
-  },
-
-  /**
-   * Complete Google OAuth callback exchange
-   */
-  handleGoogleCallback: (code, state) => {
-    const params = new URLSearchParams({ code, state });
-    return request(`/auth/google/callback?${params.toString()}`, {
+  signInWithGoogle: async (signupProfile = {}) => {
+    const params = new URLSearchParams();
+    if (signupProfile.department) {
+      params.set('department', signupProfile.department);
+    }
+    if (signupProfile.yearOfStudy) {
+      params.set('yearOfStudy', signupProfile.yearOfStudy);
+    }
+    if (signupProfile.returnTo) {
+      params.set('returnTo', signupProfile.returnTo);
+    }
+    const query = params.size ? `?${params.toString()}` : '';
+    const result = await request(`/auth/google${query}`, {
       method: 'GET',
+      headers: { Accept: 'application/json' },
     });
+    if (!result?.authUrl) {
+      const error = new Error('Unable to start Google sign-in.');
+      error.code = 'AUTH_SERVER_ERROR';
+      throw error;
+    }
+    window.location.assign(result.authUrl);
   },
 
   /**
