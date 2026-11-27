@@ -1,9 +1,23 @@
-import { verifyAccessToken } from '../utils/token.js';
+import mongoose from 'mongoose';
+import { verifyAccessToken, clearTokenCookies } from '../utils/token.js';
 import User from '../models/User.js';
+import Session from '../models/Session.js';
+
+/**
+ * Validate session expiration against current server time
+ */
+export const validateSessionExpiry = (session, now = Date.now()) => {
+  if (!session) return { valid: false, code: 'AUTH_TOKEN_EXPIRED' };
+  if (session.expiresAt && new Date(session.expiresAt).getTime() <= now) {
+    return { valid: false, code: 'AUTH_TOKEN_EXPIRED' };
+  }
+  return { valid: true };
+};
 
 /**
  * Authentication Middleware
  * Reads JWT access token from httpOnly cookie or Authorization header.
+ * Enforces server-side session validity and expiration.
  */
 export const authenticate = async (req, res, next) => {
   try {
@@ -27,6 +41,7 @@ export const authenticate = async (req, res, next) => {
     try {
       decoded = verifyAccessToken(token);
     } catch (err) {
+      clearTokenCookies(res, req);
       if (err.name === 'TokenExpiredError') {
         return res.status(401).json({
           success: false,
@@ -43,6 +58,25 @@ export const authenticate = async (req, res, next) => {
           message: 'Invalid access token.',
         },
       });
+    }
+
+    // Server-enforced session verification
+    if (decoded.sessionId && mongoose.connection.readyState === 1) {
+      const session = await Session.findById(decoded.sessionId);
+      const check = validateSessionExpiry(session);
+      if (!check.valid) {
+        if (session) await Session.findByIdAndDelete(session._id).catch(() => {});
+        clearTokenCookies(res, req);
+        return res.status(401).json({
+          success: false,
+          error: {
+            code: 'AUTH_TOKEN_EXPIRED',
+            message: 'Session has expired or ended. Please log in again.',
+          },
+        });
+      }
+
+      req.session = session;
     }
 
     // Attach user payload

@@ -20,6 +20,8 @@ import TeamMember from '../src/models/TeamMember.js';
 import SkillPost from '../src/models/SkillPost.js';
 import SkillRequest from '../src/models/SkillRequest.js';
 import SkillSession from '../src/models/SkillSession.js';
+import Notification from '../src/models/Notification.js';
+import SuggestionDismissal from '../src/models/SuggestionDismissal.js';
 
 async function run() {
   if (process.env.NODE_ENV === 'production') {
@@ -75,7 +77,15 @@ async function run() {
   const deletedRequests = await SkillRequest.deleteMany({ _id: { $in: demoRequestIds } });
   const deletedSkillPosts = await SkillPost.deleteMany({ _id: { $in: demoSkillPostIds } });
 
-  // 6. Delete demo users (@demo.invalid)
+  // 6. Delete notifications and suggestions tied to demo users
+  const deletedNotifications = await Notification.deleteMany({
+    $or: [{ user_id: { $in: demoUserIds } }, { actor_id: { $in: demoUserIds } }],
+  });
+  const deletedDismissals = await SuggestionDismissal.deleteMany({
+    $or: [{ user_id: { $in: demoUserIds } }, { dismissed_user_id: { $in: demoUserIds } }],
+  });
+
+  // 7. Delete demo users (@demo.invalid)
   const deletedUsers = await User.deleteMany({ email: { $regex: /@demo\.invalid$/ } });
 
   console.log(`[Demo Cleanup] Removed ${deletedPosts.deletedCount} demo team posts.`);
@@ -83,6 +93,8 @@ async function run() {
   console.log(`[Demo Cleanup] Removed ${deletedSkillPosts.deletedCount} demo skill posts.`);
   console.log(`[Demo Cleanup] Removed ${deletedRequests.deletedCount} demo skill requests.`);
   console.log(`[Demo Cleanup] Removed ${deletedSessions.deletedCount} demo skill sessions.`);
+  console.log(`[Demo Cleanup] Removed ${deletedNotifications.deletedCount} demo notifications.`);
+  console.log(`[Demo Cleanup] Removed ${deletedDismissals.deletedCount} demo suggestion dismissals.`);
   console.log(`[Demo Cleanup] Removed ${deletedUsers.deletedCount} demo fictional users.`);
   console.log('[Demo Cleanup] Finished successfully.');
 

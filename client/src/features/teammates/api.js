@@ -147,6 +147,11 @@ export function useTeamPosts({ q = '', view = 'all', limit = 10 } = {}) {
   const [posts, setPosts] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [myTeamCount, setMyTeamCount] = useState(0);
+  const [stats, setStats] = useState({
+    activeOpportunities: 0,
+    hostedCount: 0,
+    openTeamsCount: 0,
+  });
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
@@ -177,6 +182,9 @@ export function useTeamPosts({ q = '', view = 'all', limit = 10 } = {}) {
         }
         setNextCursor(data.nextCursor || null);
         setMyTeamCount(data.myTeamCount || 0);
+        if (data.stats) {
+          setStats(data.stats);
+        }
       } catch (err) {
         const msg = mapErrorMessage(err, 'Failed to load team requests.');
         if (reset) {
@@ -240,6 +248,7 @@ export function useTeamPosts({ q = '', view = 'all', limit = 10 } = {}) {
     setPosts,
     nextCursor,
     myTeamCount,
+    stats,
     loading,
     loadingMore,
     error,

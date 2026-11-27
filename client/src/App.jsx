@@ -16,17 +16,32 @@ import FindTeammatesNewPage from './pages/FindTeammatesNewPage.jsx';
 import FindTeammatesDetailPage from './pages/FindTeammatesDetailPage.jsx';
 import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
+import LegalPage from './pages/LegalPage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
 import SessionsPage from './pages/SessionsPage.jsx';
+import NotificationsPage from './pages/NotificationsPage.jsx';
+import SearchResultsPage from './pages/SearchResultsPage.jsx';
 
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage defaultMode="login" /> },
   { path: '/register', element: <LoginPage defaultMode="register" /> },
+  { path: '/terms', element: <LegalPage /> },
+  { path: '/privacy', element: <LegalPage /> },
   {
     path: '/',
     element: <Layout />,
     children: [
-      { index: true, element: <HomePage /> },
+      {
+        index: true,
+        element: (
+          <ProtectedRoute>
+            <HomePage />
+          </ProtectedRoute>
+        ),
+      },
       { path: 'about', element: <AboutPage /> },
+      { path: 'terms', element: <LegalPage /> },
+      { path: 'privacy', element: <LegalPage /> },
       {
         path: 'skills',
         element: (
@@ -100,6 +115,22 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'notifications',
+        element: (
+          <ProtectedRoute>
+            <NotificationsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'search',
+        element: (
+          <ProtectedRoute>
+            <SearchResultsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'profile/edit',
         element: (
           <ProtectedRoute>
@@ -133,12 +164,7 @@ const router = createBrowserRouter([
       },
       {
         path: '*',
-        element: (
-          <div className="skeleton-card">
-            <h3>404 - Page Not Found</h3>
-            <p>The requested route does not exist.</p>
-          </div>
-        ),
+        element: <NotFoundPage />,
       },
     ],
   },

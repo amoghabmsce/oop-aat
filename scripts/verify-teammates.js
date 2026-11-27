@@ -26,7 +26,7 @@ async function run() {
   const User = (await import('../server/src/models/User.js')).default;
   const TeamPost = (await import('../server/src/models/TeamPost.js')).default;
 
-  const presenterEmail = process.env.DEMO_USER_EMAIL || 'amoghakrishna.cs25@bmsce.ac.in';
+  const presenterEmail = (process.env.DEMO_USER_EMAIL || 'amoghakrishna.cs25@bmsce.ac.in').split(',')[0].trim();
   const presenter = await User.findOne({ email: presenterEmail });
   if (!presenter) {
     throw new Error(`Presenter ${presenterEmail} not found!`);
@@ -45,16 +45,8 @@ async function run() {
   console.log(`Viewer post: ${viewerPost?.title} (${viewerPost?._id})`);
 
   // Generate JWT token matching running server
-  const token = jwt.sign(
-    {
-      id: presenter._id.toString(),
-      email: presenter.email,
-      role: presenter.role,
-      name: presenter.name,
-    },
-    fallbackSecret,
-    { expiresIn: '2h' }
-  );
+  const { generateAccessToken } = await import('../server/src/utils/token.js');
+  const token = generateAccessToken(presenter);
 
   console.log('Launching browser...');
   const browser = await puppeteer.launch({
@@ -64,6 +56,15 @@ async function run() {
   });
 
   const page = await browser.newPage();
+
+  page.on('console', (msg) => {
+    console.log('[Browser Console]', msg.type(), msg.text());
+  });
+  page.on('response', (res) => {
+    if (res.status() >= 400) {
+      console.log('Failed request:', res.url(), res.status());
+    }
+  });
 
   // Set auth cookies for localhost domain
   await page.setCookie({

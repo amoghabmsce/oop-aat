@@ -1,7 +1,12 @@
+import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import Session from '../models/Session.js';
+import { computeSessionLifetime } from '../config/session.js';
 import {
   generateAccessToken,
   generateRefreshToken,
+  verifyAccessToken,
   verifyRefreshToken,
   setTokenCookies,
   clearTokenCookies,
@@ -89,15 +94,29 @@ export const register = async (req, res, next) => {
       bio: sanitizePlainText(bio),
     });
 
+    // Compute session lifetime (default unremembered session)
+    const { expiresAt, maxAgeSeconds, remember } = computeSessionLifetime(assignedRole, false);
+    const sessionId = crypto.randomBytes(32).toString('hex');
+
+    await Session.create({
+      _id: sessionId,
+      userId: user._id,
+      role: assignedRole,
+      remember,
+      expiresAt,
+    });
+
+    const jwtLifetimeSeconds = Math.max(1, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
+
     // Create tokens
-    const accessToken = generateAccessToken(user);
+    const accessToken = generateAccessToken(user, sessionId, jwtLifetimeSeconds);
     const refreshToken = generateRefreshToken(user);
 
     user.refreshToken = refreshToken;
     await user.save();
 
     // Set cookies
-    setTokenCookies(res, accessToken, refreshToken, req);
+    setTokenCookies(res, accessToken, refreshToken, req, maxAgeSeconds);
 
     res.status(201).json({
       success: true,
@@ -117,7 +136,18 @@ export const register = async (req, res, next) => {
  */
 export const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, rememberMe } = req.body;
+
+    let isRememberMe = false;
+    if (rememberMe !== undefined && rememberMe !== null) {
+      if (typeof rememberMe !== 'boolean') {
+        return res.status(400).json({
+          success: false,
+          error: { message: 'rememberMe must be a boolean.' },
+        });
+      }
+      isRememberMe = rememberMe;
+    }
 
     if (!email || !password) {
       return res.status(400).json({
@@ -148,8 +178,29 @@ export const login = async (req, res, next) => {
     // Sync role with ADMIN_EMAILS whitelist
     await syncUserRole(user);
 
-    // Generate tokens
-    const accessToken = generateAccessToken(user);
+    // Cheap expired session cleanup
+    await Session.deleteMany({
+      expiresAt: { $lte: new Date() },
+    }).catch(() => {});
+
+    // Compute session lifetime based on user.role and rememberMe
+    const { expiresAt, maxAgeSeconds, remember } = computeSessionLifetime(user.role, isRememberMe);
+
+    // Session fixation protection: always generate a fresh session ID
+    const sessionId = crypto.randomBytes(32).toString('hex');
+
+    await Session.create({
+      _id: sessionId,
+      userId: user._id,
+      role: user.role,
+      remember,
+      expiresAt,
+    });
+
+    const jwtLifetimeSeconds = Math.max(1, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
+
+    // Generate tokens bound to this session
+    const accessToken = generateAccessToken(user, sessionId, jwtLifetimeSeconds);
     const refreshToken = generateRefreshToken(user);
 
     // Save refresh token to user
@@ -157,7 +208,7 @@ export const login = async (req, res, next) => {
     await user.save();
 
     // Set httpOnly cookies
-    setTokenCookies(res, accessToken, refreshToken, req);
+    setTokenCookies(res, accessToken, refreshToken, req, maxAgeSeconds);
 
     res.status(200).json({
       success: true,
@@ -243,6 +294,23 @@ export const refresh = async (req, res, next) => {
  */
 export const logout = async (req, res, next) => {
   try {
+    const rawAccessToken = req.cookies?.accessToken;
+    if (rawAccessToken) {
+      try {
+        const decoded = verifyAccessToken(rawAccessToken);
+        if (decoded?.sessionId) {
+          await Session.findByIdAndDelete(decoded.sessionId).catch(() => {});
+        }
+      } catch (err) {
+        try {
+          const decoded = jwt.decode(rawAccessToken);
+          if (decoded?.sessionId) {
+            await Session.findByIdAndDelete(decoded.sessionId).catch(() => {});
+          }
+        } catch {}
+      }
+    }
+
     const rawRefreshToken = req.cookies?.refreshToken;
 
     if (rawRefreshToken) {

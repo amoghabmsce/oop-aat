@@ -3,13 +3,14 @@ import { resolveProfileAvatar } from '../utils/profileAvatar.js';
 
 const normalizeProfile = (profile) => ({
   ...profile,
-  avatarUrl: resolveProfileAvatar(profile.avatarUrl),
+  avatar: resolveProfileAvatar(profile.avatar || profile.avatarUrl),
+  avatarUrl: resolveProfileAvatar(profile.avatarUrl || profile.avatar),
 });
 
 export const profileService = {
   async getProfile(userId) {
     const response = await apiRequest(
-      userId ? `/profiles/${encodeURIComponent(userId)}` : '/profiles/me'
+      userId ? `/users/${encodeURIComponent(userId)}` : '/profiles/me'
     );
     return normalizeProfile(response.data.profile);
   },

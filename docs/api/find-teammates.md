@@ -69,14 +69,32 @@ All error responses adhere to the standard project error structure:
 {
   "id": "6728a1b2c3d4e5f6a7b8c9d0",
   "title": "Smart Campus Transit Tracker",
+  "tagline": "Real-time telemetry and predictive occupancy for campus shuttles",
   "eventName": "Campus Hackathon 2026",
   "event_name": "Campus Hackathon 2026",
   "eventDate": "2026-11-24",
   "event_date": "2026-11-24",
   "eventLocation": "Main Auditorium, Tech Block",
   "event_location": "Main Auditorium, Tech Block",
+  "category": "hackathon",
+  "track": "hackathon",
+  "eventMode": "hybrid",
+  "event_mode": "hybrid",
+  "event_mode_note": "On-Campus Finale",
+  "prizePool": "₹50,000 + Cloud Credits",
+  "prize_pool": "₹50,000 + Cloud Credits",
+  "perks_note": "Access to high-precision GPS sensors, lab workspace, and meal passes",
+  "progress_so_far": "Core ESP32 telemetry hardware prototype built and tested on Route 1",
+  "scope_completed": "Core ESP32 telemetry hardware prototype built and tested on Route 1",
+  "next_milestone": "Deploy live WebSocket gateway and connect interactive mobile dashboard",
+  "scope_upcoming": "Deploy live WebSocket gateway and connect interactive mobile dashboard",
+  "project_link": "https://github.com/campusconnect/transit-tracker",
+  "host_role": "Systems Lead",
   "description": "Building a real-time shuttle tracker and occupancy predictor for campus buses.",
-  "roles": ["Frontend Engineer", "Hardware Hacker"],
+  "roles": [
+    { "name": "Frontend Engineer", "skills": ["React", "TypeScript", "Tailwind CSS"] },
+    { "name": "Hardware Hacker", "skills": ["C++", "ESP32", "MQTT"] }
+  ],
   "skills": ["React", "TypeScript", "Node.js", "Tailwind CSS"],
   "teamSize": 4,
   "team_size": 4,
@@ -208,8 +226,21 @@ All error responses adhere to the standard project error structure:
   "event_date": "2026-12-01",
   "event_location": "Auditorium 2",
   "title": "Smart Campus Shuttle Tracker",
+  "tagline": "Real-time telemetry and predictive occupancy for campus shuttles",
   "description": "Building an IoT-driven transit tracker with live occupancy maps.",
-  "roles": ["Frontend", "IoT Specialist"],
+  "category": "hackathon",
+  "event_mode": "hybrid",
+  "event_mode_note": "On-Campus Finale",
+  "prize_pool": "₹50,000 + Cloud Credits",
+  "perks_note": "High-precision GPS sensors & meal passes",
+  "progress_so_far": "Core ESP32 telemetry hardware prototype built",
+  "next_milestone": "Deploy live WebSocket gateway",
+  "project_link": "https://github.com/campusconnect/transit-tracker",
+  "host_role": "Systems Lead",
+  "roles": [
+    { "name": "Frontend", "skills": ["React", "TypeScript"] },
+    { "name": "IoT Specialist", "skills": ["ESP32", "C++"] }
+  ],
   "skills": ["React", "TypeScript", "Node.js"],
   "team_size": 4,
   "apply_by": "2026-11-20"
@@ -217,12 +248,21 @@ All error responses adhere to the standard project error structure:
 ```
 * **Validation Rules:**
   * No unknown fields in request body.
+  * `category`: enum `['project', 'hackathon', 'competition', 'study_group']`, defaults to `'project'`.
+  * `event_mode`: enum `['campus', 'online', 'hybrid']`, defaults to `'campus'`.
+  * `tagline`: max 100 characters.
+  * `progress_so_far` & `next_milestone`: max 300 characters each.
+  * `event_mode_note`: max 60 characters.
+  * `prize_pool`: max 40 characters.
+  * `perks_note`: max 200 characters.
+  * `project_link`: valid http(s) URL format if provided.
+  * `host_role`: max 24 characters.
   * `event_date` and `apply_by` must be `YYYY-MM-DD` and cannot be in the past (measured in `Asia/Kolkata` time zone).
   * `apply_by` must be on or before `event_date`.
   * `team_size`: integer between 2 and 10 (inclusive of host).
   * `event_name`, `event_location`, `title`: max 80 characters.
   * `description`: max 500 characters.
-  * `roles`: array of up to 5 items, each max 24 characters.
+  * `roles`: array of up to 5 items. Accepts both `{ name, skills: [] }` objects (each name max 24, up to 5 skills each max 24) and legacy `String` items (auto-normalized).
   * `skills`: array of 1 to 10 items, each max 24 characters, de-duplicated case-insensitively.
 * **Behavior:** In a single transaction, creates the post and adds the host with status `'member'`.
 * **Response (201 Created):**

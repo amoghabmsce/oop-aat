@@ -14,19 +14,28 @@ export const ACCESS_COOKIE_MAX_AGE = 15 * 60 * 1000; // 15 mins in ms
 export const REFRESH_COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days in ms
 
 /**
- * Generate a short-lived access token
+ * Generate a short-lived or session-bound access token
  */
-export const generateAccessToken = (user) => {
-  return jwt.sign(
-    {
-      id: user._id || user.id,
-      email: user.email,
-      role: user.role,
-      name: user.name,
-    },
-    ACCESS_TOKEN_SECRET,
-    { expiresIn: ACCESS_TOKEN_EXPIRY }
-  );
+export const generateAccessToken = (user, sessionId = null, expiresIn = null) => {
+  const payload = {
+    id: user._id || user.id,
+    email: user.email,
+    role: user.role,
+    name: user.name,
+  };
+
+  if (sessionId) {
+    payload.sessionId = sessionId;
+  }
+
+  const signOptions = {};
+  if (expiresIn) {
+    signOptions.expiresIn = expiresIn;
+  } else if (!sessionId) {
+    signOptions.expiresIn = ACCESS_TOKEN_EXPIRY;
+  }
+
+  return jwt.sign(payload, ACCESS_TOKEN_SECRET, signOptions);
 };
 
 /**
@@ -58,28 +67,36 @@ export const verifyRefreshToken = (token) => {
 
 /**
  * Set auth tokens as httpOnly secure cookies
+ * When maxAgeSeconds is null or omitted, cookies are set as browser session cookies (no Max-Age, no Expires).
+ * When maxAgeSeconds is provided, cookies are persistent with Max-Age = maxAgeSeconds.
  */
-export const setTokenCookies = (res, accessToken, refreshToken, req) => {
+export const setTokenCookies = (res, accessToken, refreshToken, req, maxAgeSeconds = null) => {
   const secure = isHttpsRequest(req);
 
   // Access Token Cookie
-  res.cookie('accessToken', accessToken, {
+  const accessCookieOptions = {
     httpOnly: true,
     secure,
     sameSite: 'lax',
-    maxAge: ACCESS_COOKIE_MAX_AGE,
     path: '/',
-  });
+  };
+  if (typeof maxAgeSeconds === 'number' && maxAgeSeconds > 0) {
+    accessCookieOptions.maxAge = maxAgeSeconds * 1000;
+  }
+  res.cookie('accessToken', accessToken, accessCookieOptions);
 
-  // Refresh Token Cookie (restricted or standard root path)
+  // Refresh Token Cookie (optional)
   if (refreshToken) {
-    res.cookie('refreshToken', refreshToken, {
+    const refreshCookieOptions = {
       httpOnly: true,
       secure,
       sameSite: 'lax',
-      maxAge: REFRESH_COOKIE_MAX_AGE,
       path: '/',
-    });
+    };
+    if (typeof maxAgeSeconds === 'number' && maxAgeSeconds > 0) {
+      refreshCookieOptions.maxAge = maxAgeSeconds * 1000;
+    }
+    res.cookie('refreshToken', refreshToken, refreshCookieOptions);
   }
 };
 

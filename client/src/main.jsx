@@ -7,6 +7,7 @@ import './styles/auth.css';
 import './styles/atlas-login.css';
 import './styles/atlas-profile.css';
 import './styles/text-styles.css';
+import './styles/home.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

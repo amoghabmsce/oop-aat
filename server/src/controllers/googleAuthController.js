@@ -1,6 +1,8 @@
 import crypto from 'crypto';
 import { OAuth2Client } from 'google-auth-library';
 import User from '../models/User.js';
+import Session from '../models/Session.js';
+import { computeSessionLifetime } from '../config/session.js';
 import {
   generateAccessToken,
   generateRefreshToken,
@@ -26,13 +28,23 @@ import { sanitizePlainText } from '../utils/profileValidation.js';
 const STUDY_YEARS = ['1st', '2nd', '3rd', '4th', 'Postgraduate'];
 
 const getRedirectUri = () => {
+  if (process.env.SERVER_URL && !process.env.SERVER_URL.includes('localhost')) {
+    return `${process.env.SERVER_URL.replace(/\/$/, '')}/api/auth/google/callback`;
+  }
   return (
     process.env.GOOGLE_REDIRECT_URI ||
     `${process.env.SERVER_URL || 'http://localhost:5000'}/api/auth/google/callback`
   );
 };
 
-const getFrontendUrl = () => process.env.CLIENT_URL || 'http://localhost:5173';
+const getFrontendUrl = () => {
+  const candidate = (process.env.CLIENT_URL || '').trim().split(/\s+/)[0];
+  try {
+    return candidate ? new URL(candidate).origin : 'http://localhost:5173';
+  } catch {
+    return 'http://localhost:5173';
+  }
+};
 
 const sanitizeReturnTo = (value) => {
   if (
@@ -131,6 +143,7 @@ export const startGoogleAuth = async (req, res, next) => {
     const department = String(req.query.department || '').trim();
     const yearOfStudy = String(req.query.yearOfStudy || '').trim();
     const returnTo = sanitizeReturnTo(req.query.returnTo);
+    const rememberMe = req.query.rememberMe === 'true';
     const hasSignupData = Boolean(department || yearOfStudy);
     if (
       hasSignupData &&
@@ -166,6 +179,7 @@ export const startGoogleAuth = async (req, res, next) => {
         state,
         codeVerifier,
         returnTo,
+        rememberMe,
         ...(hasSignupData && { department, yearOfStudy }),
       }),
       oauthCookieOptions(req)
@@ -342,12 +356,14 @@ export const googleAuthCallback = async (req, res) => {
         }
       } else {
         const newRole = isAdmin ? 'admin' : 'student';
-        if (
-          !DEPARTMENTS.includes(oauthState.department) ||
-          (newRole === 'student' && !STUDY_YEARS.includes(oauthState.yearOfStudy))
-        ) {
-          return redirectToLogin(res, 'AUTH_SIGNUP_PROFILE_REQUIRED');
-        }
+        const department = DEPARTMENTS.includes(oauthState.department)
+          ? oauthState.department
+          : 'Other';
+        const yearOfStudy =
+          newRole === 'student'
+            ? (STUDY_YEARS.includes(oauthState.yearOfStudy) ? oauthState.yearOfStudy : '1st')
+            : '';
+
         // Create brand new user (Default role: 'student' unless in ADMIN_EMAILS)
         user = new User({
           name: fullName,
@@ -355,8 +371,8 @@ export const googleAuthCallback = async (req, res) => {
           googleId: payload.sub,
           avatarUrl: payload.picture || '',
           role: newRole,
-          department: oauthState.department,
-          yearOfStudy: newRole === 'student' ? oauthState.yearOfStudy : '',
+          department,
+          yearOfStudy,
           status: 'active',
           emailVerified: true,
         });
@@ -382,14 +398,33 @@ export const googleAuthCallback = async (req, res) => {
     }
 
     // Generate Session Tokens
-    const accessToken = generateAccessToken(user);
+    const isRememberMe = Boolean(oauthState.rememberMe);
+    const { expiresAt, maxAgeSeconds, remember } = computeSessionLifetime(user.role, isRememberMe);
+
+    // Cheap expired session cleanup
+    await Session.deleteMany({
+      expiresAt: { $lte: new Date() },
+    }).catch(() => {});
+
+    // Session fixation protection: always generate a fresh session ID
+    const sessionId = crypto.randomBytes(32).toString('hex');
+    await Session.create({
+      _id: sessionId,
+      userId: user._id,
+      role: user.role,
+      remember,
+      expiresAt,
+    });
+
+    const jwtLifetimeSeconds = Math.max(1, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
+    const accessToken = generateAccessToken(user, sessionId, jwtLifetimeSeconds);
     const refreshToken = generateRefreshToken(user);
 
     user.refreshToken = refreshToken;
     await user.save();
 
     // Set httpOnly, secure, SameSite=Lax session cookies
-    setTokenCookies(res, accessToken, refreshToken, req);
+    setTokenCookies(res, accessToken, refreshToken, req, maxAgeSeconds);
 
     return redirectToFrontend(res, oauthState.returnTo);
   } catch {

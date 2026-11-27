@@ -11,6 +11,9 @@ import {
 import {
   formatPerson,
   computePostState,
+  normalizeCategory,
+  normalizeEventMode,
+  normalizeRoles,
 } from '../src/controllers/teammateController.js';
 
 const validUserId = '507f1f77bcf86cd799439011';
@@ -485,17 +488,61 @@ test('host permissions: only host sees applicants and can close/reopen; reopen b
   assert.deepEqual(tryReopen(validUserId, '2099-01-01'), { ok: true, status: 200 });
 });
 
-test('delete permissions: non-host non-admin receives 403 FORBIDDEN', () => {
-  const canDelete = (hostId, actorId, actorRole) => {
+test('delete permissions: non-host non-admin receives 403 FORBIDDEN, host can delete within 24h, blocked after 24h with DELETE_WINDOW_EXPIRED, admin can always delete', () => {
+  const canDelete = (hostId, actorId, actorRole, createdAt) => {
     const isHost = String(hostId) === String(actorId);
     const isAdmin = actorRole === 'admin';
     if (!isHost && !isAdmin) return { ok: false, status: 403, code: 'FORBIDDEN' };
+    if (!isAdmin && isHost) {
+      const postAgeMs = Date.now() - new Date(createdAt).getTime();
+      const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+      if (postAgeMs > ONE_DAY_MS) {
+        return { ok: false, status: 403, code: 'DELETE_WINDOW_EXPIRED' };
+      }
+    }
     return { ok: true, status: 200 };
   };
 
-  assert.equal(canDelete('host_1', 'stranger_2', 'student').status, 403);
-  assert.equal(canDelete('host_1', 'host_1', 'student').status, 200);
-  assert.equal(canDelete('host_1', 'admin_user', 'admin').status, 200);
+  const within24h = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+  const olderThan24h = new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString();
+
+  assert.equal(canDelete('host_1', 'stranger_2', 'student', within24h).status, 403);
+  assert.equal(canDelete('host_1', 'host_1', 'student', within24h).status, 200);
+  assert.deepEqual(canDelete('host_1', 'host_1', 'student', olderThan24h), {
+    ok: false,
+    status: 403,
+    code: 'DELETE_WINDOW_EXPIRED',
+  });
+  // Admin can delete even after 24 hours
+  assert.equal(canDelete('host_1', 'admin_user', 'admin', olderThan24h).status, 200);
+});
+
+test('draft isolation and applicant sorting logic', () => {
+  // Test applicant sorting by applied_at descending
+  const applicants = [
+    { name: 'Alice', applied_at: '2026-11-01T10:00:00Z' },
+    { name: 'Bob', applied_at: '2026-11-03T15:30:00Z' },
+    { name: 'Charlie', applied_at: '2026-11-02T12:00:00Z' },
+  ];
+  const sorted = applicants.slice().sort((a, b) => new Date(b.applied_at) - new Date(a.applied_at));
+  assert.equal(sorted[0].name, 'Bob');
+  assert.equal(sorted[1].name, 'Charlie');
+  assert.equal(sorted[2].name, 'Alice');
+
+  // Test draft filtering logic
+  const posts = [
+    { id: '1', status: 'open', host_id: 'user_1' },
+    { id: '2', status: 'closed', host_id: 'user_1' },
+    { id: '3', status: 'draft', host_id: 'user_1' },
+    { id: '4', status: 'draft', host_id: 'user_2' },
+  ];
+  // View 'all' must exclude drafts
+  const allView = posts.filter((p) => ['open', 'closed'].includes(p.status));
+  assert.deepEqual(allView.map((p) => p.id), ['1', '2']);
+
+  // View 'drafts' for user_1 returns only user_1 drafts
+  const draftsView = posts.filter((p) => p.status === 'draft' && p.host_id === 'user_1');
+  assert.deepEqual(draftsView.map((p) => p.id), ['3']);
 });
 
 test('security and privacy: responses contain no emails or phone numbers', () => {
@@ -514,6 +561,80 @@ test('security and privacy: responses contain no emails or phone numbers', () =>
   assert.equal(person.phone, undefined);
   assert.equal('email' in person, false);
   assert.equal('phone' in person, false);
+});
+
+test('new teammate fields: category and event_mode normalization and defaults', () => {
+  // Test category normalization
+  assert.equal(normalizeCategory('hackathon'), 'hackathon');
+  assert.equal(normalizeCategory('Hackathon Team'), 'hackathon');
+  assert.equal(normalizeCategory('competition'), 'competition');
+  assert.equal(normalizeCategory('Robotics'), 'competition');
+  assert.equal(normalizeCategory('study_group'), 'study_group');
+  assert.equal(normalizeCategory('Study Group'), 'study_group');
+  assert.equal(normalizeCategory('project'), 'project');
+  assert.equal(normalizeCategory('Project Team'), 'project');
+  assert.equal(normalizeCategory('Course project'), 'project');
+  assert.equal(normalizeCategory(undefined), 'project');
+  assert.equal(normalizeCategory(''), 'project');
+  assert.equal(normalizeCategory('anything else'), 'project');
+
+  // Test event mode normalization
+  assert.equal(normalizeEventMode('campus'), 'campus');
+  assert.equal(normalizeEventMode('in-person'), 'campus');
+  assert.equal(normalizeEventMode('online'), 'online');
+  assert.equal(normalizeEventMode('virtual'), 'online');
+  assert.equal(normalizeEventMode('hybrid'), 'hybrid');
+  assert.equal(normalizeEventMode('Hybrid · On-Campus Finale'), 'hybrid');
+  assert.equal(normalizeEventMode(undefined), 'campus');
+  assert.equal(normalizeEventMode(''), 'campus');
+});
+
+test('roles normalization: handles both legacy string arrays and structured role objects', () => {
+  // Legacy string array
+  const legacyRoles = ['Frontend Lead', 'Backend Engineer'];
+  const normalizedLegacy = normalizeRoles(legacyRoles);
+  assert.deepEqual(normalizedLegacy, [
+    { name: 'Frontend Lead', skills: [] },
+    { name: 'Backend Engineer', skills: [] },
+  ]);
+
+  // Structured role objects
+  const structuredRoles = [
+    { name: 'ML Engineer', skills: ['Python', 'PyTorch'] },
+    { name: 'UI Designer', skills: ['Figma'] },
+  ];
+  const normalizedStructured = normalizeRoles(structuredRoles);
+  assert.deepEqual(normalizedStructured, [
+    { name: 'ML Engineer', skills: ['Python', 'PyTorch'] },
+    { name: 'UI Designer', skills: ['Figma'] },
+  ]);
+
+  // Max 5 roles cap and max 5 skills per role
+  const excessiveRoles = [
+    { name: 'Role 1', skills: ['s1', 's2', 's3', 's4', 's5', 's6'] },
+    { name: 'Role 2', skills: [] },
+    { name: 'Role 3', skills: [] },
+    { name: 'Role 4', skills: [] },
+    { name: 'Role 5', skills: [] },
+    { name: 'Role 6', skills: [] },
+  ];
+  const normalizedExcessive = normalizeRoles(excessiveRoles);
+  assert.equal(normalizedExcessive.length, 5);
+  assert.equal(normalizedExcessive[0].skills.length, 5); // 6th skill dropped
+
+  // Empty or invalid input
+  assert.deepEqual(normalizeRoles(null), []);
+  assert.deepEqual(normalizeRoles(undefined), []);
+  assert.deepEqual(normalizeRoles('invalid'), []);
+});
+
+test('project link URL validation regex', () => {
+  const urlRegex = /^https?:\/\/.+/i;
+  assert.equal(urlRegex.test('https://github.com/example/repo'), true);
+  assert.equal(urlRegex.test('http://myproject.org'), true);
+  assert.equal(urlRegex.test('ftp://invalid.com'), false);
+  assert.equal(urlRegex.test('not-a-url'), false);
+  assert.equal(urlRegex.test('javascript:alert(1)'), false);
 });
 
 

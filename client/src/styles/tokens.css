@@ -24,10 +24,10 @@
   --color-text-muted: #94a3b8;
   --color-border: #e2e8f0;
 
-  /* Brand / Accent Colors */
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-accent: #0284c7;
+  /* Brand / Accent Colors - Unified with Campus Atlas Teal */
+  --color-primary: #16766d;
+  --color-primary-hover: #115f58;
+  --color-accent: #16766d;
   --color-success: #16a34a;
   --color-warning: #d97706;
   --color-danger: #dc2626;

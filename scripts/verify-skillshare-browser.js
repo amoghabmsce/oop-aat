@@ -25,7 +25,7 @@ async function main() {
     process.env.DEMO_USER_EMAIL ||
     (process.env.ADMIN_EMAILS ? process.env.ADMIN_EMAILS.split(',')[0].trim() : null);
 
-  const presenter = await User.findOne({ email: demoEmail.toLowerCase().trim() });
+  const presenter = await User.findOne({ email: demoEmail.split(',')[0].toLowerCase().trim() });
   if (!presenter) {
     throw new Error(`Presenter ${demoEmail} not found`);
   }

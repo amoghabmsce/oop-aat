@@ -197,6 +197,107 @@ cd server
 npm run seed:demo:remove -- --yes
 ```
 
-This safely deletes only `@demo.invalid` accounts and posts starting with `[Demo]`, preserving all real user data and settings.
+This safely deletes only `@demo.invalid` accounts, notifications, and posts starting with `[Demo]`, preserving all real user data and settings.
+
+---
+
+# Home Dashboard & Core Experience: Live Demo Guide
+
+This guide walks through testing and presenting the **Home Dashboard**, recommendation engine, upcoming sessions, peer matching, notifications, and campus search.
+
+---
+
+## 1. Setup & Seeding Demo Data
+
+Ensure `DEMO_USER_EMAIL` is configured in `server/.env`:
+```bash
+DEMO_USER_EMAIL=presenter@college.edu
+```
+
+Seed the demo environment with aligned presenter skills:
+```bash
+cd server
+npm run seed:demo -- --yes --presenter-skills
+```
+
+> **What this seeds:**
+> - Presenter skills configured: Teach (`React`, `Git`), Learn (`Python`, `Figma`).
+> - 8 fictional students (`@demo.invalid`) verified with realistic overlapping skill sets.
+> - 21 rich campus posts (teams + skills) showing varied recommendation reasons.
+> - Upcoming session starting in ~2 hours at `Tech Hub Lounge, Hall B` and another tomorrow.
+> - High-priority unread notifications (session reminder, skill request, join request).
+> - Team request ending in 3 days.
+
+---
+
+## 2. Click-by-Click Demo Script
+
+### Step 1: Recommended Feed & Smart Badges
+1. Log in and navigate to **Home** (`/`).
+2. Notice the page title **Home** (Lora Bold) and the recommended feed cards.
+3. Observe the server-computed **reason lines** on each card:
+   - *"Matches React, Git"* (skill match with presenter skills).
+   - *"Teaches Figma, which you want to learn"*.
+   - *"Ending in 3 days"* (urgency boost).
+   - *"From your department"*.
+4. Notice the sentence-case badges (`Team request`, `Teaching`, `Learning`, `2 spots left`).
+
+### Step 2: Feed Filtering, Deadlines, & Sorting
+1. Click **Team requests** chip: feed instantly isolates open team postings.
+2. Check the **Ending soon** filter in the right column: notice only teams with `apply_by` within 7 days in `Asia/Kolkata` time appear.
+3. Select a department from the dropdown (e.g. `Computer Science`).
+4. Toggle sort between **Recommended** (blending freshness, skill overlap, department, and spots left) and **Latest** (strict chronological).
+5. Scroll down to test pagination: click **Load more posts** to verify stable snapshot pagination (`asOf` boundary without duplicates).
+
+### Step 3: Inline Feed Actions
+1. On an open team post hosted by another student, click **Request to join**:
+   - Status updates instantly to **Request sent** with a confirmation toast.
+2. On an open skill post, click **Connect**:
+   - The connection modal opens cleanly. Submit the message to request a session.
+3. For posts where the presenter is host, notice the trash button allowing quick deletion within 24 hours.
+
+### Step 4: Your Upcoming Sessions & People You May Connect With
+1. Look at the right column **Your Upcoming Sessions** card:
+   - Observe the session scheduled for today (~2h away) with title, time, and location (`Tech Hub Lounge, Hall B`).
+   - Click **View all** or **Details** to navigate to `/sessions`.
+2. Look at the **People You May Connect With** card:
+   - Observe peer recommendations based on mutual skill complementarity (e.g., student teaches Figma which you want to learn).
+   - Click the dismiss button (cross) on one suggestion: the recommendation vanishes instantly and persists across refreshes.
+   - Click **View profile** on any student card to open their public profile (`/profile/:id`).
+
+### Step 5: Public Student Profile (`/profile/:id`)
+1. On another user's profile, notice:
+   - Profile name (Lora Bold), round Avatar, department, year, member since date (`YYYY-MM`), active posts count.
+   - Skills they teach, skills they want to learn, and interests.
+   - Personal contact details and sensitive fields are hidden for campus privacy.
+
+### Step 6: Dynamic Notice Strip & Top Bar Notifications
+1. Notice the **Notice Strip** banner above the Home page header:
+   - Displays the highest priority alert: *"Upcoming session: React Architecture & Code Walkthrough starts in 2 hours."*
+   - Click the 44px dismiss button: notice dismisses cleanly without layout shift and persists in `sessionStorage`.
+2. Look at the top navbar bell:
+   - Displays a dynamic badge with the unread count (`3`).
+   - Click the bell icon: navigates directly to `/notifications`.
+3. On the **Notifications** page:
+   - View unread items highlighted with priority icons and relative timestamps.
+   - Click **Mark all as read**: unread badge clears and items update in place.
+
+### Step 7: Campus Search (`/search`)
+1. In the top navigation bar, type `Figma` or `React` and press Enter.
+2. Navigates to `/search?q=...` displaying 3 curated sections:
+   - **People**: matching students with avatars and skill badges.
+   - **Team Requests**: matching teams with role needs and event names.
+   - **Skill Posts**: matching teaching/learning posts with category tags.
+
+---
+
+## 3. What to Say About Unfinished / Held Parts
+1. **Google Calendar Sync**:
+   > *"The UI surfaces session times in campus timezone. Direct Google Calendar OAuth sync is held until the external Google Workspace API keys are configured."*
+2. **Push & SMS Alerts**:
+   > *"The notification engine processes real-time in-app alerts and polling. Push and SMS notifications are held pending campus telephony provider integration."*
+3. **Direct Chat**:
+   > *"Connecting over skills creates structured session requests. Real-time direct chat is held for a future messaging milestone."*
+
 
 

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 
-export default function RequirementComposer({ onPost, onCancel, submitting = false }) {
+export default function RequirementComposer({ onPost, onCancel, submitting = false, error = '' }) {
   const [description, setDescription] = useState('');
   const composerRef = useRef(null);
 
@@ -28,6 +28,8 @@ export default function RequirementComposer({ onPost, onCancel, submitting = fal
         rows={4}
         maxLength={1000}
         disabled={submitting}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? 'requirement-submit-error' : undefined}
         required
       />
       <div className="composer-actions">

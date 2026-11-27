@@ -2,10 +2,30 @@ import crypto from 'crypto';
 
 export const OAUTH_STATE_COOKIE = 'oauth_state_pkce';
 export const OAUTH_STATE_MAX_AGE = 10 * 60 * 1000;
-export const OAUTH_BOOT_ID = crypto.randomBytes(16).toString('hex');
+const getDevFallbackSecret = () => {
+  const seed =
+    process.env.JWT_ACCESS_SECRET ||
+    'campus_connect_oauth_dev_state_fallback_seed_key_32_chars';
+  return crypto.createHash('sha256').update(seed).digest();
+};
 
 const developmentKey =
-  process.env.NODE_ENV === 'production' ? null : crypto.randomBytes(32);
+  process.env.NODE_ENV === 'production' ? null : getDevFallbackSecret();
+
+export const OAUTH_BOOT_ID =
+  process.env.OAUTH_STATE_SECRET && process.env.OAUTH_STATE_SECRET.length >= 32
+    ? crypto
+        .createHash('sha256')
+        .update(`campus_connect_boot_${process.env.OAUTH_STATE_SECRET}`)
+        .digest('hex')
+        .slice(0, 32)
+    : process.env.NODE_ENV !== 'production'
+      ? crypto
+          .createHash('sha256')
+          .update(`campus_connect_dev_boot_${process.env.JWT_ACCESS_SECRET || 'dev_boot'}`)
+          .digest('hex')
+          .slice(0, 32)
+      : crypto.randomBytes(16).toString('hex');
 
 const getEncryptionKey = () => {
   const secret = process.env.OAUTH_STATE_SECRET;

@@ -227,6 +227,13 @@
   scrollbar-width: thin;
 }
 
+@media (max-width: 639px) {
+  .skill-category-chips-scroll {
+    mask-image: linear-gradient(to right, black 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 88%, transparent 100%);
+  }
+}
+
 .skill-category-chip {
   display: inline-flex;
   align-items: center;

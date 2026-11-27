@@ -20,6 +20,8 @@ import TeamMember from '../src/models/TeamMember.js';
 import SkillPost from '../src/models/SkillPost.js';
 import SkillRequest from '../src/models/SkillRequest.js';
 import SkillSession from '../src/models/SkillSession.js';
+import Notification from '../src/models/Notification.js';
+import SuggestionDismissal from '../src/models/SuggestionDismissal.js';
 import { getTodayInCampusTz } from '../src/config/campus.js';
 
 function addDays(isoDateStr, days) {
@@ -74,6 +76,13 @@ async function run() {
   }
 
   console.log(`[Demo Seed] Presenter found: ${presenter.name} (${presenter.email})`);
+
+  if (process.argv.includes('--presenter-skills')) {
+    presenter.skillsITeach = ['React', 'Git'];
+    presenter.skillsIWantToLearn = ['Python', 'Figma'];
+    await presenter.save();
+    console.log('[Demo Seed] Configured presenter skills: teach [React, Git], learn [Python, Figma]');
+  }
 
   // 1. Create or retrieve 8 fictional students (@demo.invalid)
   const fictionalProfiles = [
@@ -152,6 +161,7 @@ async function run() {
         password: 'demo-password-never-used',
         status: 'active',
         role: 'student',
+        emailVerified: true,
       });
     } else {
       u.name = prof.name;
@@ -159,6 +169,8 @@ async function run() {
       u.yearOfStudy = prof.yearOfStudy;
       u.skillsITeach = prof.skillsITeach;
       u.skillsToShare = prof.skillsToShare;
+      u.emailVerified = true;
+      u.status = 'active';
       await u.save();
     }
     demoUsers.push(u);
@@ -171,6 +183,10 @@ async function run() {
   const demoPostIds = existingDemoPosts.map((p) => p._id);
   await TeamMember.deleteMany({ post_id: { $in: demoPostIds } });
   await TeamPost.deleteMany({ _id: { $in: demoPostIds } });
+
+  const allUserIds = [presenter._id, ...demoUsers.map((u) => u._id)];
+  await Notification.deleteMany({ user_id: { $in: allUserIds } });
+  await SuggestionDismissal.deleteMany({ user_id: presenter._id });
 
   const today = getTodayInCampusTz();
 
@@ -186,6 +202,16 @@ async function run() {
     skills,
     teamSize,
     applyDays,
+    category = 'project',
+    tagline = '',
+    progressSoFar = '',
+    nextMilestone = '',
+    eventMode = 'campus',
+    eventModeNote = '',
+    prizePool = '',
+    perksNote = '',
+    projectLink = '',
+    hostRole = '',
     status = 'open',
     members = [],
     pending = [],
@@ -202,6 +228,16 @@ async function run() {
       skills,
       team_size: teamSize,
       apply_by: addDays(today, applyDays),
+      category,
+      tagline,
+      progress_so_far: progressSoFar,
+      next_milestone: nextMilestone,
+      event_mode: eventMode,
+      event_mode_note: eventModeNote,
+      prize_pool: prizePool,
+      perks_note: perksNote,
+      project_link: projectLink,
+      host_role: hostRole,
       status,
     });
 
@@ -249,9 +285,22 @@ async function run() {
     eventDays: 20,
     location: 'Main Auditorium, Tech Block',
     title: 'Smart Campus Transit Tracker',
+    tagline: 'Real-time telemetry and predictive occupancy for campus shuttles',
+    category: 'hackathon',
+    eventMode: 'hybrid',
+    eventModeNote: 'On-Campus Finale',
+    prizePool: '₹50,000 + Cloud Credits',
+    perksNote: 'Access to high-precision GPS sensors, lab workspace, and meal passes',
+    progressSoFar: 'Core ESP32 telemetry hardware prototype built and tested on Route 1',
+    nextMilestone: 'Deploy live WebSocket gateway and connect interactive mobile dashboard',
+    projectLink: 'https://github.com/campusconnect/transit-tracker',
+    hostRole: 'Systems Lead',
     description:
       'Building a real-time shuttle tracker and occupancy predictor for campus buses using IoT sensors and an interactive mobile web app.',
-    roles: ['Frontend Engineer', 'Hardware Hacker'],
+    roles: [
+      { name: 'Frontend Engineer', skills: ['React', 'TypeScript', 'Tailwind CSS'] },
+      { name: 'Hardware Hacker', skills: ['C++', 'ESP32', 'MQTT'] },
+    ],
     skills: ['React', 'TypeScript', 'Node.js', 'Tailwind CSS'],
     teamSize: 4,
     applyDays: 10,
@@ -319,7 +368,7 @@ async function run() {
     roles: ['UI/UX Designer', 'Frontend Dev'],
     skills: ['Figma', 'React', 'Chart.js', 'CSS'],
     teamSize: 3,
-    applyDays: 7,
+    applyDays: 3,
   });
 
   // Post 6: Open post with different skills
@@ -491,6 +540,21 @@ async function run() {
     createdBy: uAarav._id,
   });
 
+  // Session scheduled TODAY in ~2 hours
+  const sessionSoonStart = new Date(Date.now() + 2 * 60 * 60 * 1000);
+  const sessionSoonEnd = new Date(sessionSoonStart.getTime() + 60 * 60 * 1000);
+
+  await SkillSession.create({
+    requestId: reqConfirmed._id,
+    title: 'React Architecture & Code Walkthrough',
+    startAt: sessionSoonStart,
+    endAt: sessionSoonEnd,
+    place: 'Tech Hub Lounge, Hall B',
+    notes: 'Reviewing component modularity and custom hook patterns.',
+    status: 'upcoming',
+    createdBy: presenter._id,
+  });
+
   // 2. Post where the presenter requested connection (status: pending)
   const spDiya = await createSkillDemoPost({
     author: uDiya,
@@ -621,6 +685,49 @@ async function run() {
   });
 
   console.log('[Demo Seed] Successfully created 12+ demo skill posts with rich relationships!');
+
+  // 6. Demo notifications for presenter
+  await Notification.create([
+    {
+      user_id: presenter._id,
+      actor_id: uDiya._id,
+      type: 'session_reminder_24h',
+      ref_type: 'skill_session',
+      ref_id: String(reqConfirmed._id),
+      payload: {
+        actor_name: uDiya.name,
+        session_title: 'Figma Tokens & Design System Hands-On',
+        start_time: tomorrowStart.toISOString(),
+      },
+      created_at: new Date(Date.now() - 3600000),
+    },
+    {
+      user_id: presenter._id,
+      actor_id: uAarav._id,
+      type: 'request_received',
+      ref_type: 'skill_request',
+      ref_id: String(reqConfirmed._id),
+      payload: {
+        actor_name: uAarav.name,
+        post_title: spPresenter2.title,
+      },
+      created_at: new Date(Date.now() - 7200000),
+    },
+    {
+      user_id: presenter._id,
+      actor_id: uAnanya._id,
+      type: 'join_request_received',
+      ref_type: 'team_request',
+      ref_id: String(presenter._id),
+      payload: {
+        actor_name: uAnanya.name,
+        post_title: 'EcoTrack: Green Campus Energy Dashboard',
+      },
+      created_at: new Date(Date.now() - 10800000),
+    },
+  ]);
+  console.log('[Demo Seed] Seeded realistic unread notifications for presenter.');
+
   console.log('[Demo Seed] Done.');
   await mongoose.disconnect();
 }

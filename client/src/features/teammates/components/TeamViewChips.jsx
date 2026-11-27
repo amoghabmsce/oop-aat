@@ -4,6 +4,7 @@ const OPTIONS = [
   { id: 'all', label: 'All' },
   { id: 'mine', label: 'My posts' },
   { id: 'joined', label: 'Teams I joined' },
+  { id: 'drafts', label: 'Drafts' },
 ];
 
 export default function TeamViewChips({ value, onChange }) {

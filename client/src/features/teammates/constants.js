@@ -43,3 +43,16 @@ export function getTodayDateString() {
   });
   return formatter.format(new Date());
 }
+
+export function formatDaysRemaining(applyByStr) {
+  if (!applyByStr) return '';
+  const todayStr = getTodayDateString();
+  if (applyByStr < todayStr) return 'Closed';
+  if (applyByStr === todayStr) return 'Closes today';
+  const [y1, m1, d1] = applyByStr.split('-').map(Number);
+  const [y2, m2, d2] = todayStr.split('-').map(Number);
+  const diffTime = Date.UTC(y1, m1 - 1, d1) - Date.UTC(y2, m2 - 1, d2);
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  if (diffDays === 1) return 'Closes tomorrow';
+  return `Closes in ${diffDays} days`;
+}

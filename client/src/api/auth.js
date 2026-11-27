@@ -8,21 +8,34 @@ async function request(endpoint, options = {}) {
     'Content-Type': 'application/json',
   };
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      ...defaultHeaders,
-      ...options.headers,
-    },
-    credentials: 'include', // Includes httpOnly cookies
-  });
+  let response;
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      headers: {
+        ...defaultHeaders,
+        ...options.headers,
+      },
+      credentials: 'include', // Includes httpOnly cookies
+    });
+  } catch (netErr) {
+    const error = new Error('Cannot connect to the server on port 5000. Is the backend running?');
+    error.code = 'AUTH_SERVER_UNREACHABLE';
+    error.status = 0;
+    throw error;
+  }
 
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    const error = new Error(data?.error?.message || 'Request failed');
+    const isProxyOrGatewayError = [500, 502, 503, 504].includes(response.status) && !data?.error;
+    const error = new Error(
+      isProxyOrGatewayError
+        ? 'Cannot reach the backend server. Please verify port 5000 is running.'
+        : data?.error?.message || 'Request failed'
+    );
     error.status = response.status;
-    error.code = data?.error?.code;
+    error.code = isProxyOrGatewayError ? 'AUTH_SERVER_UNREACHABLE' : data?.error?.code;
     error.details = data?.error;
     throw error;
   }
@@ -100,6 +113,9 @@ export const authApi = {
     }
     if (signupProfile.returnTo) {
       params.set('returnTo', signupProfile.returnTo);
+    }
+    if (signupProfile.rememberMe !== undefined && signupProfile.rememberMe !== null) {
+      params.set('rememberMe', String(Boolean(signupProfile.rememberMe)));
     }
     const query = params.size ? `?${params.toString()}` : '';
     const result = await request(`/auth/google${query}`, {

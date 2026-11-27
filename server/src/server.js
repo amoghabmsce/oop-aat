@@ -19,6 +19,24 @@ const server = app.listen(PORT, () => {
   );
 });
 
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(
+      `[Campus Connect Server] Port ${PORT} is already in use. Stop the existing process using port ${PORT} to allow the server to start.`
+    );
+  } else {
+    console.error('[Campus Connect Server] Server error:', err.message);
+  }
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[Campus Connect Server] Unhandled Promise Rejection:', reason?.message || reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[Campus Connect Server] Uncaught Exception:', err.message);
+});
+
 // Graceful shutdown handling
 process.on('SIGTERM', () => {
   console.log('[Server] SIGTERM received. Closing HTTP server cleanly...');

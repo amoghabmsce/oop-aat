@@ -3,6 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { DEPARTMENTS } from '../../../shared/constants/departments.js';
 import { YEAR_OF_STUDY_OPTIONS } from '../constants/profileOptions.js';
+import { REMEMBER_ME_HELPER_TEXT } from '../constants/auth.js';
 import '../styles/tokens.css';
 import '../styles/login-spec.css';
 
@@ -52,6 +53,9 @@ const AUTH_ERROR_MESSAGES = {
   auth_google_exchange_failed: "Google couldn't complete sign-in. Please try again.",
   auth_google_verification_failed:
     "Google couldn't verify your sign-in. Please try again.",
+  auth_invalid_profile: 'Please provide a valid profile with a name between 2 and 60 characters.',
+  auth_server_unreachable:
+    'Cannot reach the backend server on port 5000. Please ensure the backend is running.',
   auth_network_error:
     'A network error interrupted sign-in. Check your connection and try again.',
   auth_server_error: 'The sign-in service is temporarily unavailable. Please try again.',
@@ -111,6 +115,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
   const [errorCode, setErrorCode] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [invalidField, setInvalidField] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
 
   // Keep mode in sync with route URL
   useEffect(() => {
@@ -156,6 +161,9 @@ export default function LoginPage({ defaultMode = 'login' }) {
 
     setErrorCode(urlError);
     setErrorMsg(getFriendlyAuthError(urlError));
+    if (urlError.toLowerCase() === 'auth_signup_profile_required') {
+      setMode('register');
+    }
     params.delete('error');
     params.delete('message');
     const search = params.toString();
@@ -176,6 +184,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
     setErrorCode('');
     setSuccessMsg('');
     setInvalidField('');
+    setRememberMe(false);
     navigate(targetMode === 'register' ? '/register' : '/login', { replace: true });
   };
 
@@ -207,7 +216,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
                 yearOfStudy: formData.yearOfStudy,
                 returnTo: from,
               }
-            : { returnTo: from }
+            : { returnTo: from, rememberMe }
         );
       } else {
         const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -215,6 +224,8 @@ export default function LoginPage({ defaultMode = 'login' }) {
         if (mode === 'register') {
           params.set('department', formData.department);
           params.set('yearOfStudy', formData.yearOfStudy);
+        } else if (rememberMe) {
+          params.set('rememberMe', 'true');
         }
         params.set('returnTo', from);
         window.location.href = `${apiUrl}/auth/google${params.size ? `?${params}` : ''}`;
@@ -317,7 +328,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
         setTimeout(() => navigate(from, { replace: true }), 700);
       } catch (err) {
         setErrorMsg(err.message || 'Registration failed. Email may already be in use.');
-        setInvalidField(err.details?.field || err.details?.error?.field || 'email');
+        setInvalidField(err.data?.error?.field || err.details?.field || err.details?.error?.field || 'email');
       } finally {
         setSubmitting(false);
       }
@@ -339,6 +350,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
         await login({
           email: formData.email.toLowerCase().trim(),
           password: formData.password,
+          rememberMe,
         });
         setErrorCode('');
         setErrorMsg('');
@@ -346,7 +358,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
         setTimeout(() => navigate(from, { replace: true }), 700);
       } catch (err) {
         setErrorMsg(err.message || 'Invalid email or password.');
-        setInvalidField('password');
+        setInvalidField(err.data?.error?.field || err.details?.field || 'password');
       } finally {
         setSubmitting(false);
       }
@@ -803,24 +815,10 @@ export default function LoginPage({ defaultMode = 'login' }) {
                     </div>
 
                     {/* 5. Password row */}
-                    <div className="auth-field">
-                      <div className="auth-label-row">
-                        <label htmlFor="login-password" className="auth-label">
-                          Password
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSuccessMsg('');
-                            setErrorMsg(
-                              'To reset your password, please contact admin@campus.edu or your department administrator.'
-                            );
-                          }}
-                          className="auth-forgot-link"
-                        >
-                          Forgot password?
-                        </button>
-                      </div>
+                    <div className="auth-field auth-field-password-login">
+                      <label htmlFor="login-password" className="auth-label">
+                        Password
+                      </label>
                       <div className="auth-input-wrapper">
                         <input
                           id="login-password"
@@ -870,7 +868,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
                               strokeLinejoin="round"
                               aria-hidden="true"
                             >
-                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                               <circle cx="12" cy="12" r="3" />
                             </svg>
                           )}
@@ -880,6 +878,38 @@ export default function LoginPage({ defaultMode = 'login' }) {
                         <span className="auth-field-error">{errorMsg}</span>
                       )}
                     </div>
+
+                    {/* Remember me row & helper text */}
+                    <div className="auth-remember-row">
+                      <label className="auth-remember-label" htmlFor="login-remember">
+                        <input
+                          id="login-remember"
+                          type="checkbox"
+                          name="rememberMe"
+                          checked={rememberMe}
+                          onChange={(e) => setRememberMe(e.target.checked)}
+                          aria-describedby="login-remember-helper"
+                          className="auth-remember-checkbox"
+                          disabled={submitting}
+                        />
+                        <span className="auth-remember-text">Remember me</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSuccessMsg('');
+                          setErrorMsg(
+                            'To reset your password, please contact admin@campus.edu or your department administrator.'
+                          );
+                        }}
+                        className="auth-forgot-link"
+                      >
+                        Forgot password?
+                      </button>
+                    </div>
+                    <p id="login-remember-helper" className="auth-remember-helper">
+                      {REMEMBER_ME_HELPER_TEXT}
+                    </p>
 
                     {/* 6. Sign in button */}
                     <button
@@ -1116,7 +1146,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
                               strokeLinejoin="round"
                               aria-hidden="true"
                             >
-                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                               <circle cx="12" cy="12" r="3" />
                             </svg>
                           )}
@@ -1187,7 +1217,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
                               strokeLinejoin="round"
                               aria-hidden="true"
                             >
-                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11-8-11-8z" />
+                              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                               <circle cx="12" cy="12" r="3" />
                             </svg>
                           )}

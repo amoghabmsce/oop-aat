@@ -21,6 +21,13 @@ export default function ProfilePage() {
     profile && (!userId || String(profile.id) === String(currentUserId))
   );
 
+  // The viewer's own id redirects to /profile
+  useEffect(() => {
+    if (userId && currentUserId && String(userId) === String(currentUserId)) {
+      navigate('/profile', { replace: true });
+    }
+  }, [userId, currentUserId, navigate]);
+
   useEffect(() => {
     document.title = own ? 'Your profile · Campus Connect' : 'Profile · Campus Connect';
   }, [own]);
@@ -43,7 +50,8 @@ export default function ProfilePage() {
         <ProfileViewSkeleton />
       </div>
     );
-  if (error?.status === 404) {
+
+  if (error?.status === 404 || error?.details?.code === 'USER_NOT_FOUND' || error?.details?.code === 'PROFILE_NOT_FOUND') {
     return (
       <div className="profile-page profile-state" role="status">
         <h1>404 - Profile not found</h1>
@@ -54,6 +62,7 @@ export default function ProfilePage() {
       </div>
     );
   }
+
   if (error) {
     return (
       <div className="profile-page profile-state" role="alert">
@@ -65,9 +74,17 @@ export default function ProfilePage() {
       </div>
     );
   }
+
   if (!profile) return null;
 
   const goToEdit = (section) => navigate(`/profile/edit${section ? `#${section}` : ''}`);
+
+  const hasAbout = Boolean(profile.bio);
+  const hasSkills =
+    (profile.skillsITeach && profile.skillsITeach.length > 0) ||
+    (profile.skillsIWantToLearn && profile.skillsIWantToLearn.length > 0);
+  const showContact = own || Boolean(profile.email || profile.collegeEmail);
+
   return (
     <div className="profile-page">
       {userId && !own && (
@@ -82,12 +99,19 @@ export default function ProfilePage() {
             own={own}
             onEdit={() => goToEdit()}
           />
-          <AboutCard profile={profile} own={own} onAdd={() => goToEdit('about')} />
-          <SkillsCard profile={profile} own={own} onAdd={() => goToEdit('skills')} />
+          {(own || hasAbout) && (
+            <AboutCard profile={profile} own={own} onAdd={() => goToEdit('about')} />
+          )}
+          {(own || hasSkills) && (
+            <SkillsCard profile={profile} own={own} onAdd={() => goToEdit('skills')} />
+          )}
         </div>
-        <aside className="profile-contact-column">
-          <ContactCard profile={profile} />
-        </aside>
+
+        {showContact && (
+          <aside className="profile-contact-column">
+            <ContactCard profile={{ ...profile, collegeEmail: profile.email || profile.collegeEmail }} />
+          </aside>
+        )}
       </div>
       <Toast
         message={location.state?.profileUpdated ? 'Profile updated' : ''}

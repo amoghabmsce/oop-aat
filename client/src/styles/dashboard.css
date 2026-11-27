@@ -1713,3 +1713,563 @@
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Stitch Navigation Bar & Shell Architecture
+   ========================================================================== */
+
+.stitch-layout-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--atlas-bg);
+  color: var(--atlas-text);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sidebar Styles */
+.stitch-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 240px;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--atlas-surface);
+  border-right: 1px solid var(--atlas-border);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-3);
+  z-index: 50;
+  box-sizing: border-box;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stitch-sidebar-backdrop {
+  display: none;
+}
+
+.stitch-sidebar-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.stitch-sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-2);
+}
+
+.stitch-sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+  color: var(--atlas-primary);
+  min-width: 0;
+}
+
+.stitch-sidebar-logo-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--atlas-primary);
+  flex-shrink: 0;
+}
+
+.stitch-brand-title {
+  color: var(--atlas-primary);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stitch-sidebar-close-btn {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--atlas-text-muted-strong);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.stitch-sidebar-close-btn:hover {
+  color: var(--atlas-text);
+  background: var(--atlas-soft-hover);
+}
+
+/* Profile Capsule in Sidebar */
+.stitch-profile-capsule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--atlas-bg);
+  border: 1px solid var(--atlas-border);
+  text-decoration: none;
+  color: var(--atlas-text);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  min-width: 0;
+}
+
+.stitch-profile-capsule:hover {
+  background: var(--atlas-soft-hover);
+  border-color: var(--atlas-border-strong);
+}
+
+.stitch-capsule-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--atlas-primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.stitch-guest-avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--atlas-sky-surface);
+  color: var(--atlas-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stitch-capsule-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stitch-capsule-name {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--atlas-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stitch-capsule-role {
+  font-size: var(--font-size-xs);
+  color: var(--atlas-text-muted-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sidebar Navigation Items */
+.stitch-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stitch-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--atlas-text-muted-strong);
+  text-decoration: none;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.stitch-nav-item:hover {
+  background: var(--atlas-soft-hover);
+  color: var(--atlas-text);
+}
+
+.stitch-nav-item.is-active {
+  background: var(--atlas-soft-green);
+  color: var(--atlas-primary);
+  font-weight: 600;
+}
+
+.stitch-nav-item:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}
+
+.stitch-sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--atlas-border);
+}
+
+.stitch-signout-btn {
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+}
+
+/* Workspace Frame */
+.stitch-workspace-frame {
+  margin-left: 240px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* Top Navigation Bar */
+.stitch-navbar {
+  position: fixed;
+  top: 0;
+  left: 240px;
+  right: 0;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--atlas-border);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03);
+  z-index: 40;
+  box-sizing: border-box;
+}
+
+.stitch-navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0 var(--space-6);
+  gap: var(--space-4);
+  max-width: 1360px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.stitch-navbar-menu-btn {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--atlas-text);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: 0;
+}
+
+.stitch-navbar-menu-btn:hover {
+  background: var(--atlas-soft-hover);
+}
+
+.stitch-navbar-menu-btn:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}
+
+/* Search Box */
+.stitch-navbar-search {
+  flex: 1;
+  max-width: 480px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.stitch-navbar-search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--space-4) 0 38px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--atlas-border);
+  background: var(--atlas-surface);
+  color: var(--atlas-text);
+  font-size: var(--font-size-sm);
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stitch-navbar-search input::placeholder {
+  color: var(--atlas-text-muted-strong);
+}
+
+.stitch-navbar-search input:focus {
+  border-color: var(--atlas-primary);
+  box-shadow: 0 0 0 2px rgba(22, 118, 109, 0.15);
+}
+
+.stitch-search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--atlas-text-muted-strong);
+  pointer-events: none;
+}
+
+/* Actions on Right */
+.stitch-navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.stitch-copilot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--atlas-sky-surface);
+  color: var(--atlas-primary);
+  border: 1px solid var(--atlas-border);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.stitch-copilot-btn:hover {
+  background: var(--atlas-soft-green);
+  border-color: var(--atlas-primary);
+}
+
+.stitch-copilot-btn:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}
+
+.stitch-notify-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  border: none;
+  color: var(--atlas-text-muted-strong);
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  padding: 0;
+}
+
+.stitch-notify-btn:hover {
+  color: var(--atlas-text);
+  background: var(--atlas-soft-hover);
+}
+
+.stitch-notify-btn:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}
+
+.stitch-notify-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--atlas-danger);
+  border: 2px solid var(--atlas-surface);
+}
+
+.stitch-notify-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: var(--atlas-danger);
+  color: #ffffff;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  border: 2px solid var(--atlas-surface);
+  box-sizing: border-box;
+}
+
+.stitch-avatar-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.stitch-header-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--atlas-primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.stitch-header-avatar:hover {
+  transform: scale(1.05);
+}
+
+.stitch-signin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--atlas-primary);
+  color: #ffffff;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.stitch-signin-btn:hover {
+  background: var(--atlas-primary-hover);
+}
+
+/* Main Content Area */
+.stitch-main-content {
+  padding-top: 64px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* Responsive Breakpoints */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .stitch-sidebar {
+    width: var(--atlas-sidebar-rail-width, 72px);
+    transform: translateX(0);
+    z-index: 50;
+  }
+
+  .stitch-sidebar-brand .stitch-brand-title,
+  .stitch-capsule-info,
+  .stitch-nav-item span,
+  .stitch-sidebar-close-btn {
+    display: none;
+  }
+
+  .stitch-profile-capsule {
+    justify-content: center;
+    padding: var(--space-2);
+  }
+
+  .stitch-nav-item {
+    justify-content: center;
+    padding: var(--space-3) 0;
+  }
+
+  .stitch-workspace-frame {
+    margin-left: var(--atlas-sidebar-rail-width, 72px);
+  }
+
+  .stitch-navbar {
+    left: var(--atlas-sidebar-rail-width, 72px);
+  }
+
+  .stitch-navbar-menu-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .stitch-sidebar {
+    transform: translateX(-100%);
+    z-index: 70;
+  }
+
+  .stitch-sidebar.is-mobile-open {
+    transform: translateX(0);
+  }
+
+  .stitch-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+    z-index: 65;
+  }
+
+  .stitch-sidebar-close-btn {
+    display: inline-flex;
+  }
+
+  .stitch-workspace-frame {
+    margin-left: 0;
+  }
+
+  .stitch-navbar {
+    left: 0;
+  }
+
+  .stitch-navbar-menu-btn {
+    display: inline-flex;
+  }
+
+  .stitch-navbar-inner {
+    padding: 0 var(--space-4);
+  }
+
+  .stitch-main-content {
+    padding-bottom: calc(var(--bottom-tab-height, 64px) + 20px);
+  }
+
+  .stitch-copilot-label {
+    display: none;
+  }
+
+  .stitch-copilot-btn {
+    padding: 0 var(--space-2);
+  }
+
+  .stitch-navbar-search {
+    max-width: 200px;
+  }
+}
+

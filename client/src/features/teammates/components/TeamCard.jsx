@@ -1,220 +1,201 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Avatar from '../../../components/Avatar.jsx';
-import { formatCalendarDate, formatRelativeTime } from '../constants.js';
+import { formatDaysRemaining } from '../constants.js';
 
-export default function TeamCard({ post, myTeamCount = 0, onJoin, joining = false }) {
-  const host = post.host || {};
-  const isHost = post.viewerState === 'host';
-  const isPending = post.viewerState === 'pending';
-  const isMember = post.viewerState === 'member';
-  const isDeclined = post.viewerState === 'declined';
+export default function TeamCard({ post, onDraftClick }) {
+  const navigate = useNavigate();
+  const host = post?.host || {};
+  const isHost = post?.viewerState === 'host';
+  const isDraft = post?.status === 'draft';
   const isClosedOrExpired = Boolean(
-    post.is_closed || post.is_expired || post.isClosed || post.isExpired
+    post?.is_closed || post?.is_expired || post?.isClosed || post?.isExpired
   );
-  const isFull = Boolean(post.is_full || post.isFull);
-  const isLimitReached =
-    myTeamCount >= 3 && (!post.viewerState || post.viewerState === 'none');
 
-  const roles = post.roles || [];
-  const visibleRoles = roles.slice(0, 2);
-  const remainingRoles = roles.length - visibleRoles.length;
-
-  const skills = post.skills || [];
-  const visibleSkills = skills.slice(0, 3);
-  const remainingSkills = skills.length - visibleSkills.length;
-
-  // Format host department and year: "Department · Year N"
   const formattedYear = host.year
     ? `Year ${String(host.year).replace(/[^0-9]/g, '') || host.year}`
     : '';
-  const hostDepartmentYear = [host.department, formattedYear].filter(Boolean).join(' · ');
-  const relativeTime = formatRelativeTime(post.created_at || post.createdAt);
-  const hostMetaText = [hostDepartmentYear, relativeTime].filter(Boolean).join(' · ');
+  const hostDepartmentYear =
+    [formattedYear, host.department].filter(Boolean).join(' · ') ||
+    host.department ||
+    'Student';
 
-  // Up to 3 member avatars
-  const members = post.members || [];
-  const previewMembers = members.slice(0, 3);
+  const memberCount = post?.member_count ?? post?.memberCount ?? 1;
+  const teamSize = post?.team_size ?? post?.teamSize ?? 4;
+  const daysText = formatDaysRemaining(post?.apply_by || post?.applyBy);
 
-  // Applicant count for host
-  const applicantCount =
-    post.applicant_count ??
-    post.applicantCount ??
-    (Array.isArray(post.applicants) ? post.applicants.length : null);
+  const handleCardClick = () => {
+    if (isDraft && onDraftClick) {
+      onDraftClick(post);
+      return;
+    }
+    navigate(`/find-teammates/${post.id}`);
+  };
 
-  const viewApplicantsLabel =
-    applicantCount !== null && applicantCount !== undefined
-      ? `View applicants (${applicantCount})`
-      : 'View applicants';
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleCardClick();
+    }
+  };
+
+  const handleProfileClick = (e) => {
+    e.stopPropagation();
+    if (host.id) {
+      navigate(`/profile/${host.id}`);
+    } else {
+      navigate('/profile');
+    }
+  };
 
   return (
-    <article className="team-card">
-      {/* 1. Host row */}
-      <header className="team-card-header">
-        <Avatar src={host.avatar} name={host.name} className="team-card-avatar" />
-        <div className="team-card-host-meta">
-          <strong className="team-card-host-name">
-            {host.name || 'Anonymous Student'}
-          </strong>
-          <span className="team-card-host-sub">{hostMetaText}</span>
-        </div>
-        {isHost && <span className="team-badge-host">Your post</span>}
-        {isClosedOrExpired && <span className="team-badge-closed">Closed</span>}
-      </header>
-
-      {/* 2. Event line */}
-      <div className="team-card-event">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-          <line x1="16" y1="2" x2="16" y2="6" />
-          <line x1="8" y1="2" x2="8" y2="6" />
-          <line x1="3" y1="10" x2="21" y2="10" />
-        </svg>
-        <span>{post.event_name || post.eventName}</span>
-      </div>
-
-      {/* 3. Title (Semibold 18px; stretched so whole card opens detail) */}
-      <h3 className="team-card-title">
-        <Link to={`/find-teammates/${post.id}`} className="team-card-title-link">
-          {post.title}
-        </Link>
-      </h3>
-
-      {/* 4. Two-line description */}
-      <p className="team-card-description">{post.description}</p>
-
-      {/* 5. Up to 2 role chips and "+N", up to 3 skill tags and "+N" */}
-      {(visibleRoles.length > 0 || visibleSkills.length > 0) && (
-        <div className="team-card-tags-area">
-          {visibleRoles.map((role) => (
-            <span key={role} className="team-role-chip">
-              {role}
-            </span>
-          ))}
-          {remainingRoles > 0 && (
-            <span className="team-tag-more" title={roles.slice(2).join(', ')}>
-              +{remainingRoles}
-            </span>
-          )}
-
-          {visibleSkills.map((skill) => (
-            <span key={skill} className="team-skill-tag">
-              {skill}
-            </span>
-          ))}
-          {remainingSkills > 0 && (
-            <span className="team-tag-more" title={skills.slice(3).join(', ')}>
-              +{remainingSkills}
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* 6. Meta row: "Apply by 12 Nov", "2 of 4 members", up to 3 member Avatars */}
-      <div className="team-card-meta-row">
-        <span>Apply by {formatCalendarDate(post.apply_by || post.applyBy)}</span>
-        <span aria-hidden="true">·</span>
-        <span>
-          {post.member_count ?? post.memberCount ?? 1} of{' '}
-          {post.team_size ?? post.teamSize} members
-        </span>
-        {previewMembers.length > 0 && (
-          <div className="team-member-avatars" aria-label="Team members preview">
-            {previewMembers.map((m, idx) => (
-              <Avatar
-                key={m.id || m._id || idx}
-                src={m.avatar}
-                name={m.name}
-                alt={m.name || 'Member'}
-                className="team-member-avatar-item"
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* 7. Footer button / status based on viewerState and flags */}
-      <footer className="team-card-footer">
-        {isHost ? (
-          <Link
-            to={`/find-teammates/${post.id}`}
-            className="team-btn-secondary team-footer-btn"
+    <article
+      className="team-feed-card"
+      onClick={handleCardClick}
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+      role="button"
+      aria-label={`Team request: ${post.title}`}
+    >
+      <div className="team-card-top-content">
+        {/* 1. Header with Host trigger and Category/Host Badge */}
+        <header className="team-card-header-row">
+          <div
+            className="team-card-host-trigger"
+            onClick={handleProfileClick}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleProfileClick(e);
+            }}
+            tabIndex={0}
+            role="link"
+            aria-label={`View ${host.name || 'creator'}'s profile`}
           >
-            {viewApplicantsLabel}
-          </Link>
-        ) : isDeclined ? (
-          <span className="team-footer-status-text">Your request wasn't accepted</span>
-        ) : isPending ? (
-          <button type="button" disabled className="team-btn-disabled team-footer-btn">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            Request sent
-          </button>
-        ) : isMember ? (
-          <button type="button" disabled className="team-btn-joined team-footer-btn">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            Joined
-          </button>
-        ) : isClosedOrExpired ? (
-          <button type="button" disabled className="team-btn-disabled team-footer-btn">
-            Closed
-          </button>
-        ) : isFull ? (
-          <button type="button" disabled className="team-btn-disabled team-footer-btn">
-            Team full
-          </button>
-        ) : isLimitReached ? (
-          <div className="team-limit-helper-block">
-            <button type="button" disabled className="team-btn-disabled team-footer-btn">
-              Request to join
-            </button>
-            <span className="team-limit-warning" role="status">
-              You're in 3 teams. Leave one to join another.
+            <Avatar
+              src={host.avatar}
+              name={host.name}
+              className="team-card-avatar"
+            />
+            <div className="team-card-host-meta">
+              <span className="team-card-host-name">
+                {host.name || 'Anonymous Student'}
+              </span>
+              <span className="team-card-host-sub">{hostDepartmentYear}</span>
+            </div>
+          </div>
+
+          <div className="team-card-badge-wrap">
+            {isDraft ? (
+              <span className="team-badge-pill team-badge-draft">Draft</span>
+            ) : isHost ? (
+              <span className="team-badge-pill team-badge-my-post">Your post</span>
+            ) : (
+              <span className="team-badge-pill team-badge-category">
+                {post.category || 'Hackathon team'}
+              </span>
+            )}
+          </div>
+        </header>
+
+        {/* 2. Title & Event Meta */}
+        <div className="team-card-body-content">
+          <h2 className="team-card-title">{post.title}</h2>
+          <div className="team-card-subline">
+            <span className="team-badge-event">
+              {post.event_name || post.eventName}
+            </span>
+            <span className="team-subline-dot" aria-hidden="true">•</span>
+            <span className="team-card-track">
+              {post.track || post.category || 'Project track'}
             </span>
           </div>
+
+          {post.description && (
+            <p className="team-card-description">{post.description}</p>
+          )}
+
+          {Array.isArray(post.skills) && post.skills.length > 0 && (
+            <div className="team-card-skills-row" aria-label="Required skills">
+              {post.skills.slice(0, 3).map((sk) => (
+                <span key={sk} className="team-skill-chip-sm">
+                  {sk}
+                </span>
+              ))}
+              {post.skills.length > 3 && (
+                <span className="team-skill-chip-sm team-skill-more">
+                  +{post.skills.length - 3}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 3. Footer with Deadline & Occupancy */}
+      <footer className="team-card-footer-strip">
+        {isDraft ? (
+          <span className="team-card-deadline team-draft-status-text">
+            <svg
+              className="team-deadline-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+            <span>Saved Draft · Click to edit</span>
+          </span>
         ) : (
-          <button
-            type="button"
-            className="team-btn-primary team-footer-btn"
-            disabled={joining}
-            onClick={() => onJoin && onJoin(post.id)}
+          <span
+            className={`team-card-deadline ${
+              isClosedOrExpired ? 'is-closed' : ''
+            }`}
           >
-            {joining ? 'Sending...' : 'Request to join'}
-          </button>
+            <svg
+              className="team-deadline-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>{daysText}</span>
+          </span>
         )}
+
+        <div className="team-card-footer-right">
+          <span className="team-card-occupancy">
+            {memberCount} of {teamSize} members
+          </span>
+          <svg
+            className="team-card-arrow"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </div>
       </footer>
     </article>
   );

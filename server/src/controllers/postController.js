@@ -1,9 +1,12 @@
 import mongoose from 'mongoose';
 import Post from '../models/Post.js';
+import TeamPost from '../models/TeamPost.js';
+import SkillPost from '../models/SkillPost.js';
+import TeamMember from '../models/TeamMember.js';
 import { sanitizePlainText } from '../utils/profileValidation.js';
 
 const POST_TYPES = new Set(['team_request', 'skill_share']);
-const QUERY_FIELDS = new Set(['type', 'limit', 'cursor', 'countOnly', 'since']);
+const QUERY_FIELDS = new Set(['type', 'limit', 'cursor', 'countOnly', 'since', 'department']);
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 20;
 
@@ -15,10 +18,13 @@ const requestError = (message) => {
 
 const isValidObjectId = (id) => /^[a-f\d]{24}$/i.test(String(id));
 
-const encodeCursor = ({ createdAt, _id }) =>
-  Buffer.from(
-    JSON.stringify({ createdAt: new Date(createdAt).toISOString(), id: String(_id) })
+const encodeCursor = ({ createdAt, _id }) => {
+  const dateObj = createdAt ? new Date(createdAt) : new Date();
+  const safeIso = Number.isFinite(dateObj.getTime()) ? dateObj.toISOString() : new Date().toISOString();
+  return Buffer.from(
+    JSON.stringify({ createdAt: safeIso, id: String(_id) })
   ).toString('base64url');
+};
 
 const decodeCursor = (value) => {
   try {
@@ -87,6 +93,7 @@ const getQueryOptions = (query) => {
 
   return {
     type,
+    department: query.department,
     limit,
     countOnly,
     cursor: query.cursor ? decodeCursor(query.cursor) : null,
@@ -115,19 +122,73 @@ const makeFilter = ({ type, cursor, since, countOnly }) => {
   return filter;
 };
 
-const serializePost = (post) => ({
-  id: String(post._id),
-  type: post.type,
-  description: sanitizePlainText(post.description),
-  createdAt: post.createdAt,
-  author: {
-    id: String(post.authorId._id),
-    name: sanitizePlainText(post.authorId.name),
-    avatarUrl: post.authorId.avatarUrl || '',
-    department: sanitizePlainText(post.authorId.department),
-    role: post.authorId.role,
-  },
-});
+const serializePost = (post) => {
+  if (post.type === 'team_request' && post.event_name) {
+    return {
+      id: String(post._id),
+      type: 'team_request',
+      title: sanitizePlainText(post.title || ''),
+      description: sanitizePlainText(post.description || ''),
+      createdAt: post.createdAt || post.created_at ? new Date(post.createdAt || post.created_at).toISOString() : new Date().toISOString(),
+      eventName: sanitizePlainText(post.event_name || ''),
+      eventDate: post.event_date || '',
+      location: post.event_location || '',
+      teamSize: post.team_size || null,
+      memberCount: post.memberCount || 1,
+      applyBy: post.apply_by || '',
+      tags: Array.isArray(post.roles) ? post.roles : post.tags || [],
+      status: post.status || 'open',
+      author: {
+        id: String(post.host_id?._id || post.host_id || ''),
+        name: sanitizePlainText(post.host_id?.name || 'Campus Student'),
+        avatarUrl: post.host_id?.avatarUrl || '',
+        department: sanitizePlainText(post.host_id?.department || 'Engineering'),
+        role: post.host_id?.role || 'student',
+        yearOfStudy: post.host_id?.yearOfStudy || '',
+      },
+    };
+  }
+
+  if (post.type === 'skill_share' && post.category) {
+    return {
+      id: String(post._id),
+      type: 'skill_share',
+      title: sanitizePlainText(post.title || ''),
+      description: sanitizePlainText(post.description || ''),
+      createdAt: post.createdAt || post.created_at ? new Date(post.createdAt || post.created_at).toISOString() : new Date().toISOString(),
+      skillType: post.skillType || (post.type === 'teach' || post.type === 'skill_share' ? 'teach' : 'learn'),
+      category: post.category || 'Programming',
+      tags: Array.isArray(post.tags) ? post.tags : [],
+      duration: '45 min sessions',
+      status: post.status || 'open',
+      author: {
+        id: String(post.authorId?._id || post.authorId || ''),
+        name: sanitizePlainText(post.authorId?.name || 'Campus Peer'),
+        avatarUrl: post.authorId?.avatarUrl || '',
+        department: sanitizePlainText(post.authorId?.department || 'Engineering'),
+        role: post.authorId?.role || 'student',
+        yearOfStudy: post.authorId?.yearOfStudy || '',
+      },
+    };
+  }
+
+  return {
+    id: String(post._id),
+    type: post.type,
+    title: sanitizePlainText(post.title || ''),
+    description: sanitizePlainText(post.description),
+    createdAt: post.createdAt,
+    tags: Array.isArray(post.tags) ? post.tags : [],
+    author: {
+      id: String(post.authorId?._id || post.authorId || ''),
+      name: sanitizePlainText(post.authorId?.name || 'Campus Member'),
+      avatarUrl: post.authorId?.avatarUrl || '',
+      department: sanitizePlainText(post.authorId?.department || ''),
+      role: post.authorId?.role || 'student',
+      yearOfStudy: post.authorId?.yearOfStudy || '',
+    },
+  };
+};
 
 export const listPosts = async (req, res, next) => {
   try {
@@ -135,26 +196,116 @@ export const listPosts = async (req, res, next) => {
     const filter = makeFilter(options);
 
     if (options.countOnly) {
-      const count = await Post.countDocuments(filter);
+      let count = await Post.countDocuments(filter);
+      if (!options.type || options.type === 'team_request') {
+        count += await TeamPost.countDocuments({
+          status: { $in: ['open', 'full'] },
+          ...(options.since ? { createdAt: { $gt: options.since } } : {}),
+        });
+      }
+      if (!options.type || options.type === 'skill_share') {
+        count += await SkillPost.countDocuments({
+          status: 'open',
+          ...(options.since ? { createdAt: { $gt: options.since } } : {}),
+        });
+      }
       return res.json({ success: true, data: { count } });
     }
 
-    const posts = await Post.find(filter)
+    const legacyPosts = await Post.find(filter)
       .sort({ createdAt: -1, _id: -1 })
       .limit(options.limit + 1)
-      .populate({ path: 'authorId', select: 'name avatarUrl department role' })
-      .exec();
-    const hasMore = posts.length > options.limit;
-    const items = posts.slice(0, options.limit).map(serializePost);
+      .populate({ path: 'authorId', select: 'name avatarUrl department role yearOfStudy' })
+      .lean();
+
+    let teamPosts = [];
+    if (!options.type || options.type === 'team_request') {
+      const tpQuery = { status: { $in: ['open', 'full', 'closed'] } };
+      if (options.cursor) {
+        tpQuery.$or = [
+          { createdAt: { $lt: options.cursor.createdAt } },
+          { createdAt: options.cursor.createdAt, _id: { $lt: options.cursor.id } },
+        ];
+      }
+      teamPosts = await TeamPost.find(tpQuery)
+        .sort({ createdAt: -1, _id: -1 })
+        .limit(options.limit + 1)
+        .populate({ path: 'host_id', select: 'name avatarUrl department role yearOfStudy' })
+        .lean();
+    }
+
+    let skillPosts = [];
+    if (!options.type || options.type === 'skill_share') {
+      const spQuery = { status: { $in: ['open', 'closed'] } };
+      if (options.cursor) {
+        spQuery.$or = [
+          { createdAt: { $lt: options.cursor.createdAt } },
+          { createdAt: options.cursor.createdAt, _id: { $lt: options.cursor.id } },
+        ];
+      }
+      skillPosts = await SkillPost.find(spQuery)
+        .sort({ createdAt: -1, _id: -1 })
+        .limit(options.limit + 1)
+        .populate({ path: 'authorId', select: 'name avatarUrl department role yearOfStudy' })
+        .lean();
+    }
+
+    const tpIds = teamPosts.map((t) => t._id);
+    const memberCounts = await TeamMember.aggregate([
+      { $match: { post_id: { $in: tpIds }, status: 'admitted' } },
+      { $group: { _id: '$post_id', count: { $sum: 1 } } },
+    ]);
+    const memberCountMap = new Map();
+    for (const m of memberCounts) {
+      memberCountMap.set(String(m._id), m.count + 1);
+    }
+
+    const allFormatted = [
+      ...legacyPosts.map(serializePost),
+      ...teamPosts.map((tp) =>
+        serializePost({
+          ...tp,
+          type: 'team_request',
+          memberCount: memberCountMap.get(String(tp._id)) || 1,
+        })
+      ),
+      ...skillPosts.map((sp) =>
+        serializePost({
+          ...sp,
+          type: 'skill_share',
+          skillType: sp.type,
+        })
+      ),
+    ];
+
+    let filtered = allFormatted;
+    if (options.department && options.department !== 'All Depts') {
+      filtered = filtered.filter(
+        (p) => p.author?.department?.toLowerCase() === options.department.toLowerCase()
+      );
+    }
+
+    filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    const hasMore = filtered.length > options.limit;
+    const items = filtered.slice(0, options.limit);
     const nextCursor =
-      hasMore && items.length > 0 ? encodeCursor(posts[options.limit - 1]) : null;
+      hasMore && items.length > 0
+        ? encodeCursor({
+            createdAt: items[items.length - 1].createdAt,
+            _id: items[items.length - 1].id,
+          })
+        : null;
 
     return res.json({
       success: true,
       data: {
         items,
         nextCursor,
-        latestCursor: posts.length > 0 ? encodeCursor(posts[0]) : null,
+        latestCursor:
+          items.length > 0
+            ? encodeCursor({ createdAt: items[0].createdAt, _id: items[0].id })
+            : null,
       },
     });
   } catch (error) {

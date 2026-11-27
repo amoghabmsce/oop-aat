@@ -96,8 +96,9 @@ export default function PostRequirementModal({ open, onClose, onPost }) {
           onPost={handlePost}
           onCancel={onClose}
           submitting={submitting}
+          error={error}
         />
-        {error && <p className="requirement-submit-error" role="alert">{error}</p>}
+        {error && <p id="requirement-submit-error" className="requirement-submit-error" role="alert">{error}</p>}
       </section>
     </div>
   );

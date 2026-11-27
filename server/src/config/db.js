@@ -24,10 +24,17 @@ export const connectDB = async () => {
     console.log(`[MongoDB] Connected: ${conn.connection.host}`);
     return conn;
   } catch (error) {
+    const isWhitelistIssue =
+      error.message?.includes('whitelist') ||
+      error.message?.includes('server selection') ||
+      error.name === 'MongooseServerSelectionError';
+
     console.warn(
-      `[MongoDB] Warning: Could not connect to MongoDB at ${mongoUri}. ` +
-        `Error: ${error.message}. ` +
-        `Server will continue running for health and skeleton checks.`
+      `[MongoDB] Warning: Could not connect to MongoDB database.` +
+        ` Error: ${error.message}.` +
+        (isWhitelistIssue
+          ? `\n[MongoDB] ACTION REQUIRED: Ensure your current IP is whitelisted in MongoDB Atlas Network Access.`
+          : '')
     );
   }
 };

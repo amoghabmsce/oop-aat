@@ -4,7 +4,13 @@ import { feedService } from '../services/feed.js';
 const POLL_INTERVAL = 30_000;
 const MAX_POLL_INTERVAL = 5 * 60_000;
 
-export function useFeed(type, enabled = true) {
+export function useFeed(filterInput, isEnabled = true) {
+  const options =
+    typeof filterInput === 'object' && filterInput !== null
+      ? filterInput
+      : { type: filterInput, enabled: isEnabled };
+  const { type, department, enabled = true } = options;
+
   const [items, setItems] = useState([]);
   const [nextCursor, setNextCursor] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -33,7 +39,7 @@ export function useFeed(type, enabled = true) {
     latestCursorRef.current = null;
     initialSinceRef.current = new Date().toISOString();
     try {
-      const result = await feedService.list({ type, limit: 10 });
+      const result = await feedService.list({ type, department, limit: 10 });
       setItems(result.items);
       setNextCursor(result.nextCursor);
       latestCursorRef.current = result.latestCursor;
@@ -43,7 +49,7 @@ export function useFeed(type, enabled = true) {
     } finally {
       setLoading(false);
     }
-  }, [enabled, type]);
+  }, [enabled, type, department]);
 
   useEffect(() => {
     loadFirstPage();
@@ -54,7 +60,7 @@ export function useFeed(type, enabled = true) {
     setLoadingMore(true);
     setError(null);
     try {
-      const result = await feedService.list({ type, limit: 10, cursor: nextCursor });
+      const result = await feedService.list({ type, department, limit: 10, cursor: nextCursor });
       setItems((current) => [...current, ...result.items]);
       setNextCursor(result.nextCursor);
     } catch (loadError) {
@@ -62,7 +68,7 @@ export function useFeed(type, enabled = true) {
     } finally {
       setLoadingMore(false);
     }
-  }, [loadingMore, nextCursor, type]);
+  }, [loadingMore, nextCursor, type, department]);
 
   const refresh = useCallback(async () => {
     await loadFirstPage();
@@ -102,6 +108,7 @@ export function useFeed(type, enabled = true) {
       try {
         const result = await feedService.list({
           type,
+          department,
           countOnly: true,
           cursor: latestCursorRef.current || undefined,
           since: latestCursorRef.current ? undefined : initialSinceRef.current,
@@ -134,7 +141,7 @@ export function useFeed(type, enabled = true) {
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('focus', onFocus);
     };
-  }, [enabled, readyToPoll, type]);
+  }, [enabled, readyToPoll, type, department]);
 
   return {
     items,

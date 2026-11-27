@@ -6,9 +6,10 @@ const serializePostInput = ({ type, description }) => ({
 });
 
 export const feedService = {
-  async list({ type, limit = 10, cursor, countOnly = false, since } = {}) {
+  async list({ type, limit = 10, cursor, countOnly = false, since, department } = {}) {
     const params = new URLSearchParams();
     if (type) params.set('type', type);
+    if (department) params.set('department', department);
     if (limit) params.set('limit', String(limit));
     if (cursor) params.set('cursor', cursor);
     if (countOnly) params.set('countOnly', 'true');
