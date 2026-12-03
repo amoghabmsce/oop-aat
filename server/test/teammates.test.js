@@ -56,6 +56,7 @@ test('person serialization strips email, phone, and private information', () => 
   assert.deepEqual(formatted, {
     id: validUserId,
     name: 'Alex Student',
+    username: '',
     department: 'Computer Science',
     year: '3rd',
     avatar: 'https://cdn.example.com/avatar.png',
@@ -224,7 +225,7 @@ test('create post validates unknown fields, string lengths, and date order befor
       },
       body: JSON.stringify({
         event_name: 'Hackathon 2026',
-        event_date: '2026-12-01',
+        event_date: '2099-12-01',
         event_location: 'Main Hall',
         title: 'Project Alpha',
         description: 'Building an awesome project',

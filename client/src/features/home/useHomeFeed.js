@@ -13,6 +13,7 @@ export function useHomeFeed() {
   const openOnly = searchParams.get('openOnly') !== 'false';
   const endingSoon = searchParams.get('endingSoon') === 'true';
   const sort = searchParams.get('sort') === 'latest' ? 'latest' : 'recommended';
+  const isCopilotFiltered = searchParams.get('copilot') === '1';
 
   // 2. Feed states
   const [items, setItems] = useState([]);
@@ -140,7 +141,16 @@ export function useHomeFeed() {
     if (!authLoading && isAuthenticated) {
       loadFirstPage(false);
     }
-  }, [type, department, openOnly, endingSoon, sort, isAuthenticated, authLoading, loadFirstPage]);
+  }, [
+    type,
+    department,
+    openOnly,
+    endingSoon,
+    sort,
+    isAuthenticated,
+    authLoading,
+    loadFirstPage,
+  ]);
 
   // 5. Load More via Cursor
   const loadMore = useCallback(async () => {
@@ -179,7 +189,9 @@ export function useHomeFeed() {
   // 7. In-place card mutation helpers
   const updateItem = useCallback((postId, updates) => {
     setItems((prev) =>
-      prev.map((item) => (String(item.id) === String(postId) ? { ...item, ...updates } : item))
+      prev.map((item) =>
+        String(item.id) === String(postId) ? { ...item, ...updates } : item
+      )
     );
   }, []);
 
@@ -196,6 +208,7 @@ export function useHomeFeed() {
     loadingMore,
     error,
     filters: { type, department, openOnly, endingSoon, sort },
+    isCopilotFiltered,
     setFilters,
     resetFilters,
     loadMore,
@@ -204,4 +217,3 @@ export function useHomeFeed() {
     removeItem,
   };
 }
-

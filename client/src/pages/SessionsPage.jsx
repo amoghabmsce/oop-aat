@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Avatar from '../components/Avatar.jsx';
+import PastTeammatesSection from '../components/PastTeammatesSection.jsx';
 import { fetchUpcomingSessions } from '../features/home/api.js';
+import { usePastTeammates } from '../hooks/usePastTeammates.js';
 import { formatSessionDateTime } from '../utils/date.js';
+import { profilePath } from '../utils/profilePath.js';
 import '../styles/tokens.css';
 import '../styles/sessions.css';
 
@@ -10,6 +13,7 @@ export default function SessionsPage() {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const pastTeammates = usePastTeammates();
 
   const loadSessions = async () => {
     setLoading(true);
@@ -119,7 +123,7 @@ export default function SessionsPage() {
                         <div>
                           <div className="sessions-person-box__name">
                             <Link
-                              to={`/profile/${item.with.id}`}
+                              to={profilePath(item.with)}
                               className="text-decoration-none"
                             >
                               with {item.with.name}
@@ -169,6 +173,20 @@ export default function SessionsPage() {
             </div>
           )}
         </section>
+
+        <PastTeammatesSection
+          items={pastTeammates.items}
+          nextCursor={pastTeammates.nextCursor}
+          loading={pastTeammates.loading}
+          loadingMore={pastTeammates.loadingMore}
+          error={pastTeammates.error}
+          searchQuery={pastTeammates.searchQuery}
+          onSearchChange={pastTeammates.setSearchQuery}
+          removingId={pastTeammates.removingId}
+          onRetry={pastTeammates.reload}
+          onLoadMore={pastTeammates.loadMore}
+          onRemove={pastTeammates.removeEntry}
+        />
       </main>
     </div>
   );

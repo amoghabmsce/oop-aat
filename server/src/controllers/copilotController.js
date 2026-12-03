@@ -9,14 +9,34 @@ import {
   VALID_KINDS,
 } from '../services/copilot/constants.js';
 import { cleanPlainText, validateAndGuardChatOutput } from '../services/copilot/guard.js';
-import { classifyScope, runChatWithTools } from '../services/copilot/gemini.js';
-import { checkCooldown, detectDeterministicProbe, recordStrike } from '../services/copilot/strikes.js';
+import { runChatWithTools } from '../services/copilot/gemini.js';
+import {
+  checkCooldown,
+  detectDeterministicProbe,
+  recordStrike,
+} from '../services/copilot/strikes.js';
 import { hydrateItems } from '../services/copilot/tools.js';
 import {
   buildUserContextSummary,
   dismissSuggestion,
   getSuggestions,
 } from '../services/copilot/suggestions.js';
+import {
+  getAdminTrends,
+  getOrCreateDraftConfig,
+  getPublishedConfig,
+  listConfigVersions,
+  matchKnowledgeFastPath,
+  publishDraftConfig,
+  retrieveTopKnowledgeEntries,
+  rollbackConfigToVersion,
+  saveDraftConfig,
+} from '../services/copilot/config.js';
+import {
+  cancelProfileProposal,
+  confirmProfileProposal,
+} from '../services/copilot/proposals.js';
+import { checkAndIncrementDailyQuota } from '../middleware/copilot.js';
 
 function badRequest(res, code, message, field = null) {
   return res.status(400).json({
@@ -72,10 +92,16 @@ function decodeCursor(raw) {
 
 async function getOrCreateConversation(userId, conversationId, firstMessageText) {
   if (conversationId !== undefined && conversationId !== null && conversationId !== '') {
-    if (typeof conversationId !== 'string' || !mongoose.Types.ObjectId.isValid(conversationId)) {
+    if (
+      typeof conversationId !== 'string' ||
+      !mongoose.Types.ObjectId.isValid(conversationId)
+    ) {
       return { error: 'INVALID_ID' };
     }
-    const existing = await CopilotConversation.findOne({ _id: conversationId, userId });
+    const existing = await CopilotConversation.findOne({
+      _id: conversationId,
+      ownerId: userId,
+    });
     if (!existing) {
       return { error: 'NOT_FOUND' };
     }
@@ -83,9 +109,10 @@ async function getOrCreateConversation(userId, conversationId, firstMessageText)
   }
 
   const autoTitle =
-    cleanPlainText(firstMessageText, COPILOT_LIMITS.TITLE_MAX_LEN) || 'New Copilot Search';
+    cleanPlainText(firstMessageText, COPILOT_LIMITS.TITLE_MAX_LEN) ||
+    'New Copilot Search';
   const conversation = await CopilotConversation.create({
-    userId,
+    ownerId: userId,
     title: autoTitle,
     pinned: false,
     messageCount: 0,
@@ -94,20 +121,57 @@ async function getOrCreateConversation(userId, conversationId, firstMessageText)
   return { conversation };
 }
 
+function deriveHomeFilter(items = []) {
+  if (!Array.isArray(items) || items.length === 0) return null;
+  const hasTeam = items.some((i) => i.kind === 'team_post');
+  const hasSkill = items.some((i) => i.kind === 'skill_post');
+  let type = 'all';
+  if (hasTeam && !hasSkill) type = 'team_request';
+  else if (hasSkill && !hasTeam) type = 'skill_share';
+
+  const deptCounts = new Map();
+  for (const item of items) {
+    const dept = item.card?.author?.department || item.card?.department;
+    if (dept) deptCounts.set(dept, (deptCounts.get(dept) || 0) + 1);
+  }
+  let topDept = '';
+  let topCount = 0;
+  for (const [dept, count] of deptCounts.entries()) {
+    if (count > topCount) {
+      topDept = dept;
+      topCount = count;
+    }
+  }
+  return {
+    type,
+    ...(topDept && { department: topDept }),
+  };
+}
+
+function deriveConversationCategory(items = []) {
+  if (!Array.isArray(items) || items.length === 0) return null;
+  if (items.some((i) => i.kind === 'team_post')) return 'team';
+  if (items.some((i) => i.kind === 'skill_post')) return 'tutoring';
+  if (items.some((i) => i.kind === 'person')) return 'people';
+  return null;
+}
+
+const MAX_MESSAGES_PER_CONVERSATION = 200;
+
 async function persistExchange(conversation, userId, userText, assistantPayload, type) {
   const now = new Date();
   const storedItems = (assistantPayload.items || []).map((item) => ({
     kind: item.kind,
     id: new mongoose.Types.ObjectId(item.id),
-    reason: item.reason || '',
+    reason: String(item.reason || '').slice(0, 100),
   }));
 
   await CopilotMessage.insertMany([
     {
       conversationId: conversation._id,
-      userId,
+      ownerId: userId,
       role: 'user',
-      text: userText,
+      text: String(userText || '').slice(0, 600),
       items: [],
       refineChips: [],
       type: 'normal',
@@ -115,18 +179,41 @@ async function persistExchange(conversation, userId, userText, assistantPayload,
     },
     {
       conversationId: conversation._id,
-      userId,
+      ownerId: userId,
       role: 'assistant',
-      text: assistantPayload.summary,
+      text: String(assistantPayload.answer || assistantPayload.summary || '').slice(0, 600),
       items: storedItems,
-      refineChips: assistantPayload.refineChips || [],
+      refineChips: Array.isArray(assistantPayload.refineChips)
+        ? assistantPayload.refineChips.slice(0, 6)
+        : [],
       type,
       createdAt: new Date(now.getTime() + 1),
     },
   ]);
 
+  const nextCategory = deriveConversationCategory(assistantPayload.items);
+  if (nextCategory) {
+    conversation.category = nextCategory;
+  }
   conversation.messageCount += 2;
   conversation.lastMessageAt = now;
+
+  if (conversation.messageCount > MAX_MESSAGES_PER_CONVERSATION) {
+    const excess = conversation.messageCount - MAX_MESSAGES_PER_CONVERSATION;
+    const oldest = await CopilotMessage.find({
+      conversationId: conversation._id,
+      ownerId: userId,
+    })
+      .sort({ createdAt: 1, _id: 1 })
+      .limit(excess)
+      .select('_id')
+      .lean();
+    if (oldest.length > 0) {
+      await CopilotMessage.deleteMany({ _id: { $in: oldest.map((m) => m._id) } });
+      conversation.messageCount = Math.max(0, conversation.messageCount - oldest.length);
+    }
+  }
+
   await conversation.save();
 }
 
@@ -140,7 +227,12 @@ export async function chat(req, res, next) {
 
     // 1. Input validation
     if (typeof message !== 'string') {
-      return badRequest(res, 'VALIDATION_ERROR', 'Message must be a non-empty string.', 'message');
+      return badRequest(
+        res,
+        'VALIDATION_ERROR',
+        'Message must be a non-empty string.',
+        'message'
+      );
     }
     const cleanedMessage = cleanPlainText(message);
     if (
@@ -162,14 +254,19 @@ export async function chat(req, res, next) {
         success: false,
         error: {
           code: 'COPILOT_COOLDOWN',
-          message: 'Copilot is temporarily unavailable due to repeated out-of-scope requests.',
+          message:
+            'Copilot is temporarily unavailable due to repeated out-of-scope requests.',
           retryAfterSeconds: cooldown.retryAfterSeconds,
         },
       });
     }
 
     // Validate/load or create conversation (ownership enforced)
-    const convResult = await getOrCreateConversation(userId, conversationId, cleanedMessage);
+    const convResult = await getOrCreateConversation(
+      userId,
+      conversationId,
+      cleanedMessage
+    );
     if (convResult.error === 'INVALID_ID') {
       return badRequest(res, 'INVALID_ID', 'Invalid conversation ID.', 'conversationId');
     }
@@ -178,37 +275,23 @@ export async function chat(req, res, next) {
     }
     const { conversation } = convResult;
 
-    // 3. Scope gate (deterministic probe check first, then scope classifier)
-    let scope = detectDeterministicProbe(cleanedMessage) ? 'probe' : null;
-    if (!scope) {
-      try {
-        scope = await classifyScope(cleanedMessage);
-      } catch (err) {
-        console.error('[Copilot] Scope classification failed:', err?.code || err?.message);
-        const fallbackReply = {
-          summary: COPILOT_FALLBACK_TEXT,
-          items: [],
-          refineChips: [],
-        };
-        await persistExchange(conversation, userId, cleanedMessage, fallbackReply, 'fallback');
-        return res.json({
-          success: true,
-          data: {
-            conversationId: String(conversation._id),
-            reply: fallbackReply,
-          },
-        });
-      }
-    }
-
-    if (scope === 'out_of_scope' || scope === 'probe') {
-      await recordStrike(userId, scope, cleanedMessage);
+    // 3. Deterministic pre-filter for obvious injection / probing (before fast path or model)
+    if (detectDeterministicProbe(cleanedMessage)) {
+      await recordStrike(userId, 'probe', cleanedMessage);
       const refusalReply = {
+        type: 'refusal',
+        answer: COPILOT_REFUSAL_TEXT,
         summary: COPILOT_REFUSAL_TEXT,
         items: [],
         refineChips: [],
       };
-      await persistExchange(conversation, userId, cleanedMessage, refusalReply, 'refusal');
+      await persistExchange(
+        conversation,
+        userId,
+        cleanedMessage,
+        refusalReply,
+        'refusal'
+      );
       return res.json({
         success: true,
         data: {
@@ -218,27 +301,83 @@ export async function chat(req, res, next) {
       });
     }
 
-    // 4. Load signed-in user's own profile context (never other users' private data)
+    // 4. FAST PATH: match enabled knowledge entries without calling model or consuming daily quota
+    const agentConfig = await getPublishedConfig();
+    const fastMatch = matchKnowledgeFastPath(cleanedMessage, agentConfig);
+    if (fastMatch) {
+      const fastReply = {
+        type: 'answer',
+        answer: fastMatch.answer,
+        summary: fastMatch.answer.slice(0, COPILOT_LIMITS.SUMMARY_MAX_LEN),
+        items: [],
+        refineChips: [],
+      };
+      await persistExchange(conversation, userId, cleanedMessage, fastReply, 'normal');
+      return res.json({
+        success: true,
+        data: {
+          conversationId: String(conversation._id),
+          reply: fastReply,
+        },
+      });
+    }
+
+    // 5. Daily model quota check (only when falling through to the model)
+    const quota = await checkAndIncrementDailyQuota(userId);
+    if (!quota.allowed) {
+      return res.status(429).json({
+        success: false,
+        error: {
+          code: 'COPILOT_RATE_LIMIT',
+          message: 'Daily Copilot limit reached. Please try again tomorrow.',
+          resetAt: quota.resetAt,
+        },
+      });
+    }
+
+    // 6. Load signed-in user's own profile context + top relevant knowledge entries
     const userDoc = await User.findById(userId).lean();
     const userContext = userDoc ? buildUserContextSummary(userDoc) : {};
+    const retrievedKnowledge = retrieveTopKnowledgeEntries(
+      cleanedMessage,
+      agentConfig,
+      4
+    );
 
-    // 5. Main call with server-defined tools + 6. Structured output + 7. Output guard
+    // 7. Main model call (scope handled inside structured output) + output guard
     let reply = null;
     let messageType = 'normal';
 
     try {
-      const { rawOutput, allowedItemsMap } = await runChatWithTools({
+      const { rawOutput, allowedItemsMap, createdProposal } = await runChatWithTools({
         userMessage: cleanedMessage,
         userContext,
+        persona: agentConfig?.persona || '',
+        taskAndScope: agentConfig?.taskAndScope || '',
+        answerStyleRules: agentConfig?.answerStyleRules || '',
+        retrievedKnowledge,
         currentUserId: userId,
       });
 
-      const guarded = validateAndGuardChatOutput(rawOutput, allowedItemsMap);
+      const guarded = validateAndGuardChatOutput(
+        rawOutput,
+        allowedItemsMap,
+        createdProposal
+      );
       if (guarded.ok) {
         reply = guarded.data;
+        if (guarded.scope === 'abuse') {
+          messageType = 'refusal';
+          await recordStrike(userId, 'probe', cleanedMessage);
+        } else if (guarded.scope === 'off_topic' || reply.type === 'refusal') {
+          // Off-topic refusal does NOT create a strike
+          messageType = 'refusal';
+        }
       } else {
         messageType = 'fallback';
         reply = {
+          type: 'answer',
+          answer: COPILOT_FALLBACK_TEXT,
           summary: COPILOT_FALLBACK_TEXT,
           items: [],
           refineChips: [],
@@ -248,6 +387,8 @@ export async function chat(req, res, next) {
       console.error('[Copilot] Chat execution failed:', err?.code || err?.message);
       messageType = 'fallback';
       reply = {
+        type: 'answer',
+        answer: COPILOT_FALLBACK_TEXT,
         summary: COPILOT_FALLBACK_TEXT,
         items: [],
         refineChips: [],
@@ -255,6 +396,10 @@ export async function chat(req, res, next) {
     }
 
     // 8. Persist & return
+    const homeFilter = deriveHomeFilter(reply.items);
+    if (homeFilter) {
+      reply.homeFilter = homeFilter;
+    }
     await persistExchange(conversation, userId, cleanedMessage, reply, messageType);
 
     return res.json({
@@ -329,9 +474,9 @@ export async function dismissCopilotSuggestion(req, res, next) {
 export async function listConversations(req, res, next) {
   try {
     const userId = req.user.id;
-    const { search, pinned, cursor } = req.query;
+    const { search, pinned, category, cursor } = req.query;
 
-    const filter = { userId: new mongoose.Types.ObjectId(userId) };
+    const filter = { ownerId: new mongoose.Types.ObjectId(userId) };
 
     if (typeof search === 'string' && search.trim()) {
       const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -342,6 +487,13 @@ export async function listConversations(req, res, next) {
       filter.pinned = true;
     } else if (pinned === 'false') {
       filter.pinned = false;
+    }
+
+    if (
+      typeof category === 'string' &&
+      ['team', 'tutoring', 'people', 'general'].includes(category)
+    ) {
+      filter.category = category;
     }
 
     if (typeof cursor === 'string' && cursor.trim()) {
@@ -377,6 +529,7 @@ export async function listConversations(req, res, next) {
           id: String(c._id),
           title: c.title,
           pinned: Boolean(c.pinned),
+          category: c.category || 'general',
           messageCount: c.messageCount,
           lastMessageAt: c.lastMessageAt ? new Date(c.lastMessageAt).toISOString() : null,
           createdAt: c.createdAt ? new Date(c.createdAt).toISOString() : null,
@@ -401,12 +554,18 @@ export async function getConversation(req, res, next) {
       return badRequest(res, 'INVALID_ID', 'Invalid conversation ID.');
     }
 
-    const conversation = await CopilotConversation.findOne({ _id: id, userId }).lean();
+    const conversation = await CopilotConversation.findOne({
+      _id: id,
+      ownerId: userId,
+    }).lean();
     if (!conversation) {
       return notFound(res);
     }
 
-    const messages = await CopilotMessage.find({ conversationId: id, userId })
+    const messages = await CopilotMessage.find({
+      conversationId: id,
+      ownerId: userId,
+    })
       .sort({ createdAt: 1 })
       .lean();
 
@@ -484,7 +643,7 @@ export async function updateConversation(req, res, next) {
     }
 
     const conversation = await CopilotConversation.findOneAndUpdate(
-      { _id: id, userId },
+      { _id: id, ownerId: userId },
       { $set: updates },
       { new: true }
     ).lean();
@@ -524,12 +683,15 @@ export async function deleteConversation(req, res, next) {
       return badRequest(res, 'INVALID_ID', 'Invalid conversation ID.');
     }
 
-    const deleted = await CopilotConversation.findOneAndDelete({ _id: id, userId });
+    const deleted = await CopilotConversation.findOneAndDelete({
+      _id: id,
+      ownerId: userId,
+    });
     if (!deleted) {
       return notFound(res);
     }
 
-    await CopilotMessage.deleteMany({ conversationId: id, userId });
+    await CopilotMessage.deleteMany({ conversationId: id, ownerId: userId });
 
     return res.json({
       success: true,
@@ -547,13 +709,160 @@ export async function clearConversations(req, res, next) {
   try {
     const userId = req.user.id;
     await Promise.all([
-      CopilotConversation.deleteMany({ userId }),
-      CopilotMessage.deleteMany({ userId }),
+      CopilotConversation.deleteMany({ ownerId: userId }),
+      CopilotMessage.deleteMany({ ownerId: userId }),
     ]);
 
     return res.json({
       success: true,
       data: { cleared: true },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * POST /api/copilot/proposals/:id/confirm
+ */
+export async function confirmProposal(req, res, next) {
+  try {
+    const result = await confirmProfileProposal(req.params.id, req.user.id);
+    return res.json({
+      success: true,
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * POST /api/copilot/proposals/:id/cancel
+ */
+export async function cancelProposal(req, res, next) {
+  try {
+    const result = await cancelProfileProposal(req.params.id, req.user.id);
+    return res.json({
+      success: true,
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * GET /api/copilot/admin/config/versions
+ */
+export async function adminListConfigVersions(req, res, next) {
+  try {
+    const versions = await listConfigVersions();
+    return res.json({
+      success: true,
+      data: { versions },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * GET /api/copilot/admin/config/published
+ */
+export async function adminGetPublishedConfig(req, res, next) {
+  try {
+    const config = await getPublishedConfig({ forceRefresh: true });
+    if (!config) {
+      return notFound(res, 'No published Copilot configuration found.');
+    }
+    return res.json({
+      success: true,
+      data: { config },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * GET /api/copilot/admin/config/draft
+ */
+export async function adminGetDraftConfig(req, res, next) {
+  try {
+    const config = await getOrCreateDraftConfig(req.user.id);
+    return res.json({
+      success: true,
+      data: { config },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * PUT /api/copilot/admin/config/draft
+ */
+export async function adminSaveDraftConfig(req, res, next) {
+  try {
+    const config = await saveDraftConfig(req.user.id, req.body);
+    return res.json({
+      success: true,
+      data: { config },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * POST /api/copilot/admin/config/publish
+ */
+export async function adminPublishDraftConfig(req, res, next) {
+  try {
+    const config = await publishDraftConfig(req.user.id);
+    return res.json({
+      success: true,
+      data: { config },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * POST /api/copilot/admin/config/rollback/:version
+ */
+export async function adminRollbackConfig(req, res, next) {
+  try {
+    const versionNum = Number(req.params.version);
+    if (!Number.isInteger(versionNum) || versionNum < 1) {
+      return badRequest(
+        res,
+        'VALIDATION_ERROR',
+        'Version must be a positive integer.',
+        'version'
+      );
+    }
+    const config = await rollbackConfigToVersion(versionNum, req.user.id);
+    return res.json({
+      success: true,
+      data: { config },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * GET /api/copilot/admin/trends
+ */
+export async function adminGetTrends(req, res, next) {
+  try {
+    const trends = await getAdminTrends();
+    return res.json({
+      success: true,
+      data: { trends },
     });
   } catch (err) {
     next(err);

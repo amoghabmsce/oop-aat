@@ -1,4 +1,9 @@
-import { COPILOT_LIMITS, VALID_KINDS } from './constants.js';
+import {
+  COPILOT_LIMITS,
+  COPILOT_REFUSAL_TEXT,
+  VALID_KINDS,
+  VALID_RESPONSE_TYPES,
+} from './constants.js';
 
 /**
  * Central denylist for output guard.
@@ -41,10 +46,6 @@ function getAllowedHosts() {
   return hosts;
 }
 
-/**
- * Checks whether a single string violates the output guard.
- * @returns {{ ok: boolean, reason?: string }}
- */
 export function checkTextAgainstGuard(text) {
   if (typeof text !== 'string') {
     return { ok: false, reason: 'non_string' };
@@ -56,7 +57,6 @@ export function checkTextAgainstGuard(text) {
     }
   }
 
-  // Check URLs: only allow URLs belonging to our own configured domains
   const urlMatches = text.match(/https?:\/\/[^\s"'<>]+/gi) || [];
   if (urlMatches.length > 0) {
     const allowedHosts = getAllowedHosts();
@@ -75,35 +75,85 @@ export function checkTextAgainstGuard(text) {
   return { ok: true };
 }
 
-/**
- * Strips control characters and enforces plain-text length cap.
- */
+export function shortenAtSentenceBoundary(str, maxLen) {
+  if (typeof str !== 'string') return '';
+  if (!maxLen || str.length <= maxLen) return str;
+
+  const slice = str.slice(0, maxLen);
+  let lastSentenceEnd = -1;
+  for (let i = 0; i < slice.length; i++) {
+    const ch = slice[i];
+    if (ch === '.' || ch === '!' || ch === '?') {
+      const next = slice[i + 1];
+      if (!next || /\s/.test(next)) {
+        lastSentenceEnd = i;
+      }
+    }
+  }
+
+  if (lastSentenceEnd >= Math.floor(maxLen * 0.4)) {
+    return slice.slice(0, lastSentenceEnd + 1).trim();
+  }
+
+  const lastSpace = slice.lastIndexOf(' ');
+  const wordEnd = lastSpace > 0 ? lastSpace : maxLen - 1;
+  const trimmed = slice.slice(0, wordEnd).replace(/[.,;:!?-]+$/, '').trim();
+  return trimmed ? `${trimmed}.` : '';
+}
+
 export function cleanPlainText(str, maxLen) {
   if (typeof str !== 'string') return '';
-  const stripped = str.replace(/[\x00-\x1F\x7F]/g, ' ').replace(/\s+/g, ' ').trim();
-  return maxLen && stripped.length > maxLen ? stripped.slice(0, maxLen).trim() : stripped;
+  const stripped = str
+    .replace(/<[^>]*>/g, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\x00-\x09\x0B-\x1F\x7F]/g, ' ')
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return maxLen && stripped.length > maxLen
+    ? shortenAtSentenceBoundary(stripped, maxLen)
+    : stripped;
 }
 
 /**
  * Validates and sanitizes the structured model output against:
- * - JSON schema bounds (summary <= 140, items <= 5, reason <= 100, refineChips <= 3)
- * - Tool-returned IDs allowlist (drops any id not returned by tools in this turn)
+ * - Response shape: { type, answer (<=600), summary (alias for UI compat), items (<=5), refineChips (<=3), proposal? }
+ * - Tool-returned IDs allowlist
  * - Output guard denylist across all text fields
- *
- * @param {object} rawOutput
- * @param {Map<string, object>} allowedItemsMap - keyed by `${kind}:${id}`
- * @returns {{ ok: boolean, data?: { summary: string, items: Array, refineChips: string[] } }}
  */
-export function validateAndGuardChatOutput(rawOutput, allowedItemsMap) {
+export function validateAndGuardChatOutput(
+  rawOutput,
+  allowedItemsMap,
+  createdProposal = null
+) {
   if (!rawOutput || typeof rawOutput !== 'object' || Array.isArray(rawOutput)) {
     return { ok: false };
   }
 
-  const summary = cleanPlainText(rawOutput.summary, COPILOT_LIMITS.SUMMARY_MAX_LEN);
-  if (!summary) {
-    return { ok: false };
+  const scope =
+    rawOutput.scope === 'off_topic' || rawOutput.scope === 'abuse'
+      ? rawOutput.scope
+      : 'in_scope';
+
+  if (scope === 'off_topic' || scope === 'abuse' || rawOutput.type === 'refusal') {
+    return {
+      ok: true,
+      scope,
+      data: {
+        type: 'refusal',
+        answer: COPILOT_REFUSAL_TEXT,
+        summary: COPILOT_REFUSAL_TEXT,
+        items: [],
+        refineChips: [],
+      },
+    };
   }
-  if (!checkTextAgainstGuard(summary).ok) {
+
+  const rawAnswer = rawOutput.answer ?? rawOutput.summary;
+  const answer = cleanPlainText(rawAnswer, COPILOT_LIMITS.ANSWER_MAX_LEN);
+  if (!answer || !checkTextAgainstGuard(answer).ok) {
     return { ok: false };
   }
 
@@ -118,9 +168,7 @@ export function validateAndGuardChatOutput(rawOutput, allowedItemsMap) {
     if (!VALID_KINDS.includes(kind) || !id) continue;
 
     const key = `${kind}:${id}`;
-    if (seen.has(key)) continue;
-    if (!allowedItemsMap || !allowedItemsMap.has(key)) {
-      // Drop any item whose ID was not returned by the tools in this request
+    if (seen.has(key) || !allowedItemsMap || !allowedItemsMap.has(key)) {
       continue;
     }
 
@@ -145,22 +193,31 @@ export function validateAndGuardChatOutput(rawOutput, allowedItemsMap) {
   for (const chip of rawChips) {
     if (typeof chip !== 'string') continue;
     const cleaned = cleanPlainText(chip, 40);
-    if (!cleaned) continue;
-    if (!checkTextAgainstGuard(cleaned).ok) {
-      return { ok: false };
+    if (!cleaned || !checkTextAgainstGuard(cleaned).ok) {
+      if (cleaned) return { ok: false };
+      continue;
     }
-    if (!refineChips.includes(cleaned)) {
-      refineChips.push(cleaned);
-    }
+    if (!refineChips.includes(cleaned)) refineChips.push(cleaned);
     if (refineChips.length >= COPILOT_LIMITS.MAX_REFINE_CHIPS) break;
+  }
+
+  let type = VALID_RESPONSE_TYPES.includes(rawOutput.type) ? rawOutput.type : null;
+  if (createdProposal) {
+    type = 'profile_proposal';
+  } else if (!type || type === 'profile_proposal') {
+    type = items.length > 0 ? 'results' : 'answer';
   }
 
   return {
     ok: true,
+    scope: 'in_scope',
     data: {
-      summary,
+      type,
+      answer,
+      summary: answer.slice(0, COPILOT_LIMITS.SUMMARY_MAX_LEN),
       items,
       refineChips,
+      ...(createdProposal && { proposal: createdProposal }),
     },
   };
 }

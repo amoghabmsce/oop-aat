@@ -38,8 +38,10 @@ export const NOTIFICATION_TEMPLATES = {
     `Your request to join ${postTitle || 'the team'} was declined`,
   member_left: ({ actorName, postTitle }) =>
     `${actorName || 'A member'} left ${postTitle || 'the team'}`,
-  member_removed: ({ postTitle }) =>
-    `You were removed from ${postTitle || 'the team'}`,
+  member_removed: ({ postTitle }) => `You were removed from ${postTitle || 'the team'}`,
+  team_full: ({ postTitle }) => `Your team ${postTitle || 'post'} is now full`,
+  team_full: ({ postTitle }) =>
+    `Your team ${postTitle || 'post'} is now full`,
   post_deleted: ({ postTitle }) =>
     `The team post for ${postTitle || 'a team you joined'} was deleted`,
   request_received: ({ actorName, postTitle }) =>
@@ -48,6 +50,8 @@ export const NOTIFICATION_TEMPLATES = {
     `${actorName || 'A peer'} confirmed your skill connection for ${postTitle || 'your request'}`,
   request_declined: ({ actorName, postTitle }) =>
     `${actorName || 'A peer'} declined your skill connection request`,
+  request_cancelled: ({ actorName, postTitle }) =>
+    `${actorName || 'A peer'} cancelled their skill request for ${postTitle || 'your post'}`,
   session_set_up: ({ actorName, sessionTitle }) =>
     `${actorName || 'A peer'} scheduled a session: ${sessionTitle || 'Skill session'}`,
   session_cancelled: ({ actorName, sessionTitle }) =>
@@ -59,4 +63,3 @@ export const NOTIFICATION_TEMPLATES = {
   session_reminder_1h: ({ sessionTitle, startTime }) =>
     `Upcoming session in 1 hour: ${sessionTitle || 'Skill session'}`,
 };
-

@@ -64,9 +64,9 @@ Inventory reviewed 2026-11-01 against the active `client/` and `server/` workspa
 |-SRCH-00 Search [PARTIAL]
      ~SRCH-01 Navbar search field [PARTIAL] — accepts/clears text only
      ~SRCH-02 Results page [NEW]
-|-COP-00 Campus Copilot (Gemini) [PARTIAL]
-     ~COP-01 CopilotWidget and messages [PARTIAL] — widget only displays a future-release notice
-     ~COP-02 ToolResultCard and DraftPreview/Publish [NEW]
+|-COP-00 Campus Copilot [DONE]
+     ~COP-01 CopilotDrawer, messages, and history [DONE] — 420px drawer / mobile sheet, /copilot/history, For-you strip, Show on home
+     ~COP-02 Structured tool cards and guarded output [DONE] — server-hydrated cards for skill_post, team_post, person
 |-SKILL-00 Skill Share [DONE]
      ~SKILL-01 Offers/requests list and detail [DONE] — /skills and /skills/:id with category chips, search, and type switch
      ~SKILL-02 Create and My Skill Share [DONE] — /skills/new and /skills/mine (requests, confirmed, my posts)

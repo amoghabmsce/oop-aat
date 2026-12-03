@@ -25,11 +25,11 @@ For full phase descriptions, requirement mappings, success criteria, and Stitch 
 | 12. Events and announcements          |  0/1  | Not started | -          |
 | 13. Clubs                             |  0/1  | Not started | -          |
 | 14. Chat                              |  0/1  | Not started | -          |
-| 15. Notifications                     |  0/1  | Not started | -          |
+| 15. Notifications                     |  1/1  | Complete    | 2026-11-28 |
 | 16. Search                            |  0/1  | Not started | -          |
 | 17. Admin                             |  0/1  | Not started | -          |
 | 18. Skill Share                       |  1/1  | Complete    | 2026-11-01 |
-| 19. Campus Copilot                    |  0/1  | Not started | -          |
+| 19. Campus Copilot                    |  1/1  | Complete    | 2026-11-28 |
 | 20. Find Teammates (Hackathons)       |  1/1  | Complete    | 2026-11-01 |
 | 21. Skill Share Backend               |  1/1  | Complete    | 2026-11-02 |
 | 22. Skill Share Frontend              |  1/1  | Complete    | 2026-11-03 |

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import BackButton from '../components/BackButton.jsx';
 import Avatar from '../components/Avatar.jsx';
+import { profilePath } from '../utils/profilePath.js';
 import InlineAlert from '../components/InlineAlert.jsx';
 import Toast from '../components/Toast.jsx';
 import ConfirmModal from '../features/teammates/components/ConfirmModal.jsx';
@@ -280,7 +281,7 @@ export default function SkillShareDetailPage() {
             <span className="skill-detail__author-meta">{authorSubtitle}</span>
           </div>
           <Link
-            to={author?.id ? `/profile/${author.id}` : '/profile'}
+            to={profilePath(author)}
             className="skill-btn skill-btn--ghost"
             aria-label={`View ${author?.name || 'author'}'s profile`}
           >

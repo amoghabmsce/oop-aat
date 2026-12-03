@@ -1,0 +1,60 @@
+[
+  {
+    "entryId": "greet-hello",
+    "title": "Greeting",
+    "triggers": [
+      "hi",
+      "hello",
+      "hey",
+      "hay",
+      "good morning",
+      "good afternoon",
+      "good evening"
+    ],
+    "answer": "Hi! I can help you find teammates, Skill Share posts, or collaborators, answer questions about Campus Connect, or help draft profile updates. What are you looking for?",
+    "category": "greeting",
+    "enabled": true,
+    "order": 1
+  },
+  {
+    "entryId": "greet-thanks",
+    "title": "Thanks",
+    "triggers": ["thanks", "thank you", "thx", "ty"],
+    "answer": "You're welcome! Let me know if you want to search for teammates, skills, or update your profile.",
+    "category": "greeting",
+    "enabled": true,
+    "order": 2
+  },
+  {
+    "entryId": "faq-about",
+    "title": "What is Campus Connect?",
+    "triggers": ["what is campus connect", "about campus connect", "what can you do"],
+    "answer": "Campus Connect helps students at your campus discover project and hackathon teammates (Find Teammates), exchange peer learning sessions (Skill Share), track upcoming sessions, and connect with collaborators.",
+    "category": "faq",
+    "enabled": true,
+    "order": 3
+  },
+  {
+    "entryId": "faq-profile-proposal",
+    "title": "How Copilot profile updates work",
+    "triggers": [
+      "update my profile",
+      "edit my bio",
+      "how do profile proposals work",
+      "change my skills"
+    ],
+    "answer": "Tell me what you want to change on your profile (bio, skills you teach, skills you want to learn, department, or year). I will create a preview proposal showing before and after, and nothing is saved until you click Confirm.",
+    "category": "faq",
+    "enabled": true,
+    "order": 9
+  },
+  {
+    "entryId": "faq-unknown",
+    "title": "When Copilot does not know",
+    "triggers": ["what if you dont know", "unknown answer", "cant find anything"],
+    "answer": "If I cannot find a matching post or person, I will say so honestly and suggest trying broader skill keywords, checking the Home feed, or posting your own requirement on Find Teammates or Skill Share.",
+    "category": "faq",
+    "enabled": true,
+    "order": 10
+  }
+]

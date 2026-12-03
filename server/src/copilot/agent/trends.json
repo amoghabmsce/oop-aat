@@ -1,0 +1,9 @@
+{
+  "trendingTopics": ["React", "Python", "Figma", "Hackathons"],
+  "suggestionWeights": {
+    "skillMatch": 4,
+    "teamMatch": 3,
+    "deptMatch": 1,
+    "recency": 3
+  }
+}

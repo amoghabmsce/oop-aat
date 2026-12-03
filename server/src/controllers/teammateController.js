@@ -5,6 +5,7 @@ import User from '../models/User.js';
 import { getTodayInCampusTz, isDateInPast, isBeforeDate } from '../config/campus.js';
 import { sanitizePlainText } from '../utils/profileValidation.js';
 import { notify } from '../utils/notifications.js';
+import { cascadeTeamPostDelete } from '../services/retention/cascades.js';
 
 const ALLOWED_QUERY_FIELDS = new Set(['q', 'view', 'cursor', 'limit']);
 const ALLOWED_CREATE_FIELDS = new Set([
@@ -39,9 +40,11 @@ export const normalizeCategory = (cat) => {
   if (!cat) return 'project';
   const c = String(cat).toLowerCase().trim();
   if (['hackathon', 'hackathon team'].includes(c)) return 'hackathon';
-  if (['project', 'project team', 'course project', 'team building'].includes(c)) return 'project';
+  if (['project', 'project team', 'course project', 'team building'].includes(c))
+    return 'project';
   if (['competition', 'competition team', 'robotics'].includes(c)) return 'competition';
-  if (['study_group', 'study group', 'research collaboration'].includes(c)) return 'study_group';
+  if (['study_group', 'study group', 'research collaboration'].includes(c))
+    return 'study_group';
   return 'project';
 };
 
@@ -132,6 +135,7 @@ export const formatPerson = (user) => {
   return {
     id,
     name: sanitizePlainText(user.name || 'Campus Student'),
+    username: user.username || '',
     department: sanitizePlainText(user.department || ''),
     year: user.yearOfStudy || '',
     avatar: user.avatarUrl || user.avatar || '',
@@ -210,7 +214,9 @@ export const listPosts = async (req, res, next) => {
     let limit = 10;
     if (req.query.limit !== undefined) {
       if (!/^\d+$/.test(req.query.limit) || Number(req.query.limit) < 1) {
-        return next(requestError('Limit must be a positive number.', 'INVALID_LIMIT', 400));
+        return next(
+          requestError('Limit must be a positive number.', 'INVALID_LIMIT', 400)
+        );
       }
       limit = Math.min(Number(req.query.limit), 20);
     }
@@ -387,7 +393,9 @@ export const listPosts = async (req, res, next) => {
       (p) => p.status === 'open' && !isDateInPast(p.apply_by, today)
     ).length;
     const hostedCount = allMatchingPosts.filter(
-      (p) => p.status !== 'draft' && String(p.host_id?._id || p.host_id) === String(currentUserId)
+      (p) =>
+        p.status !== 'draft' &&
+        String(p.host_id?._id || p.host_id) === String(currentUserId)
     ).length;
     const openTeamsCount = openBucket.length;
 
@@ -438,7 +446,10 @@ export const getPost = async (req, res, next) => {
     }
 
     const memberRows = await TeamMember.find({ post_id: post._id })
-      .populate('user_id', 'name department yearOfStudy avatarUrl avatar skillsITeach skillsToShare')
+      .populate(
+        'user_id',
+        'name department yearOfStudy avatarUrl avatar skillsITeach skillsToShare'
+      )
       .lean()
       .exec();
 
@@ -457,7 +468,10 @@ export const getPost = async (req, res, next) => {
     if (isHost) {
       const pendingRows = memberRows
         .filter((r) => r.status === 'pending')
-        .sort((a, b) => new Date(b.created_at || b.createdAt) - new Date(a.created_at || a.createdAt));
+        .sort(
+          (a, b) =>
+            new Date(b.created_at || b.createdAt) - new Date(a.created_at || a.createdAt)
+        );
       applicants = await Promise.all(
         pendingRows.map(async (r) => {
           const applicantNonHostTeams = await countUserNonHostTeams(r.user_id._id);
@@ -596,8 +610,12 @@ export const createPost = async (req, res, next) => {
     const sDescription = sanitizePlainText(description || '');
     const sCategory = normalizeCategory(category || track);
     const sTagline = sanitizePlainText(tagline || '').slice(0, 100);
-    const sProgressSoFar = sanitizePlainText(progress_so_far || scope_completed || '').slice(0, 300);
-    const sNextMilestone = sanitizePlainText(next_milestone || scope_upcoming || '').slice(0, 300);
+    const sProgressSoFar = sanitizePlainText(
+      progress_so_far || scope_completed || ''
+    ).slice(0, 300);
+    const sNextMilestone = sanitizePlainText(
+      next_milestone || scope_upcoming || ''
+    ).slice(0, 300);
     const sEventMode = normalizeEventMode(event_mode);
     const sEventModeNote = sanitizePlainText(event_mode_note || '').slice(0, 60);
     const sPrizePool = sanitizePlainText(prize_pool || '').slice(0, 40);
@@ -606,83 +624,178 @@ export const createPost = async (req, res, next) => {
     const sProjectLink = sanitizePlainText(project_link || '').trim();
 
     if (sProjectLink && !/^https?:\/\/.+/i.test(sProjectLink)) {
-      return next(requestError('Project link must be a valid http or https URL.', 'INVALID_PROJECT_LINK', 400));
+      return next(
+        requestError(
+          'Project link must be a valid http or https URL.',
+          'INVALID_PROJECT_LINK',
+          400
+        )
+      );
     }
 
     if (!isDraft) {
       if (!sEventName || sEventName.length > 80) {
-        return next(requestError('Event name is required (max 80 chars).', 'INVALID_EVENT_NAME', 400));
+        return next(
+          requestError(
+            'Event name is required (max 80 chars).',
+            'INVALID_EVENT_NAME',
+            400
+          )
+        );
       }
       if (!sEventLocation || sEventLocation.length > 80) {
-        return next(requestError('Event location is required (max 80 chars).', 'INVALID_EVENT_LOCATION', 400));
+        return next(
+          requestError(
+            'Event location is required (max 80 chars).',
+            'INVALID_EVENT_LOCATION',
+            400
+          )
+        );
       }
       if (!sTitle || sTitle.length > 80) {
-        return next(requestError('Project title is required (max 80 chars).', 'INVALID_TITLE', 400));
+        return next(
+          requestError('Project title is required (max 80 chars).', 'INVALID_TITLE', 400)
+        );
       }
       if (!sDescription || sDescription.length > 500) {
-        return next(requestError('Description is required (max 500 chars).', 'INVALID_DESCRIPTION', 400));
+        return next(
+          requestError(
+            'Description is required (max 500 chars).',
+            'INVALID_DESCRIPTION',
+            400
+          )
+        );
       }
 
       const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
       if (!dateRegex.test(event_date) || !dateRegex.test(apply_by)) {
-        return next(requestError('Dates must be in YYYY-MM-DD format.', 'INVALID_DATE_FORMAT', 400));
+        return next(
+          requestError('Dates must be in YYYY-MM-DD format.', 'INVALID_DATE_FORMAT', 400)
+        );
       }
 
       const today = getTodayInCampusTz();
       if (isDateInPast(event_date, today)) {
-        return next(requestError('Event date cannot be in the past.', 'PAST_EVENT_DATE', 400));
+        return next(
+          requestError('Event date cannot be in the past.', 'PAST_EVENT_DATE', 400)
+        );
       }
       if (isDateInPast(apply_by, today)) {
-        return next(requestError('Apply-by date cannot be in the past.', 'PAST_APPLY_BY', 400));
+        return next(
+          requestError('Apply-by date cannot be in the past.', 'PAST_APPLY_BY', 400)
+        );
       }
       if (isBeforeDate(event_date, apply_by)) {
-        return next(requestError('Apply-by date must be on or before the event date.', 'APPLY_BY_AFTER_EVENT', 400));
+        return next(
+          requestError(
+            'Apply-by date must be on or before the event date.',
+            'APPLY_BY_AFTER_EVENT',
+            400
+          )
+        );
       }
     } else {
       if (sEventName.length > 80) {
-        return next(requestError('Event name cannot exceed 80 characters.', 'INVALID_EVENT_NAME', 400));
+        return next(
+          requestError(
+            'Event name cannot exceed 80 characters.',
+            'INVALID_EVENT_NAME',
+            400
+          )
+        );
       }
       if (sEventLocation.length > 80) {
-        return next(requestError('Event location cannot exceed 80 characters.', 'INVALID_EVENT_LOCATION', 400));
+        return next(
+          requestError(
+            'Event location cannot exceed 80 characters.',
+            'INVALID_EVENT_LOCATION',
+            400
+          )
+        );
       }
       if (sTitle.length > 80) {
-        return next(requestError('Project title cannot exceed 80 characters.', 'INVALID_TITLE', 400));
+        return next(
+          requestError('Project title cannot exceed 80 characters.', 'INVALID_TITLE', 400)
+        );
       }
       if (sDescription.length > 500) {
-        return next(requestError('Description cannot exceed 500 characters.', 'INVALID_DESCRIPTION', 400));
+        return next(
+          requestError(
+            'Description cannot exceed 500 characters.',
+            'INVALID_DESCRIPTION',
+            400
+          )
+        );
       }
       const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
       if (event_date && !dateRegex.test(event_date)) {
-        return next(requestError('Event date must be in YYYY-MM-DD format.', 'INVALID_DATE_FORMAT', 400));
+        return next(
+          requestError(
+            'Event date must be in YYYY-MM-DD format.',
+            'INVALID_DATE_FORMAT',
+            400
+          )
+        );
       }
       if (apply_by && !dateRegex.test(apply_by)) {
-        return next(requestError('Apply-by date must be in YYYY-MM-DD format.', 'INVALID_DATE_FORMAT', 400));
+        return next(
+          requestError(
+            'Apply-by date must be in YYYY-MM-DD format.',
+            'INVALID_DATE_FORMAT',
+            400
+          )
+        );
       }
     }
 
-    const numTeamSize = team_size !== undefined && team_size !== '' ? Number(team_size) : 4;
+    const numTeamSize =
+      team_size !== undefined && team_size !== '' ? Number(team_size) : 4;
     if (!Number.isInteger(numTeamSize) || numTeamSize < 2 || numTeamSize > 10) {
-      return next(requestError('Team size must be an integer between 2 and 10.', 'INVALID_TEAM_SIZE', 400));
+      return next(
+        requestError(
+          'Team size must be an integer between 2 and 10.',
+          'INVALID_TEAM_SIZE',
+          400
+        )
+      );
     }
 
     if (!Array.isArray(roles) || roles.length > 5) {
-      return next(requestError('Roles must be an array of up to 5 items.', 'INVALID_ROLES', 400));
+      return next(
+        requestError('Roles must be an array of up to 5 items.', 'INVALID_ROLES', 400)
+      );
     }
     for (const r of roles) {
       if (typeof r === 'string' && r.length > 24) {
-        return next(requestError('Role tags cannot exceed 24 characters.', 'ROLE_TOO_LONG', 400));
+        return next(
+          requestError('Role tags cannot exceed 24 characters.', 'ROLE_TOO_LONG', 400)
+        );
       }
       if (r && typeof r === 'object') {
         if (r.name && String(r.name).length > 24) {
-          return next(requestError('Role tags cannot exceed 24 characters.', 'ROLE_TOO_LONG', 400));
+          return next(
+            requestError('Role tags cannot exceed 24 characters.', 'ROLE_TOO_LONG', 400)
+          );
         }
         if (Array.isArray(r.skills)) {
           if (r.skills.length > 5) {
-            return next(requestError('Cannot specify more than 5 skills per role.', 'TOO_MANY_ROLE_SKILLS', 400));
+            return next(
+              requestError(
+                'Cannot specify more than 5 skills per role.',
+                'TOO_MANY_ROLE_SKILLS',
+                400
+              )
+            );
           }
           for (const sk of r.skills) {
             if (String(sk).length > 24) {
-              return next(requestError('Skill tags cannot exceed 24 characters.', 'SKILL_TOO_LONG', 400));
+              return next(
+                requestError(
+                  'Skill tags cannot exceed 24 characters.',
+                  'SKILL_TOO_LONG',
+                  400
+                )
+              );
             }
           }
         }
@@ -691,7 +804,9 @@ export const createPost = async (req, res, next) => {
     const cleanRoles = normalizeRoles(roles);
 
     if (!Array.isArray(skills) || skills.length > 10 || (!isDraft && skills.length < 1)) {
-      return next(requestError('Provide between 1 and 10 skills.', 'INVALID_SKILLS', 400));
+      return next(
+        requestError('Provide between 1 and 10 skills.', 'INVALID_SKILLS', 400)
+      );
     }
 
     // De-duplicate skills case-insensitively
@@ -701,7 +816,9 @@ export const createPost = async (req, res, next) => {
       const sanitized = sanitizePlainText(String(sk));
       if (!sanitized) continue;
       if (sanitized.length > 24) {
-        return next(requestError('Skill tags cannot exceed 24 characters.', 'SKILL_TOO_LONG', 400));
+        return next(
+          requestError('Skill tags cannot exceed 24 characters.', 'SKILL_TOO_LONG', 400)
+        );
       }
       const lower = sanitized.toLowerCase();
       if (!seenSkills.has(lower)) {
@@ -710,7 +827,9 @@ export const createPost = async (req, res, next) => {
       }
     }
     if (!isDraft && (cleanSkills.length < 1 || cleanSkills.length > 10)) {
-      return next(requestError('Provide between 1 and 10 unique skills.', 'INVALID_SKILLS', 400));
+      return next(
+        requestError('Provide between 1 and 10 unique skills.', 'INVALID_SKILLS', 400)
+      );
     }
 
     const hostId = req.user.id;
@@ -748,9 +867,16 @@ export const createPost = async (req, res, next) => {
         });
         await existingDraft.save();
 
-        const hostMember = await TeamMember.findOne({ post_id: existingDraft._id, user_id: hostId });
+        const hostMember = await TeamMember.findOne({
+          post_id: existingDraft._id,
+          user_id: hostId,
+        });
         if (!hostMember) {
-          await TeamMember.create({ post_id: existingDraft._id, user_id: hostId, status: 'member' });
+          await TeamMember.create({
+            post_id: existingDraft._id,
+            user_id: hostId,
+            status: 'member',
+          });
         }
 
         return res.status(200).json({
@@ -837,19 +963,15 @@ export const setStatus = async (req, res, next) => {
       return next(requestError('Team request not found.', 'NOT_FOUND', 404));
     }
     if (String(post.host_id) !== String(req.user.id)) {
-      return next(requestError('Only the host can change post status.', 'FORBIDDEN', 403));
+      return next(
+        requestError('Only the host can change post status.', 'FORBIDDEN', 403)
+      );
     }
 
     if (status === 'open') {
       const today = getTodayInCampusTz();
       if (post.apply_by < today) {
-        return next(
-          requestError(
-            'Change the apply-by date to reopen.',
-            'EXPIRED',
-            400
-          )
-        );
+        return next(requestError('Change the apply-by date to reopen.', 'EXPIRED', 400));
       }
     }
 
@@ -893,8 +1015,7 @@ export const deletePost = async (req, res, next) => {
       }
     }
 
-    await TeamMember.deleteMany({ post_id: post._id });
-    await post.deleteOne();
+    await cascadeTeamPostDelete(post);
 
     notify({
       type: 'post_deleted',
@@ -938,17 +1059,15 @@ export const requestToJoin = async (req, res, next) => {
 
     const existingRow = members.find((m) => String(m.user_id) === String(userId));
     if (existingRow) {
-      return next(requestError('You have already requested or joined this team.', 'DUPLICATE', 400));
+      return next(
+        requestError('You have already requested or joined this team.', 'DUPLICATE', 400)
+      );
     }
 
     const myNonHostTeams = await countUserNonHostTeams(userId);
     if (myNonHostTeams >= 3) {
       return next(
-        requestError(
-          "You're in 3 teams. Leave one to join another.",
-          'LIMIT',
-          400
-        )
+        requestError("You're in 3 teams. Leave one to join another.", 'LIMIT', 400)
       );
     }
 
@@ -968,7 +1087,9 @@ export const requestToJoin = async (req, res, next) => {
     return res.status(201).json({ success: true, data: { status: 'pending' } });
   } catch (err) {
     if (err.code === 11000) {
-      return next(requestError('You have already applied to this team.', 'DUPLICATE', 400));
+      return next(
+        requestError('You have already applied to this team.', 'DUPLICATE', 400)
+      );
     }
     return next(err);
   }
@@ -1030,7 +1151,11 @@ export const admitApplicant = async (req, res, next) => {
 
       const applicantTeams = await countUserNonHostTeams(userId, session);
       if (applicantTeams >= 3) {
-        throw requestError('This applicant is already in 3 teams.', 'APPLICANT_LIMIT', 400);
+        throw requestError(
+          'This applicant is already in 3 teams.',
+          'APPLICANT_LIMIT',
+          400
+        );
       }
 
       const applicantRow = members.find((m) => String(m.user_id) === String(userId));
@@ -1045,7 +1170,7 @@ export const admitApplicant = async (req, res, next) => {
         await applicantRow.save();
       }
 
-      return post;
+      return { post, becameFull: memberCount + 1 >= post.team_size };
     });
 
     notify({
@@ -1054,6 +1179,17 @@ export const admitApplicant = async (req, res, next) => {
       userId: String(userId),
       actorId: String(hostId),
     });
+
+    if (result.becameFull) {
+      notify({
+        type: 'team_full',
+        postId: String(id),
+        userId: String(hostId),
+        actorId: String(userId),
+        metadata: { postTitle: result.post.title },
+        dedupeKey: `team_full:${id}`,
+      });
+    }
 
     return res.json({ success: true, data: { status: 'member' } });
   } catch (err) {
@@ -1074,7 +1210,9 @@ export const declineApplicant = async (req, res, next) => {
       return next(requestError('Team request not found.', 'NOT_FOUND', 404));
     }
     if (String(post.host_id) !== String(hostId)) {
-      return next(requestError('Only the host can decline applicants.', 'FORBIDDEN', 403));
+      return next(
+        requestError('Only the host can decline applicants.', 'FORBIDDEN', 403)
+      );
     }
 
     const applicantRow = await TeamMember.findOne({ post_id: post._id, user_id: userId });
@@ -1111,7 +1249,9 @@ export const leaveTeam = async (req, res, next) => {
       return next(requestError('Team request not found.', 'NOT_FOUND', 404));
     }
     if (String(post.host_id) === String(userId)) {
-      return next(requestError('The host cannot leave their own team.', 'FORBIDDEN', 403));
+      return next(
+        requestError('The host cannot leave their own team.', 'FORBIDDEN', 403)
+      );
     }
 
     const memberRow = await TeamMember.findOne({
@@ -1120,7 +1260,9 @@ export const leaveTeam = async (req, res, next) => {
       status: 'member',
     });
     if (!memberRow) {
-      return next(requestError('You are not an active member of this team.', 'NOT_FOUND', 404));
+      return next(
+        requestError('You are not an active member of this team.', 'NOT_FOUND', 404)
+      );
     }
 
     await memberRow.deleteOne();
@@ -1180,4 +1322,3 @@ export const removeMember = async (req, res, next) => {
     return next(err);
   }
 };
-

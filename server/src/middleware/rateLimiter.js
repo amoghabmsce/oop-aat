@@ -98,3 +98,35 @@ export const skillShareRateLimiter = rateLimit({
     });
   },
 });
+
+export const usernameAvailabilityRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      success: false,
+      error: {
+        code: 'USERNAME_CHECK_RATE_LIMITED',
+        message: 'Too many username checks. Please try again later.',
+      },
+    });
+  },
+});
+
+export const searchRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.status(429).json({
+      success: false,
+      error: {
+        code: 'SEARCH_RATE_LIMITED',
+        message: 'Too many search requests. Please try again later.',
+      },
+    });
+  },
+});

@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 
+const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+
 const strikeEventSchema = new mongoose.Schema(
   {
     timestamp: {
@@ -22,12 +24,11 @@ const strikeEventSchema = new mongoose.Schema(
 
 const copilotStrikeSchema = new mongoose.Schema(
   {
-    userId: {
+    ownerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
       unique: true,
-      index: true,
     },
     count: {
       type: Number,
@@ -55,11 +56,18 @@ const copilotStrikeSchema = new mongoose.Schema(
       type: [strikeEventSchema],
       default: [],
     },
+    expiresAt: {
+      type: Date,
+      default: () => new Date(Date.now() + TWENTY_FOUR_HOURS_MS),
+    },
   },
   {
+    collection: 'copilot_strikes',
     timestamps: true,
   }
 );
+
+copilotStrikeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 const CopilotStrike = mongoose.model('CopilotStrike', copilotStrikeSchema);
 export default CopilotStrike;

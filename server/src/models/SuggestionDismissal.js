@@ -28,6 +28,10 @@ suggestionDismissalSchema.index(
   { user_id: 1, dismissed_user_id: 1 },
   { unique: true }
 );
+suggestionDismissalSchema.index(
+  { created_at: 1 },
+  { expireAfterSeconds: 90 * 24 * 60 * 60 }
+);
 
 const SuggestionDismissal = mongoose.model(
   'SuggestionDismissal',

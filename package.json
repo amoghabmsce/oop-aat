@@ -19,7 +19,10 @@
     "format": "prettier --write .",
     "docs:pdf": "node docs/export-pdf.js",
     "seed:demo": "npm run seed:demo -w server --",
-    "seed:demo:remove": "npm run seed:demo:remove -w server --"
+    "seed:demo:remove": "npm run seed:demo:remove -w server --",
+    "seed:copilot-config": "npm run seed:copilot-config -w server --",
+    "db:audit": "npm run db:audit -w server --",
+    "db:cleanup": "npm run db:cleanup -w server --"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

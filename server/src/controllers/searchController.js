@@ -2,20 +2,51 @@ import mongoose from 'mongoose';
 import User from '../models/User.js';
 import TeamPost from '../models/TeamPost.js';
 import SkillPost from '../models/SkillPost.js';
-import { sanitizePerson, toISOUTC, getTodayCampusTZ } from './homeController.js';
+import { getTodayInCampusTz } from '../config/campus.js';
+import { sanitizePlainText } from '../utils/profileValidation.js';
+
+const ALLOWED_PARAMS = new Set(['q', 'type', 'kind', 'openOnly', 'cursor', 'limit']);
 
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function formatPublicPerson(u) {
+  if (!u) return null;
+  const id = String(u._id);
+  return {
+    id,
+    name: sanitizePlainText(u.name || 'Campus Student'),
+    username: u.username || '',
+    department: sanitizePlainText(u.department || ''),
+    year: u.yearOfStudy || '',
+    avatar: u.avatarKey ? `/api/profiles/${id}/avatar` : u.avatarUrl || u.avatar || '',
+    headline: sanitizePlainText(u.headline || ''),
+  };
+}
+
+function computeTeamStatus(post, today) {
+  if (post.status === 'closed') return 'closed';
+  if (post.event_date && post.event_date < today) return 'expired';
+  if (post.apply_by && post.apply_by < today) return 'expired';
+  if ((post.member_count || 1) >= (post.team_size || 4)) return 'full';
+  return 'open';
+}
+
+function parseBool(val) {
+  if (val === undefined) return false;
+  if (val === 'true' || val === '1') return true;
+  if (val === 'false' || val === '0') return false;
+  return null;
+}
+
 /**
- * GET /api/search?q=
+ * GET /api/search?q=&type=all|people|posts&kind=all|skills|teams&openOnly=bool&cursor=&limit=
  */
 export async function searchCampus(req, res, next) {
   try {
-    const allowedParams = ['q'];
     for (const key of Object.keys(req.query)) {
-      if (!allowedParams.includes(key)) {
+      if (!ALLOWED_PARAMS.has(key)) {
         return res.status(400).json({
           success: false,
           error: { code: 'INVALID_QUERY', message: `Unknown query parameter: ${key}` },
@@ -23,22 +54,68 @@ export async function searchCampus(req, res, next) {
       }
     }
 
-    const q = req.query.q;
-    if (typeof q !== 'string') {
+    const rawQ = req.query.q;
+    if (typeof rawQ !== 'string') {
       return res.status(400).json({
         success: false,
         error: { code: 'INVALID_QUERY', message: 'Query parameter q is required.' },
       });
     }
 
-    const trimmed = q.trim();
-    if (trimmed.length < 2 || trimmed.length > 50) {
+    const q = rawQ.trim();
+    if (q.length < 2) {
       return res.status(400).json({
         success: false,
         error: {
           code: 'INVALID_QUERY',
-          message: 'Query must be between 2 and 50 characters.',
+          message: 'Enter at least 2 characters to search.',
         },
+      });
+    }
+    if (q.length > 50) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: 'INVALID_QUERY',
+          message: 'Search query cannot exceed 50 characters.',
+        },
+      });
+    }
+
+    const type = req.query.type || 'all';
+    const kind = req.query.kind || 'all';
+    const openOnly = parseBool(req.query.openOnly);
+    const limit = req.query.limit !== undefined ? Number(req.query.limit) : 10;
+    const offset = req.query.cursor !== undefined ? Number(req.query.cursor) : 0;
+
+    if (!['all', 'people', 'posts'].includes(type)) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_TYPE', message: 'type must be all, people, or posts.' },
+      });
+    }
+    if (!['all', 'skills', 'teams'].includes(kind)) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_KIND', message: 'kind must be all, skills, or teams.' },
+      });
+    }
+    if (openOnly === null) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_OPEN_ONLY', message: 'openOnly must be a boolean.' },
+      });
+    }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 20) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_LIMIT', message: 'limit must be an integer between 1 and 20.' },
+      });
+    }
+    if (!Number.isInteger(offset) || offset < 0) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_CURSOR', message: 'Invalid pagination cursor.' },
       });
     }
 
@@ -47,129 +124,176 @@ export async function searchCampus(req, res, next) {
         success: true,
         data: {
           people: [],
+          posts: [],
           teams: [],
           skills: [],
+          hasMorePeople: false,
+          hasMorePosts: false,
+          nextCursor: null,
         },
       });
     }
 
-    const escaped = escapeRegex(trimmed);
-    const regex = new RegExp(escaped, 'i');
-    const todayTZ = getTodayCampusTZ();
+    const qLower = q.toLowerCase();
+    const escapedLower = escapeRegex(qLower);
+    const escapedRaw = escapeRegex(q);
+    const prefixLowerRegex = new RegExp(`^${escapedLower}`);
+    const wordPrefixLowerRegex = new RegExp(`(?:^|\\s)${escapedLower}`);
+    const wordPrefixRawRegex = new RegExp(`(?:^|\\s)${escapedRaw}`, 'i');
+    const today = getTodayInCampusTz();
 
-    // 1. Search People (up to 5 active, verified users)
-    const peopleDocs = await User.find({
-      status: 'active',
-      emailVerified: { $ne: false },
-      $or: [
-        { name: regex },
-        { department: regex },
-        { skillsITeach: regex },
-        { skillsIWantToLearn: regex },
-        { interests: regex },
-      ],
-    })
-      .limit(5)
-      .lean();
+    let people = [];
+    let hasMorePeople = false;
+    if (type === 'all' || type === 'people') {
+      const peopleDocs = await User.find({
+        status: 'active',
+        $or: [
+          { username: prefixLowerRegex },
+          { nameLower: wordPrefixLowerRegex },
+          { name: wordPrefixRawRegex },
+        ],
+      })
+        .select('name username department yearOfStudy avatarUrl avatar avatarKey headline')
+        .limit(type === 'all' ? 20 : offset + limit + 10)
+        .lean();
 
-    const people = peopleDocs.map((p) => ({
-      id: String(p._id),
-      name: p.name || 'Campus Student',
-      department: p.department || '',
-      year: p.yearOfStudy || '',
-      avatar: p.avatarUrl || '',
-      skillsITeach: Array.isArray(p.skillsITeach) ? p.skillsITeach : [],
-      skillsIWantToLearn: Array.isArray(p.skillsIWantToLearn) ? p.skillsIWantToLearn : [],
-      interests: Array.isArray(p.interests) ? p.interests : [],
-    }));
-
-    // 2. Search Team Requests (up to 5 open, active, non-expired, spots left)
-    const teamDocs = await TeamPost.find({
-      status: 'open',
-      $or: [
-        { title: regex },
-        { description: regex },
-        { event_name: regex },
-        { skills: regex },
-        { 'roles.role_name': regex },
-        { roles: regex },
-      ],
-    })
-      .populate('host_id')
-      .sort({ created_at: -1 })
-      .limit(20)
-      .lean();
-
-    const teams = [];
-    for (const tp of teamDocs) {
-      const host = tp.host_id;
-      if (!host || host.status !== 'active' || host.emailVerified === false) continue;
-      const isFull = (tp.member_count || 1) >= (tp.team_size || 4);
-      if (isFull) continue;
-      const isExpired = tp.apply_by && tp.apply_by < todayTZ;
-      if (isExpired) continue;
-
-      teams.push({
-        id: String(tp._id),
-        title: tp.title,
-        eventName: tp.event_name,
-        description: tp.description,
-        skills: Array.isArray(tp.skills) ? tp.skills : [],
-        teamSize: tp.team_size || 4,
-        memberCount: tp.member_count || 1,
-        applyBy: tp.apply_by || null,
-        author: sanitizePerson(host),
-        createdAt: toISOUTC(tp.created_at),
+      // Rank: exact username > username prefix > name word-prefix
+      peopleDocs.sort((a, b) => {
+        const score = (u) => {
+          if (u.username === qLower) return 3;
+          if (u.username && u.username.startsWith(qLower)) return 2;
+          return 1;
+        };
+        const diff = score(b) - score(a);
+        if (diff !== 0) return diff;
+        return String(a.name || '').localeCompare(String(b.name || ''));
       });
 
-      if (teams.length >= 5) break;
+      const formatted = peopleDocs.map(formatPublicPerson);
+      if (type === 'all') {
+        hasMorePeople = formatted.length > 5;
+        people = formatted.slice(0, 5);
+      } else {
+        hasMorePeople = formatted.length > offset + limit;
+        people = formatted.slice(offset, offset + limit);
+      }
     }
 
-    // 3. Search Skill Posts (up to 5 open, active author)
-    const skillDocs = await SkillPost.find({
-      status: 'open',
-      $or: [
-        { title: regex },
-        { description: regex },
-        { category: regex },
-        { tags: regex },
-      ],
-    })
-      .populate('authorId')
-      .sort({ createdAt: -1 })
-      .limit(20)
-      .lean();
+    let posts = [];
+    let hasMorePosts = false;
+    if (type === 'all' || type === 'posts') {
+      const [skillDocs, teamDocs] = await Promise.all([
+        kind === 'teams'
+          ? []
+          : SkillPost.find({
+              ...(openOnly ? { status: 'open' } : {}),
+              $or: [
+                { titleLower: wordPrefixLowerRegex },
+                { title: wordPrefixRawRegex },
+              ],
+            })
+              .populate('authorId', 'name username department yearOfStudy avatarUrl avatar avatarKey headline status')
+              .sort({ createdAt: -1 })
+              .limit(60)
+              .lean(),
+        kind === 'skills'
+          ? []
+          : TeamPost.find({
+              status: { $ne: 'draft' },
+              ...(openOnly ? { status: 'open' } : {}),
+              $or: [
+                { titleLower: wordPrefixLowerRegex },
+                { eventNameLower: wordPrefixLowerRegex },
+                { title: wordPrefixRawRegex },
+                { event_name: wordPrefixRawRegex },
+              ],
+            })
+              .populate('host_id', 'name username department yearOfStudy avatarUrl avatar avatarKey headline status')
+              .sort({ created_at: -1 })
+              .limit(60)
+              .lean(),
+      ]);
 
-    const skills = [];
-    for (const sp of skillDocs) {
-      const author = sp.authorId;
-      if (!author || author.status !== 'active' || author.emailVerified === false) continue;
+      const combined = [];
+      for (const sp of skillDocs) {
+        if (!sp.authorId || sp.authorId.status !== 'active') continue;
+        const desc = sanitizePlainText(sp.description || '');
+        combined.push({
+          isOpen: sp.status === 'open' ? 1 : 0,
+          sortAt: new Date(sp.createdAt).getTime(),
+          item: {
+            kind: 'skill',
+            id: String(sp._id),
+            title: sanitizePlainText(sp.title),
+            type: sp.type,
+            category: sp.category,
+            tags: Array.isArray(sp.tags) ? sp.tags.slice(0, 3) : [],
+            status: sp.status,
+            description: desc.length > 140 ? `${desc.slice(0, 137).trim()}...` : desc,
+            author: formatPublicPerson(sp.authorId),
+            createdAt: sp.createdAt,
+          },
+        });
+      }
 
-      skills.push({
-        id: String(sp._id),
-        title: sp.title,
-        description: sp.description,
-        type: sp.type,
-        category: sp.category,
-        tags: Array.isArray(sp.tags) ? sp.tags : [],
-        availability: sp.availability || '',
-        author: sanitizePerson(author),
-        createdAt: toISOUTC(sp.createdAt),
+      for (const tp of teamDocs) {
+        if (!tp.host_id || tp.host_id.status !== 'active') continue;
+        const status = computeTeamStatus(tp, today);
+        if (openOnly && status !== 'open') continue;
+        const spotsLeft = Math.max(0, (tp.team_size || 4) - (tp.member_count || 1));
+        combined.push({
+          isOpen: status === 'open' ? 1 : 0,
+          sortAt: new Date(tp.created_at).getTime(),
+          item: {
+            kind: 'team',
+            id: String(tp._id),
+            title: sanitizePlainText(tp.title),
+            event_name: sanitizePlainText(tp.event_name),
+            event_date: tp.event_date,
+            status,
+            spotsLeft,
+            skills: Array.isArray(tp.skills) ? tp.skills.slice(0, 3) : [],
+            host: formatPublicPerson(tp.host_id),
+            createdAt: tp.created_at,
+          },
+        });
+      }
+
+      combined.sort((a, b) => {
+        if (b.isOpen !== a.isOpen) return b.isOpen - a.isOpen;
+        return b.sortAt - a.sortAt;
       });
 
-      if (skills.length >= 5) break;
+      const allItems = combined.map((c) => c.item);
+      if (type === 'all') {
+        hasMorePosts = allItems.length > 5;
+        posts = allItems.slice(0, 5);
+      } else {
+        hasMorePosts = allItems.length > offset + limit;
+        posts = allItems.slice(offset, offset + limit);
+      }
     }
+
+    const nextCursor =
+      type === 'people' && hasMorePeople
+        ? String(offset + limit)
+        : type === 'posts' && hasMorePosts
+          ? String(offset + limit)
+          : null;
 
     return res.json({
       success: true,
       data: {
         people,
-        teams,
-        skills,
+        posts,
+        teams: posts.filter((p) => p.kind === 'team'),
+        skills: posts.filter((p) => p.kind === 'skill'),
+        hasMorePeople,
+        hasMorePosts,
+        nextCursor,
       },
     });
-  } catch (error) {
-    return next(error);
+  } catch (err) {
+    return next(err);
   }
 }
-

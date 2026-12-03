@@ -1,0 +1,56 @@
+[
+  {
+    "entryId": "held-messages",
+    "title": "Messages (Coming Soon)",
+    "triggers": ["messages", "direct messages", "dm", "chat with user"],
+    "answer": "Direct Messages are coming soon to Campus Connect and are not available yet. For now, you can connect via Find Teammates or Skill Share requests.",
+    "category": "coming_soon",
+    "enabled": true,
+    "order": 20
+  },
+  {
+    "entryId": "held-events",
+    "title": "Events & Fairs (Coming Soon)",
+    "triggers": ["events", "campus events", "fairs", "upcoming events"],
+    "answer": "Events & Fairs are coming soon to Campus Connect and are not live yet. You can still look for hackathon or competition teams in Find Teammates.",
+    "category": "coming_soon",
+    "enabled": true,
+    "order": 21
+  },
+  {
+    "entryId": "held-clubs",
+    "title": "Clubs (Coming Soon)",
+    "triggers": ["clubs", "student clubs", "join a club"],
+    "answer": "Clubs are coming soon to Campus Connect and are not available yet.",
+    "category": "coming_soon",
+    "enabled": true,
+    "order": 22
+  },
+  {
+    "entryId": "held-notifications",
+    "title": "Notifications (Coming Soon)",
+    "triggers": ["notifications", "alerts", "notification bell"],
+    "answer": "Full notification settings and alerts are coming soon to Campus Connect.",
+    "category": "coming_soon",
+    "enabled": true,
+    "order": 23
+  },
+  {
+    "entryId": "held-search",
+    "title": "Global Search (Coming Soon)",
+    "triggers": ["global search", "search bar", "site search"],
+    "answer": "Global site-wide Search is coming soon. In the meantime, you can browse and filter in Home, Find Teammates, and Skill Share, or ask me directly!",
+    "category": "coming_soon",
+    "enabled": true,
+    "order": 24
+  },
+  {
+    "entryId": "held-settings",
+    "title": "Settings (Coming Soon)",
+    "triggers": ["settings", "account settings", "preferences page"],
+    "answer": "A dedicated Settings page is coming soon to Campus Connect. You can currently manage your bio, department, year, and skills on your Profile page.",
+    "category": "coming_soon",
+    "enabled": true,
+    "order": 25
+  }
+]

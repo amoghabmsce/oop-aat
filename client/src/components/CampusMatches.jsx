@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Avatar from './Avatar.jsx';
+import { profilePath } from '../utils/profilePath.js';
 import { fetchHomeSuggestions, dismissSuggestion } from '../features/home/api.js';
 import { useAuth } from '../hooks/useAuth.js';
 
@@ -115,7 +116,7 @@ export default function CampusMatches() {
 
                 <div className="home-match-actions d-flex align-items-center gap-2">
                   <Link
-                    to={`/profile/${user.id}`}
+                    to={profilePath(user)}
                     className="home-match-action-btn"
                     aria-label={`View profile for ${user.name}`}
                   >

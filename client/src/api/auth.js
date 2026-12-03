@@ -100,6 +100,14 @@ export const authApi = {
     });
   },
 
+  checkUsernameAvailability: (u, name = '') => {
+    const params = new URLSearchParams({ u: String(u || '') });
+    if (name && String(name).trim()) params.set('name', String(name).trim());
+    return request(`/auth/username-available?${params.toString()}`, {
+      method: 'GET',
+    });
+  },
+
   /**
    * Initiate Google OAuth flow with PKCE
    */
@@ -110,6 +118,9 @@ export const authApi = {
     }
     if (signupProfile.yearOfStudy) {
       params.set('yearOfStudy', signupProfile.yearOfStudy);
+    }
+    if (signupProfile.username) {
+      params.set('username', signupProfile.username);
     }
     if (signupProfile.returnTo) {
       params.set('returnTo', signupProfile.returnTo);

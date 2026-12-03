@@ -1,0 +1,86 @@
+[
+  {
+    "entryId": "faq-home",
+    "title": "How to use Home",
+    "triggers": ["how does home work", "how to use home", "home feed"],
+    "answer": "Your Home page shows a personalized feed of open team requests and Skill Share posts, upcoming sessions, and suggested collaborators. You can filter by post type, department, open status, or ending-soon deadlines.",
+    "category": "faq",
+    "enabled": true,
+    "order": 4
+  },
+  {
+    "entryId": "faq-teammates",
+    "title": "How Find Teammates works",
+    "triggers": [
+      "how does find teammates work",
+      "how to find teammates",
+      "team limit",
+      "how many teams can i join"
+    ],
+    "answer": "In Find Teammates, you can browse open project, hackathon, competition, and study group posts or create your own. You can be an active member or pending applicant in up to 3 teams at a time (hosting your own teams does not count toward the 3-team limit).",
+    "category": "faq",
+    "enabled": true,
+    "order": 5
+  },
+  {
+    "entryId": "faq-skillshare",
+    "title": "How Skill Share works",
+    "triggers": [
+      "how does skill share work",
+      "how to use skill share",
+      "skill request limit",
+      "pending skill requests"
+    ],
+    "answer": "Skill Share lets students post skills they can teach or want to learn and request peer sessions. You can have up to 5 pending Skill Share requests at a time.",
+    "category": "faq",
+    "enabled": true,
+    "order": 6
+  },
+  {
+    "entryId": "faq-create-skillshare",
+    "title": "Creating a Skill Share post",
+    "triggers": [
+      "create a skill share post",
+      "creating the skill share post",
+      "creating a skill share post",
+      "what all do i have to include when creating the skill share post",
+      "skill share post fields"
+    ],
+    "answer": "To create a Skill Share post, include: type (teach or learn), title (up to 80 characters), category (Programming, Design, Languages, Music, Academics, Career, Sports, or Other), up to 5 tags (max 24 characters each), description (up to 500 characters), and optional availability (up to 100 characters).",
+    "category": "faq",
+    "enabled": true,
+    "order": 7
+  },
+  {
+    "entryId": "faq-create-team",
+    "title": "Creating a Find Teammates post",
+    "triggers": [
+      "create a team post",
+      "creating a team post",
+      "find teammates post",
+      "what to include in a team post"
+    ],
+    "answer": "To create a Find Teammates post, include: title (up to 80 chars), category (project, hackathon, competition, or study group), event name, event date, apply-by date, location, event mode (campus, online, or hybrid), team size (2 to 10), 1 to 10 required skills, up to 5 roles, and a description (up to 500 chars).",
+    "category": "faq",
+    "enabled": true,
+    "order": 8
+  },
+  {
+    "entryId": "faq-sessions",
+    "title": "How Sessions work",
+    "triggers": ["how do sessions work", "upcoming sessions", "skill sessions"],
+    "answer": "Sessions tracks your scheduled peer Skill Share sessions, including upcoming dates and participants, once a Skill Share request is accepted.",
+    "category": "faq",
+    "enabled": true,
+    "order": 7
+  },
+  {
+    "entryId": "faq-profile",
+    "title": "How Profile works",
+    "triggers": ["how does profile work", "edit profile", "skills i teach"],
+    "answer": "Your Profile displays your bio, department, year, skills you teach (skillsITeach), and skills you want to learn (skillsIWantToLearn). You can edit it from your Profile page or ask me to draft a confirmable profile update.",
+    "category": "faq",
+    "enabled": true,
+    "order": 8
+  }
+]

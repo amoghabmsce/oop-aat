@@ -33,7 +33,7 @@ test('profile updates ignore system and unknown fields', () => {
 
 test('profile validation enforces username, text lengths, and tag limits', () => {
   assert.throws(
-    () => validateProfileUpdate({ username: 'Taylor' }),
+    () => validateProfileUpdate({ username: 'bad..id' }),
     (error) => error.field === 'username'
   );
   assert.throws(

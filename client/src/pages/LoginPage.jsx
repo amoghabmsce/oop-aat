@@ -4,8 +4,11 @@ import { useAuth } from '../hooks/useAuth.js';
 import { DEPARTMENTS } from '../../../shared/constants/departments.js';
 import { YEAR_OF_STUDY_OPTIONS } from '../constants/profileOptions.js';
 import { REMEMBER_ME_HELPER_TEXT } from '../constants/auth.js';
+import { useUsernameAvailability } from '../hooks/useUsernameAvailability.js';
+import CampusConnectIdField from '../components/CampusConnectIdField.jsx';
 import '../styles/tokens.css';
 import '../styles/login-spec.css';
+import '../styles/identity.css';
 
 const assetPathPrefix = '/assets';
 const imgCampusConnectionTrail = `${assetPathPrefix}/9995b.png`;
@@ -204,6 +207,16 @@ export default function LoginPage({ defaultMode = 'login' }) {
         setInvalidField('yearOfStudy');
         return;
       }
+      if (usernameAvailability.status !== 'available') {
+        setErrorMsg(usernameAvailability.message || 'Please choose an available Campus Connect ID.');
+        setInvalidField('username');
+        return;
+      }
+      if (usernameAvailability.status !== 'available') {
+        setErrorMsg(usernameAvailability.message || 'Please choose an available Campus Connect ID.');
+        setInvalidField('username');
+        return;
+      }
     }
     setIsGoogleLoading(true);
 
@@ -214,6 +227,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
             ? {
                 department: formData.department,
                 yearOfStudy: formData.yearOfStudy,
+                username: usernameAvailability.normalized || formData.username.trim().toLowerCase(),
                 returnTo: from,
               }
             : { returnTo: from, rememberMe }
@@ -224,6 +238,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
         if (mode === 'register') {
           params.set('department', formData.department);
           params.set('yearOfStudy', formData.yearOfStudy);
+          params.set('username', usernameAvailability.normalized || formData.username.trim().toLowerCase());
         } else if (rememberMe) {
           params.set('rememberMe', 'true');
         }
@@ -242,12 +257,18 @@ export default function LoginPage({ defaultMode = 'login' }) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    username: '',
     password: '',
     confirmPassword: '',
     department: '',
     yearOfStudy: '',
     termsAccepted: false,
   });
+
+  const usernameAvailability = useUsernameAvailability(
+    mode === 'register' ? formData.username : '',
+    { seedName: formData.name }
+  );
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -292,6 +313,11 @@ export default function LoginPage({ defaultMode = 'login' }) {
         setInvalidField('yearOfStudy');
         return;
       }
+      if (usernameAvailability.status !== 'available') {
+        setErrorMsg(usernameAvailability.message || 'Please choose an available Campus Connect ID.');
+        setInvalidField('username');
+        return;
+      }
       if (!formData.password) {
         setErrorMsg('Please create a password.');
         setInvalidField('password');
@@ -318,6 +344,7 @@ export default function LoginPage({ defaultMode = 'login' }) {
         await register({
           name: formData.name.trim(),
           email: formData.email.toLowerCase().trim(),
+          username: usernameAvailability.normalized || formData.username.trim().toLowerCase(),
           password: formData.password,
           department: formData.department,
           yearOfStudy: formData.yearOfStudy,
@@ -1090,6 +1117,22 @@ export default function LoginPage({ defaultMode = 'login' }) {
                       {invalidField === 'yearOfStudy' && errorMsg && (
                         <span className="auth-field-error">{errorMsg}</span>
                       )}
+                    </div>
+
+                    {/* 6b. Campus Connect ID */}
+                    <div className="auth-field">
+                      <CampusConnectIdField
+                        id="register-username"
+                        required
+                        value={formData.username}
+                        onChange={(val) => {
+                          if (invalidField === 'username') setInvalidField('');
+                          setFormData((prev) => ({ ...prev, username: val }));
+                        }}
+                        availability={usernameAvailability}
+                        disabled={submitting}
+                        error={invalidField === 'username' ? errorMsg : ''}
+                      />
                     </div>
 
                     {/* 7. Password */}

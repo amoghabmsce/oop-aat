@@ -78,6 +78,14 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    usernameChangedAt: {
+      type: Date,
+      default: null,
+    },
+    nameLower: {
+      type: String,
+      default: '',
+    },
     pronouns: {
       type: String,
       enum: ['', 'she/her', 'he/him', 'they/them', 'Other', 'Prefer not to say'],
@@ -154,6 +162,14 @@ userSchema.index(
     partialFilterExpression: { username: { $type: 'string' } },
   }
 );
+userSchema.index({ nameLower: 1 });
+
+userSchema.pre('save', function (next) {
+  if (this.isModified('name') || !this.nameLower) {
+    this.nameLower = String(this.name || '').trim().toLowerCase();
+  }
+  next();
+});
 
 // Hash password before saving if modified
 userSchema.pre('save', async function (next) {

@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { profileService } from '../services/profile.js';
 
-export function useProfile(userId) {
+export function useProfile(target = null) {
+  const userId = typeof target === 'object' && target !== null ? target.userId : target;
+  const username = typeof target === 'object' && target !== null ? target.username : null;
+
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -10,13 +13,13 @@ export function useProfile(userId) {
     setLoading(true);
     setError(null);
     try {
-      setProfile(await profileService.getProfile(userId));
+      setProfile(await profileService.getProfile(userId, username));
     } catch (loadError) {
       setError(loadError);
     } finally {
       setLoading(false);
     }
-  }, [userId]);
+  }, [userId, username]);
 
   useEffect(() => {
     loadProfile();

@@ -33,6 +33,10 @@ const skillPostSchema = new mongoose.Schema(
       trim: true,
       maxlength: [80, 'Title cannot exceed 80 characters'],
     },
+    titleLower: {
+      type: String,
+      default: '',
+    },
     category: {
       type: String,
       required: [true, 'category is required'],
@@ -85,9 +89,12 @@ const skillPostSchema = new mongoose.Schema(
 
 // Compound index for explore list ordering: open first, newest first
 skillPostSchema.index({ status: 1, createdAt: -1 });
+skillPostSchema.index({ authorId: 1, createdAt: -1 });
+skillPostSchema.index({ titleLower: 1, status: 1, createdAt: -1 });
 
-// Helper to sanitize tags
+// Helper to sanitize tags and sync titleLower
 skillPostSchema.pre('validate', function (next) {
+  this.titleLower = String(this.title || '').trim().toLowerCase();
   if (Array.isArray(this.tags)) {
     const seen = new Set();
     const clean = [];

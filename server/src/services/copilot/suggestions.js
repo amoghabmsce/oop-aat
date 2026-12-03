@@ -9,11 +9,7 @@ import CopilotSuggestionDismissal from '../../models/CopilotSuggestionDismissal.
 import CopilotUsage from '../../models/CopilotUsage.js';
 import { getTodayInCampusTz } from '../../config/campus.js';
 import { COPILOT_LIMITS } from './constants.js';
-import {
-  formatSkillPostCard,
-  formatTeamPostCard,
-  formatPersonCard,
-} from './tools.js';
+import { formatSkillPostCard, formatTeamPostCard, formatPersonCard, hydrateItems } from './tools.js';
 import { writeSuggestionReasons } from './gemini.js';
 import { checkTextAgainstGuard, cleanPlainText } from './guard.js';
 
@@ -30,13 +26,13 @@ export function buildUserContextSummary(user) {
     skillsITeach: Array.isArray(user.skillsITeach)
       ? user.skillsITeach
       : Array.isArray(user.skillsToShare)
-      ? user.skillsToShare
-      : [],
+        ? user.skillsToShare
+        : [],
     skillsIWantToLearn: Array.isArray(user.skillsIWantToLearn)
       ? user.skillsIWantToLearn
       : Array.isArray(user.skillsToLearn)
-      ? user.skillsToLearn
-      : [],
+        ? user.skillsToLearn
+        : [],
     interests: Array.isArray(user.interests) ? user.interests : [],
   };
 }
@@ -58,7 +54,7 @@ function buildTemplateReason(matchedSkills, kind, deptMatch) {
  */
 export async function invalidateSuggestionsCache(userId) {
   if (!userId || !mongoose.Types.ObjectId.isValid(userId)) return;
-  await CopilotSuggestionCache.deleteOne({ userId });
+  await CopilotSuggestionCache.deleteOne({ ownerId: userId });
 }
 
 /**
@@ -76,30 +72,38 @@ export async function computeSuggestionsForUser(userId, { useModelReasons = true
     ...normalizeList(user.interests),
   ]);
 
-  const [dismissals, mySkillRequests, myTeamMemberships, openSkills, openTeams, activePeople] =
-    await Promise.all([
-      CopilotSuggestionDismissal.find({ userId }).lean(),
-      SkillRequest.find({ fromId: userId }).select('postId').lean(),
-      TeamMember.find({ user_id: userId }).select('post_id').lean(),
-      SkillPost.find({ status: 'open', authorId: { $ne: userId } })
-        .sort({ createdAt: -1 })
-        .limit(50)
-        .populate('authorId', 'name department yearOfStudy avatarUrl avatar')
-        .lean(),
-      TeamPost.find({ status: 'open', host_id: { $ne: userId } })
-        .sort({ created_at: -1 })
-        .limit(50)
-        .populate('host_id', 'name department yearOfStudy avatarUrl avatar')
-        .lean(),
-      User.find({ _id: { $ne: userId }, status: 'active' })
-        .select(
-          'name headline department yearOfStudy availabilityStatus skillsITeach skillsIWantToLearn skillsToShare skillsToLearn interests avatarUrl avatar'
-        )
-        .limit(40)
-        .lean(),
-    ]);
+  const [
+    dismissals,
+    mySkillRequests,
+    myTeamMemberships,
+    openSkills,
+    openTeams,
+    activePeople,
+  ] = await Promise.all([
+    CopilotSuggestionDismissal.find({ ownerId: userId }).lean(),
+    SkillRequest.find({ fromId: userId }).select('postId').lean(),
+    TeamMember.find({ user_id: userId }).select('post_id').lean(),
+    SkillPost.find({ status: 'open', authorId: { $ne: userId } })
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .populate('authorId', 'name department yearOfStudy avatarUrl avatar')
+      .lean(),
+    TeamPost.find({ status: 'open', host_id: { $ne: userId } })
+      .sort({ created_at: -1 })
+      .limit(50)
+      .populate('host_id', 'name department yearOfStudy avatarUrl avatar')
+      .lean(),
+    User.find({ _id: { $ne: userId }, status: 'active' })
+      .select(
+        'name headline department yearOfStudy availabilityStatus skillsITeach skillsIWantToLearn skillsToShare skillsToLearn interests avatarUrl avatar'
+      )
+      .limit(40)
+      .lean(),
+  ]);
 
-  const dismissedSet = new Set(dismissals.map((d) => `${d.kind}:${d.targetId}`));
+  const dismissedSet = new Set(
+    dismissals.map((d) => `${d.itemKind || d.kind}:${d.itemId || d.targetId}`)
+  );
   const appliedSkillIds = new Set(
     mySkillRequests.map((r) => (r.postId ? String(r.postId) : '')).filter(Boolean)
   );
@@ -230,8 +234,8 @@ export async function getSuggestions(userId, { refresh = false } = {}) {
   const now = new Date();
 
   if (refresh) {
-    const dateKey = getTodayInCampusTz(now);
-    const usage = await CopilotUsage.findOne({ userId, dateKey });
+    const day = getTodayInCampusTz(now);
+    const usage = await CopilotUsage.findOne({ ownerId: userId, day });
     if (usage && usage.refreshCount >= COPILOT_LIMITS.SUGGESTION_REFRESH_DAILY_LIMIT) {
       const err = new Error('Daily suggestion refresh limit reached.');
       err.statusCode = 429;
@@ -241,26 +245,34 @@ export async function getSuggestions(userId, { refresh = false } = {}) {
 
     const expiresAt = new Date(now.getTime() + 48 * 60 * 60 * 1000);
     await CopilotUsage.findOneAndUpdate(
-      { userId, dateKey },
+      { ownerId: userId, day },
       { $inc: { refreshCount: 1 }, $setOnInsert: { expiresAt } },
       { upsert: true, new: true }
     );
   } else {
     const cached = await CopilotSuggestionCache.findOne({
-      userId,
+      ownerId: userId,
       expiresAt: { $gt: now },
     }).lean();
     if (cached && Array.isArray(cached.items)) {
-      return { items: cached.items, cached: true };
+      const hydrated = await hydrateItems(cached.items);
+      return { items: hydrated, cached: true };
     }
   }
 
   const items = await computeSuggestionsForUser(userId);
   const cacheExpiresAt = new Date(now.getTime() + COPILOT_LIMITS.SUGGESTION_CACHE_TTL_MS);
+  const compactRefs = items
+    .filter((item) => mongoose.Types.ObjectId.isValid(item.id))
+    .map(({ kind, id, reason }) => ({
+      kind,
+      id: new mongoose.Types.ObjectId(id),
+      reason: reason || '',
+    }));
 
   await CopilotSuggestionCache.findOneAndUpdate(
-    { userId },
-    { items, expiresAt: cacheExpiresAt },
+    { ownerId: userId },
+    { items: compactRefs, expiresAt: cacheExpiresAt },
     { upsert: true, new: true }
   );
 
@@ -270,9 +282,9 @@ export async function getSuggestions(userId, { refresh = false } = {}) {
 /**
  * Dismisses a suggestion item so it no longer appears for the user.
  */
-export async function dismissSuggestion(userId, kind, targetId) {
+export async function dismissSuggestion(userId, itemKind, itemId) {
   await CopilotSuggestionDismissal.findOneAndUpdate(
-    { userId, kind, targetId },
+    { ownerId: userId, itemKind, itemId },
     { $setOnInsert: { createdAt: new Date() } },
     { upsert: true, new: true }
   );

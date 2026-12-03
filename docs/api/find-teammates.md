@@ -454,3 +454,62 @@ All error responses adhere to the standard project error structure:
 * **Error Codes:**
   * `403 FORBIDDEN` - Caller is not the host, or host attempted to remove themselves.
   * `404 NOT_FOUND` - Member record does not exist on this team.
+
+---
+
+### 13. List Past Teammates
+* **Method:** `GET`
+* **Path:** `/api/teammates/past`
+* **Authentication:** Required (Owner-scoped)
+* **Rate Limited:** Yes (`teammateActionRateLimiter`, 60 requests / 15 min)
+* **Query Parameters:**
+  * `limit`: Optional integer `1–20` (default `10`).
+  * `cursor`: Optional pagination cursor returned as `nextCursor`.
+  * `q`: Optional search string matching teammate name.
+* **Behavior:** Lazily compacts the user's expired formed teams into `team_history` and resolves teammate IDs to public fields only (`id`, `name`, `department`, `year`, `avatar`, `isFormer`). Deleted or inactive users resolve as `"Former member"` with no other personal data.
+* **Response (200 OK):**
+```json
+{
+  "success": true,
+  "data": {
+    "items": [
+      {
+        "id": "6728a1b2c3d4e5f6a7b8c9d9",
+        "postId": "6728a1b2c3d4e5f6a7b8c9d0",
+        "title": "Smart Campus Shuttle Tracker",
+        "eventName": "Campus Hackathon 2026",
+        "eventDate": "2026-11-10",
+        "teammates": [
+          {
+            "id": "6728a1b2c3d4e5f6a7b8c9d1",
+            "name": "Aarav Patel",
+            "department": "Computer Science",
+            "year": "3rd",
+            "avatar": "",
+            "isFormer": false
+          }
+        ],
+        "createdAt": "2026-11-28T09:00:00.000Z"
+      }
+    ],
+    "nextCursor": null
+  }
+}
+```
+
+---
+
+### 14. Remove Past Teammates Entry
+* **Method:** `DELETE`
+* **Path:** `/api/teammates/past/:id`
+* **Authentication:** Required (Owner-only; returns `404` for other users' entries)
+* **Rate Limited:** Yes (`teammateActionRateLimiter`, 60 requests / 15 min)
+* **Response (200 OK):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "6728a1b2c3d4e5f6a7b8c9d9"
+  }
+}
+```

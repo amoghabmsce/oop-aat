@@ -1,4 +1,5 @@
 import { DEPARTMENTS } from '../../../shared/constants/departments.js';
+import { validateUsername } from '../../../shared/validators/username.js';
 
 const EDITABLE_FIELDS = new Set([
   'fullName',
@@ -95,13 +96,15 @@ export function validateProfileUpdate(body = {}, role) {
       }
       updates.name = text;
     } else if (field === 'username') {
-      if (text && !/^[a-z0-9_]{3,20}$/.test(text)) {
-        throw validationError(
-          field,
-          'Username must be 3 to 20 lowercase letters, digits, or underscores.'
-        );
+      if (text) {
+        const check = validateUsername(text);
+        if (!check.valid) {
+          throw validationError(field, check.message);
+        }
+        updates.username = check.normalized;
+      } else {
+        updates.username = undefined;
       }
-      updates.username = text || undefined;
     } else if (field === 'pronouns') {
       if (!ALLOWED_PRONOUNS.has(text)) {
         throw validationError(field, 'Choose a listed pronoun option.');

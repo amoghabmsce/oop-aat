@@ -18,6 +18,10 @@ export default function ProtectedRoute({ children, allowedRoles }) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  if (user && !user.username && location.pathname !== '/choose-id') {
+    return <Navigate to="/choose-id" state={{ from: location }} replace />;
+  }
+
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
     return (
       <div

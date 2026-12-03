@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useBlocker, useLocation, useNavigate } from 'react-router-dom';
 import { useProfile } from '../hooks/useProfile.js';
 import { useUpdateProfile } from '../hooks/useUpdateProfile.js';
+import { profileApi } from '../api/profileApi.js';
+import { validateUsername } from '../../../shared/validators/username.js';
 import ProfileEditForm from '../components/profile/ProfileEditForm.jsx';
 import Toast from '../components/Toast.jsx';
 import UnsavedChangesModal from '../components/UnsavedChangesModal.jsx';
@@ -103,9 +105,11 @@ export default function ProfileEditPage() {
     if (draft.fullName.trim().length < 2 || draft.fullName.trim().length > 60) {
       validationErrors.fullName = 'Full name must be 2 to 60 characters.';
     }
-    if (draft.username && !/^[a-z0-9_]{3,20}$/.test(draft.username)) {
-      validationErrors.username =
-        'Username must be 3 to 20 lowercase letters, digits, or underscores.';
+    if (draft.username && draft.username !== profile?.username) {
+      const check = validateUsername(draft.username);
+      if (!check.valid) {
+        validationErrors.username = check.message;
+      }
     }
     if (draft.headline.length > 80)
       validationErrors.headline = 'Headline cannot exceed 80 characters.';
@@ -127,7 +131,11 @@ export default function ProfileEditPage() {
       return;
     }
     try {
-      await save(draft, avatarFile);
+      const { username: nextUsername, ...profileFields } = draft;
+      if (nextUsername && nextUsername !== profile?.username) {
+        await profileApi.updateUsername(nextUsername);
+      }
+      await save(profileFields, avatarFile);
       setAllowNavigation(true);
     } catch (saveError) {
       const field = saveError.details?.field;

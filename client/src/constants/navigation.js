@@ -25,6 +25,13 @@ export const NAVIGATION = Object.freeze({
       icon: 'skill',
     },
     {
+      id: 'search',
+      flag: 'search',
+      label: 'Search',
+      path: '/search',
+      icon: 'search',
+    },
+    {
       id: 'sessions',
       flag: 'sessions',
       label: 'Sessions',
@@ -33,6 +40,13 @@ export const NAVIGATION = Object.freeze({
     },
   ],
   more: [
+    {
+      id: 'search',
+      flag: 'search',
+      label: 'Search',
+      path: '/search',
+      icon: 'search',
+    },
     {
       id: 'messages',
       flag: 'messages',

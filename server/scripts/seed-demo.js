@@ -17,6 +17,7 @@ import mongoose from 'mongoose';
 import User from '../src/models/User.js';
 import TeamPost from '../src/models/TeamPost.js';
 import TeamMember from '../src/models/TeamMember.js';
+import TeamHistory from '../src/models/TeamHistory.js';
 import SkillPost from '../src/models/SkillPost.js';
 import SkillRequest from '../src/models/SkillRequest.js';
 import SkillSession from '../src/models/SkillSession.js';
@@ -50,7 +51,9 @@ async function run() {
 
   // Print only database host name, never credentials
   try {
-    const parsed = new URL(uri.replace('mongodb+srv://', 'https://').replace('mongodb://', 'http://'));
+    const parsed = new URL(
+      uri.replace('mongodb+srv://', 'https://').replace('mongodb://', 'http://')
+    );
     console.log(`[Demo Seed] Connected to database host: ${parsed.host}`);
   } catch {
     console.log('[Demo Seed] Connected to database.');
@@ -81,7 +84,9 @@ async function run() {
     presenter.skillsITeach = ['React', 'Git'];
     presenter.skillsIWantToLearn = ['Python', 'Figma'];
     await presenter.save();
-    console.log('[Demo Seed] Configured presenter skills: teach [React, Git], learn [Python, Figma]');
+    console.log(
+      '[Demo Seed] Configured presenter skills: teach [React, Git], learn [Python, Figma]'
+    );
   }
 
   // 1. Create or retrieve 8 fictional students (@demo.invalid)
@@ -96,6 +101,7 @@ async function run() {
     },
     {
       name: 'Diya Patel',
+      username: 'diya_patel',
       email: 'diya.patel@demo.invalid',
       department: 'Information Science',
       yearOfStudy: '2nd',
@@ -104,6 +110,7 @@ async function run() {
     },
     {
       name: 'Rohan Rao',
+      username: 'rohan_rao',
       email: 'rohan.rao@demo.invalid',
       department: 'Electronics & Comm',
       yearOfStudy: '4th',
@@ -112,6 +119,7 @@ async function run() {
     },
     {
       name: 'Ananya Iyer',
+      username: 'ananya_iyer',
       email: 'ananya.iyer@demo.invalid',
       department: 'Data Science',
       yearOfStudy: '1st',
@@ -120,6 +128,7 @@ async function run() {
     },
     {
       name: 'Vikram Singh',
+      username: 'vikram_singh',
       email: 'vikram.singh@demo.invalid',
       department: 'Mechanical',
       yearOfStudy: '3rd',
@@ -128,6 +137,7 @@ async function run() {
     },
     {
       name: 'Sneha Kulkarni',
+      username: 'sneha_kulkarni',
       email: 'sneha.kulkarni@demo.invalid',
       department: 'Artificial Intelligence',
       yearOfStudy: '2nd',
@@ -136,6 +146,7 @@ async function run() {
     },
     {
       name: 'Karthik N',
+      username: 'karthik_n',
       email: 'karthik.n@demo.invalid',
       department: 'Computer Science',
       yearOfStudy: '4th',
@@ -144,6 +155,7 @@ async function run() {
     },
     {
       name: 'Pooja Deshmukh',
+      username: 'pooja_deshmukh',
       email: 'pooja.deshmukh@demo.invalid',
       department: 'Biotechnology',
       yearOfStudy: '3rd',
@@ -165,6 +177,7 @@ async function run() {
       });
     } else {
       u.name = prof.name;
+      if (!u.username && prof.username) u.username = prof.username;
       u.department = prof.department;
       u.yearOfStudy = prof.yearOfStudy;
       u.skillsITeach = prof.skillsITeach;
@@ -292,7 +305,8 @@ async function run() {
     prizePool: '₹50,000 + Cloud Credits',
     perksNote: 'Access to high-precision GPS sensors, lab workspace, and meal passes',
     progressSoFar: 'Core ESP32 telemetry hardware prototype built and tested on Route 1',
-    nextMilestone: 'Deploy live WebSocket gateway and connect interactive mobile dashboard',
+    nextMilestone:
+      'Deploy live WebSocket gateway and connect interactive mobile dashboard',
     projectLink: 'https://github.com/campusconnect/transit-tracker',
     hostRole: 'Systems Lead',
     description:
@@ -433,7 +447,9 @@ async function run() {
     applyDays: -3, // In past
   });
 
-  console.log('[Demo Seed] Successfully created 9 demo team posts with realistic relationships!');
+  console.log(
+    '[Demo Seed] Successfully created 9 demo team posts with realistic relationships!'
+  );
 
   // ==========================================
   // SKILL SHARE DEMO SEED
@@ -474,7 +490,8 @@ async function run() {
     title: 'Modern React 19 & Architecture',
     category: 'Programming',
     tags: ['React', 'JavaScript', 'Frontend'],
-    description: 'Master custom hooks, performance tuning, and scalable component hierarchies.',
+    description:
+      'Master custom hooks, performance tuning, and scalable component hierarchies.',
     availability: 'Evenings after 6 PM',
     status: 'open',
     daysAgo: 2,
@@ -486,7 +503,8 @@ async function run() {
     postTitle: spPresenter1.title,
     fromId: uDiya._id,
     toId: presenter._id,
-    message: 'Would love to understand how to design modular React components for our design system!',
+    message:
+      'Would love to understand how to design modular React components for our design system!',
     status: 'pending',
     createdAt: new Date(Date.now() - 3600000 * 5),
   });
@@ -508,7 +526,8 @@ async function run() {
     title: 'Figma Design Tokens & Prototyping',
     category: 'Design',
     tags: ['Figma', 'UI/UX', 'Tokens'],
-    description: 'Looking for a peer designer to teach me token architecture and responsive frames.',
+    description:
+      'Looking for a peer designer to teach me token architecture and responsive frames.',
     availability: 'Wednesday afternoons',
     status: 'open',
     daysAgo: 3,
@@ -650,7 +669,8 @@ async function run() {
     title: 'Competitive Badminton Footwork & Drills',
     category: 'Sports',
     tags: ['Badminton', 'Sports', 'Fitness'],
-    description: 'Looking for an experienced player to drill baseline smash and footwork.',
+    description:
+      'Looking for an experienced player to drill baseline smash and footwork.',
     daysAgo: 1,
   });
 
@@ -684,49 +704,87 @@ async function run() {
     daysAgo: 3,
   });
 
-  console.log('[Demo Seed] Successfully created 12+ demo skill posts with rich relationships!');
+  console.log(
+    '[Demo Seed] Successfully created 12+ demo skill posts with rich relationships!'
+  );
 
-  // 6. Demo notifications for presenter
+  // 6. Demo notifications for presenter (including important and normal items)
   await Notification.create([
-    {
-      user_id: presenter._id,
-      actor_id: uDiya._id,
-      type: 'session_reminder_24h',
-      ref_type: 'skill_session',
-      ref_id: String(reqConfirmed._id),
-      payload: {
-        actor_name: uDiya.name,
-        session_title: 'Figma Tokens & Design System Hands-On',
-        start_time: tomorrowStart.toISOString(),
-      },
-      created_at: new Date(Date.now() - 3600000),
-    },
     {
       user_id: presenter._id,
       actor_id: uAarav._id,
       type: 'request_received',
+      priority: 'important',
+      tone: 'action-needed',
       ref_type: 'skill_request',
-      ref_id: String(reqConfirmed._id),
+      ref_id: reqConfirmed._id,
       payload: {
-        actor_name: uAarav.name,
-        post_title: spPresenter2.title,
+        actorName: uAarav.name,
+        actorAvatar: uAarav.avatarUrl || '',
+        postTitle: spPresenter2.title,
       },
-      created_at: new Date(Date.now() - 7200000),
+      created_at: new Date(Date.now() - 1800000),
     },
     {
       user_id: presenter._id,
       actor_id: uAnanya._id,
       type: 'join_request_received',
-      ref_type: 'team_request',
-      ref_id: String(presenter._id),
+      priority: 'important',
+      tone: 'action-needed',
+      ref_type: 'team_post',
+      ref_id: presenter._id,
       payload: {
-        actor_name: uAnanya.name,
-        post_title: 'EcoTrack: Green Campus Energy Dashboard',
+        actorName: uAnanya.name,
+        actorAvatar: uAnanya.avatarUrl || '',
+        postTitle: 'EcoTrack: Green Campus Energy Dashboard',
       },
-      created_at: new Date(Date.now() - 10800000),
+      created_at: new Date(Date.now() - 3600000),
+    },
+    {
+      user_id: presenter._id,
+      actor_id: uDiya._id,
+      type: 'request_confirmed',
+      priority: 'normal',
+      tone: 'positive',
+      ref_type: 'skill_request',
+      ref_id: reqConfirmed._id,
+      payload: {
+        actorName: uDiya.name,
+        actorAvatar: uDiya.avatarUrl || '',
+        postTitle: 'Figma Tokens & Design System Hands-On',
+      },
+      created_at: new Date(Date.now() - 7200000),
     },
   ]);
   console.log('[Demo Seed] Seeded realistic unread notifications for presenter.');
+
+  // Seed fictional past teams for presenter (including one with a former member)
+  await TeamHistory.deleteMany({ title: { $regex: /^\[Demo\]/ } });
+  const formerMemberId = new mongoose.Types.ObjectId();
+  await TeamHistory.create([
+    {
+      ownerId: presenter._id,
+      teammateIds: [uAarav._id, uDiya._id],
+      title: '[Demo] Smart Campus Map',
+      eventName: 'Campus Buildathon 2026',
+      eventDate: daysOffset(-25),
+    },
+    {
+      ownerId: presenter._id,
+      teammateIds: [uRohan._id, formerMemberId],
+      title: '[Demo] Hostel Mess Feedback Bot',
+      eventName: 'Spring Civic Hack 2026',
+      eventDate: daysOffset(-60),
+    },
+    {
+      ownerId: presenter._id,
+      teammateIds: [uAnanya._id, uSneha._id],
+      title: '[Demo] Lab Equipment Tracker',
+      eventName: 'Engineering Week 2026',
+      eventDate: daysOffset(-95),
+    },
+  ]);
+  console.log('[Demo Seed] Seeded 3 demo past team history entries for presenter.');
 
   console.log('[Demo Seed] Done.');
   await mongoose.disconnect();
@@ -736,4 +794,3 @@ run().catch((err) => {
   console.error('[Demo Seed] Error:', err);
   process.exit(1);
 });
-

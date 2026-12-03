@@ -4,6 +4,7 @@ import SkillRequest from '../models/SkillRequest.js';
 import SkillSession from '../models/SkillSession.js';
 import User from '../models/User.js';
 import { notify } from '../utils/notifications.js';
+import { cascadeSkillPostDelete } from '../services/retention/cascades.js';
 
 const requestError = (message, code = 'INVALID_INPUT', statusCode = 400) => {
   const error = new Error(message);
@@ -56,6 +57,7 @@ export function sanitizePerson(userDoc) {
   return {
     id: userDoc._id ? userDoc._id.toString() : userDoc.id,
     name: userDoc.name || '',
+    username: userDoc.username || '',
     department: userDoc.department || '',
     year: userDoc.yearOfStudy || (userDoc.gradYear ? String(userDoc.gradYear) : ''),
     avatar: userDoc.avatarUrl || userDoc.avatar || '',
@@ -269,7 +271,12 @@ export async function createSkillPost(req, res, next) {
       return next(requestError('Type must be teach or learn', 'INVALID_TYPE', 400));
     }
 
-    if (!title || typeof title !== 'string' || !title.trim() || title.trim().length > 80) {
+    if (
+      !title ||
+      typeof title !== 'string' ||
+      !title.trim() ||
+      title.trim().length > 80
+    ) {
       return next(requestError('Title is required (max 80 chars)', 'INVALID_TITLE', 400));
     }
 
@@ -283,11 +290,22 @@ export async function createSkillPost(req, res, next) {
       !description.trim() ||
       description.trim().length > 500
     ) {
-      return next(requestError('Description is required (max 500 chars)', 'INVALID_DESCRIPTION', 400));
+      return next(
+        requestError(
+          'Description is required (max 500 chars)',
+          'INVALID_DESCRIPTION',
+          400
+        )
+      );
     }
 
-    if (availability && (typeof availability !== 'string' || availability.trim().length > 100)) {
-      return next(requestError('Availability cannot exceed 100 chars', 'INVALID_AVAILABILITY', 400));
+    if (
+      availability &&
+      (typeof availability !== 'string' || availability.trim().length > 100)
+    ) {
+      return next(
+        requestError('Availability cannot exceed 100 chars', 'INVALID_AVAILABILITY', 400)
+      );
     }
 
     let cleanTags = [];
@@ -301,7 +319,9 @@ export async function createSkillPost(req, res, next) {
       const seen = new Set();
       for (const t of tags) {
         if (typeof t !== 'string' || !t.trim() || t.trim().length > 24) {
-          return next(requestError('Each tag must be 1-24 characters', 'INVALID_TAGS', 400));
+          return next(
+            requestError('Each tag must be 1-24 characters', 'INVALID_TAGS', 400)
+          );
         }
         const lower = t.trim().toLowerCase();
         if (!seen.has(lower)) {
@@ -466,6 +486,7 @@ export async function deleteSkillPost(req, res, next) {
         opts
       );
 
+      await cascadeSkillPostDelete(post._id, session);
       await SkillPost.findByIdAndDelete(post._id, opts);
     });
 
@@ -495,7 +516,9 @@ export async function createSkillRequest(req, res, next) {
     }
 
     if (message && (typeof message !== 'string' || message.trim().length > 100)) {
-      return next(requestError('Message cannot exceed 100 chars', 'INVALID_MESSAGE', 400));
+      return next(
+        requestError('Message cannot exceed 100 chars', 'INVALID_MESSAGE', 400)
+      );
     }
 
     const post = await SkillPost.findById(postId);
@@ -504,23 +527,31 @@ export async function createSkillRequest(req, res, next) {
     }
 
     if (post.status === 'closed') {
-      return next(requestError('Cannot request connection on a closed post', 'CLOSED', 400));
+      return next(
+        requestError('Cannot request connection on a closed post', 'CLOSED', 400)
+      );
     }
 
     if (post.authorId.toString() === fromId) {
-      return next(requestError('Cannot request connection on your own post', 'FORBIDDEN', 403));
+      return next(
+        requestError('Cannot request connection on your own post', 'FORBIDDEN', 403)
+      );
     }
 
     // Check duplicate request
     const existing = await SkillRequest.findOne({ postId: post._id, fromId });
     if (existing) {
-      return next(requestError('You already requested a connection for this post', 'DUPLICATE', 409));
+      return next(
+        requestError('You already requested a connection for this post', 'DUPLICATE', 409)
+      );
     }
 
     // Check 5 pending limit
     const pendingCount = await SkillRequest.countDocuments({ fromId, status: 'pending' });
     if (pendingCount >= 5) {
-      return next(requestError('You have reached the limit of 5 pending requests', 'LIMIT', 429));
+      return next(
+        requestError('You have reached the limit of 5 pending requests', 'LIMIT', 429)
+      );
     }
 
     const request = await SkillRequest.create({
@@ -665,7 +696,9 @@ export async function confirmSkillRequest(req, res, next) {
     }
 
     if (request.status !== 'pending') {
-      return next(requestError('Can only confirm pending requests', 'INVALID_STATUS', 400));
+      return next(
+        requestError('Can only confirm pending requests', 'INVALID_STATUS', 400)
+      );
     }
 
     request.status = 'confirmed';
@@ -715,7 +748,9 @@ export async function declineSkillRequest(req, res, next) {
     }
 
     if (request.status !== 'pending') {
-      return next(requestError('Can only decline pending requests', 'INVALID_STATUS', 400));
+      return next(
+        requestError('Can only decline pending requests', 'INVALID_STATUS', 400)
+      );
     }
 
     request.status = 'declined';
@@ -762,15 +797,27 @@ export async function cancelSkillRequest(req, res, next) {
     }
 
     if (request.fromId.toString() !== userId) {
-      return next(requestError('Only sender can cancel pending request', 'FORBIDDEN', 403));
+      return next(
+        requestError('Only sender can cancel pending request', 'FORBIDDEN', 403)
+      );
     }
 
     if (request.status !== 'pending') {
-      return next(requestError('Can only cancel pending requests', 'INVALID_STATUS', 400));
+      return next(
+        requestError('Can only cancel pending requests', 'INVALID_STATUS', 400)
+      );
     }
 
     request.status = 'cancelled';
     await request.save();
+
+    notify({
+      type: 'request_cancelled',
+      postId: request.postId,
+      userId: request.toId,
+      actorId: userId,
+      metadata: { requestId: request._id },
+    });
 
     return res.json({
       success: true,
@@ -807,11 +854,19 @@ export async function cancelSkillConnection(req, res, next) {
     const isParticipant =
       request.fromId.toString() === userId || request.toId.toString() === userId;
     if (!isParticipant) {
-      return next(requestError('Not authorized to cancel this connection', 'FORBIDDEN', 403));
+      return next(
+        requestError('Not authorized to cancel this connection', 'FORBIDDEN', 403)
+      );
     }
 
     if (request.status !== 'confirmed') {
-      return next(requestError('Only confirmed connections can be cancelled here', 'INVALID_STATUS', 400));
+      return next(
+        requestError(
+          'Only confirmed connections can be cancelled here',
+          'INVALID_STATUS',
+          400
+        )
+      );
     }
 
     await runInTransaction(async (session) => {
@@ -827,7 +882,8 @@ export async function cancelSkillConnection(req, res, next) {
       );
     });
 
-    const partnerId = request.fromId.toString() === userId ? request.toId : request.fromId;
+    const partnerId =
+      request.fromId.toString() === userId ? request.toId : request.fromId;
     notify({
       type: 'connection_cancelled',
       postId: request.postId,
@@ -869,26 +925,46 @@ export async function createSkillSession(req, res, next) {
     const request = await SkillRequest.findById(requestId);
     if (!request || request.status !== 'confirmed') {
       return next(
-        requestError('Session can only be scheduled for a confirmed connection', 'INVALID_REQUEST', 400)
+        requestError(
+          'Session can only be scheduled for a confirmed connection',
+          'INVALID_REQUEST',
+          400
+        )
       );
     }
 
     const isParticipant =
       request.fromId.toString() === userId || request.toId.toString() === userId;
     if (!isParticipant) {
-      return next(requestError('You are not a participant in this connection', 'FORBIDDEN', 403));
+      return next(
+        requestError('You are not a participant in this connection', 'FORBIDDEN', 403)
+      );
     }
 
     const existing = await SkillSession.findOne({ requestId: request._id });
     if (existing) {
-      return next(requestError('A session already exists for this connection', 'DUPLICATE', 409));
+      return next(
+        requestError('A session already exists for this connection', 'DUPLICATE', 409)
+      );
     }
 
-    if (!title || typeof title !== 'string' || !title.trim() || title.trim().length > 60) {
-      return next(requestError('Session title is required (max 60 chars)', 'INVALID_TITLE', 400));
+    if (
+      !title ||
+      typeof title !== 'string' ||
+      !title.trim() ||
+      title.trim().length > 60
+    ) {
+      return next(
+        requestError('Session title is required (max 60 chars)', 'INVALID_TITLE', 400)
+      );
     }
 
-    if (!place || typeof place !== 'string' || !place.trim() || place.trim().length > 80) {
+    if (
+      !place ||
+      typeof place !== 'string' ||
+      !place.trim() ||
+      place.trim().length > 80
+    ) {
       return next(requestError('Place is required (max 80 chars)', 'INVALID_PLACE', 400));
     }
 
@@ -900,12 +976,16 @@ export async function createSkillSession(req, res, next) {
     const end = new Date(endAt);
 
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
-      return next(requestError('Valid startAt and endAt dates required', 'INVALID_TIME', 400));
+      return next(
+        requestError('Valid startAt and endAt dates required', 'INVALID_TIME', 400)
+      );
     }
 
     const now = new Date();
     if (start <= now) {
-      return next(requestError('Session start must be in the future', 'INVALID_TIME', 400));
+      return next(
+        requestError('Session start must be in the future', 'INVALID_TIME', 400)
+      );
     }
 
     if (end <= start) {
@@ -937,7 +1017,8 @@ export async function createSkillSession(req, res, next) {
       createdBy: userId,
     });
 
-    const partnerId = request.fromId.toString() === userId ? request.toId : request.fromId;
+    const partnerId =
+      request.fromId.toString() === userId ? request.toId : request.fromId;
     notify({
       type: 'session_set_up',
       postId: request.postId,
@@ -987,7 +1068,8 @@ export async function cancelSkillSession(req, res, next) {
 
     const request = session.requestId;
     const isParticipant =
-      request && (request.fromId.toString() === userId || request.toId.toString() === userId);
+      request &&
+      (request.fromId.toString() === userId || request.toId.toString() === userId);
 
     if (!isParticipant) {
       return next(requestError('Only session participants can cancel', 'FORBIDDEN', 403));
@@ -996,7 +1078,8 @@ export async function cancelSkillSession(req, res, next) {
     session.status = 'cancelled';
     await session.save();
 
-    const partnerId = request.fromId.toString() === userId ? request.toId : request.fromId;
+    const partnerId =
+      request.fromId.toString() === userId ? request.toId : request.fromId;
     notify({
       type: 'session_cancelled',
       postId: request.postId,

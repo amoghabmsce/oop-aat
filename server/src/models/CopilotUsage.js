@@ -2,12 +2,12 @@ import mongoose from 'mongoose';
 
 const copilotUsageSchema = new mongoose.Schema(
   {
-    userId: {
+    ownerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
     },
-    dateKey: {
+    day: {
       type: String,
       required: true,
     },
@@ -27,11 +27,12 @@ const copilotUsageSchema = new mongoose.Schema(
     },
   },
   {
+    collection: 'copilot_usages',
     timestamps: true,
   }
 );
 
-copilotUsageSchema.index({ userId: 1, dateKey: 1 }, { unique: true });
+copilotUsageSchema.index({ ownerId: 1, day: 1 }, { unique: true });
 copilotUsageSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 const CopilotUsage = mongoose.model('CopilotUsage', copilotUsageSchema);

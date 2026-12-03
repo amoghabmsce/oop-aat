@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Avatar from '../Avatar.jsx';
 
 const formatMemberSince = (date) => {
@@ -21,6 +21,7 @@ const formatYear = (year) =>
       }[year] || year;
 
 export default function ProfileHeader({ profile, own, onEdit }) {
+  const [copied, setCopied] = useState(false);
   const departmentYear = [
     profile.department,
     profile.role === 'student' && (profile.year || profile.yearOfStudy)
@@ -33,9 +34,19 @@ export default function ProfileHeader({ profile, own, onEdit }) {
     .join(' · ');
 
   const memberSince = formatMemberSince(profile.memberSince);
-  const postsCount = profile.counts?.posts ?? profile.postCount ?? 0;
-  const clubsCount = profile.counts?.clubs ?? profile.clubCount;
-  const eventsCount = profile.counts?.events ?? profile.eventCount;
+  const postsCount = profile.counts?.posts ?? 0;
+  const teamsCount = profile.counts?.teams ?? 0;
+
+  const handleCopyId = async () => {
+    if (!profile.username || !navigator?.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(`@${profile.username}`);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   return (
     <section className="profile-header-card" aria-labelledby="profile-name">
@@ -63,13 +74,21 @@ export default function ProfileHeader({ profile, own, onEdit }) {
             </div>
             {(profile.location || profile.pronouns || profile.username) && (
               <p className="profile-meta">
-                {[
-                  profile.location,
-                  profile.pronouns,
-                  profile.username && `@${profile.username}`,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+                {profile.username && (
+                  <>
+                    <span>@{profile.username}</span>{' '}
+                    <button
+                      type="button"
+                      className="profile-copy-id-btn"
+                      aria-label={`Copy Campus Connect ID @${profile.username}`}
+                      onClick={handleCopyId}
+                    >
+                      {copied ? 'Copied' : 'Copy'}
+                    </button>
+                  </>
+                )}
+                {[profile.location, profile.pronouns].filter(Boolean).length > 0 &&
+                  ` · ${[profile.location, profile.pronouns].filter(Boolean).join(' · ')}`}
               </p>
             )}
           </div>
@@ -87,18 +106,10 @@ export default function ProfileHeader({ profile, own, onEdit }) {
               <strong>{postsCount}</strong>
               <span>Posts</span>
             </li>
-            {clubsCount !== undefined && (
-              <li>
-                <strong>{clubsCount}</strong>
-                <span>Clubs</span>
-              </li>
-            )}
-            {eventsCount !== undefined && (
-              <li>
-                <strong>{eventsCount}</strong>
-                <span>Events</span>
-              </li>
-            )}
+            <li>
+              <strong>{teamsCount}</strong>
+              <span>Teams</span>
+            </li>
           </ul>
           {memberSince && <p className="profile-member-since">Member since {memberSince}</p>}
         </div>

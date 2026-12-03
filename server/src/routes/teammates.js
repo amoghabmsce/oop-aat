@@ -13,6 +13,10 @@ import {
   leaveTeam,
   removeMember,
 } from '../controllers/teammateController.js';
+import {
+  listPastTeammates,
+  deletePastTeammateEntry,
+} from '../controllers/teamHistoryController.js';
 import { authenticate } from '../middleware/auth.js';
 import { teammateActionRateLimiter } from '../middleware/rateLimiter.js';
 
@@ -24,6 +28,8 @@ router.use(authenticate);
 // Read routes
 router.get('/', listPosts);
 router.get('/my-team-count', getMyTeamCount);
+router.get('/past', teammateActionRateLimiter, listPastTeammates);
+router.delete('/past/:id', teammateActionRateLimiter, deletePastTeammateEntry);
 router.get('/:id', getPost);
 
 // Host & Lifecycle actions

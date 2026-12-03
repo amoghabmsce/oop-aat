@@ -599,3 +599,189 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+
+/* Past Teammates Section */
+.past-teammates-section {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--atlas-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.past-teammates__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.past-teammates__search-wrap {
+  flex: 0 1 260px;
+  min-width: 200px;
+}
+
+.past-teammates__search {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--atlas-radius-button);
+  background-color: var(--atlas-surface);
+  color: var(--atlas-text);
+  font-size: var(--font-size-sm);
+}
+
+.past-teammates__search:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}
+
+.past-teammates__empty-line {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--atlas-text-muted-strong);
+}
+
+.past-teammates__skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.past-teammates__skeleton-card {
+  height: 112px;
+  border-radius: var(--atlas-radius-card);
+  background-color: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  opacity: 0.7;
+}
+
+.past-teammates__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.past-teammates__card {
+  background-color: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--atlas-radius-card);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  box-shadow: var(--atlas-shadow-card);
+}
+
+.past-teammates__card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.past-teammates__event-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.past-teammates__event-name {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--atlas-text);
+  line-height: var(--line-height-snug);
+}
+
+.past-teammates__event-meta {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--atlas-text-muted-strong);
+}
+
+.past-teammates__remove-btn {
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+.past-teammates__remove-btn:focus-visible,
+.past-teammates__member-link:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.past-teammates__members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.past-teammates__member-row {
+  display: flex;
+  align-items: center;
+  padding: var(--space-2);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--radius-md);
+  background-color: var(--atlas-bg);
+}
+
+.past-teammates__member-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  width: 100%;
+}
+
+.past-teammates__member-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.past-teammates__member-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--atlas-text);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.past-teammates__member-link:hover {
+  color: var(--atlas-primary);
+  text-decoration: underline;
+}
+
+.past-teammates__member-former {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--atlas-text-muted-strong);
+}
+
+.past-teammates__member-meta {
+  font-size: var(--font-size-xs);
+  color: var(--atlas-text-muted-strong);
+}
+
+.past-teammates__load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-2);
+}

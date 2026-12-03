@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Avatar from './Avatar.jsx';
+import { profilePath } from '../utils/profilePath.js';
 import ConfirmModal from '../features/teammates/components/ConfirmModal.jsx';
 import { formatRelativeTime, formatDate } from '../utils/date.js';
 import { requestToJoinTeam } from '../features/teammates/api.js';
@@ -132,7 +133,7 @@ export default function HomeFeedCard({
           <div className="home-feed-card-author-info">
             <div className="home-feed-card-author-line">
               <Link
-                to={author.id ? `/profile/${author.id}` : '#'}
+                to={author.id || author.username ? profilePath(author) : '#'}
                 className="home-feed-card-author-name text-decoration-none"
               >
                 {authorName}

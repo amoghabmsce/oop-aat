@@ -39,6 +39,10 @@ const teamPostSchema = new mongoose.Schema(
       default: '',
       maxlength: 80,
     },
+    eventNameLower: {
+      type: String,
+      default: '',
+    },
     event_date: {
       type: String,
       required: [isNotDraft, 'Event date is required'],
@@ -64,6 +68,10 @@ const teamPostSchema = new mongoose.Schema(
       trim: true,
       default: 'Untitled Draft',
       maxlength: 80,
+    },
+    titleLower: {
+      type: String,
+      default: '',
     },
     description: {
       type: String,
@@ -182,6 +190,8 @@ const teamPostSchema = new mongoose.Schema(
 );
 
 teamPostSchema.pre('validate', function (next) {
+  this.titleLower = String(this.title || '').trim().toLowerCase();
+  this.eventNameLower = String(this.event_name || '').trim().toLowerCase();
   if (Array.isArray(this.roles)) {
     this.roles = this.roles.map((r) => {
       if (typeof r === 'string') {
@@ -196,6 +206,8 @@ teamPostSchema.pre('validate', function (next) {
 teamPostSchema.index({ status: 1, created_at: -1 });
 teamPostSchema.index({ host_id: 1, created_at: -1 });
 teamPostSchema.index({ category: 1, created_at: -1 });
+teamPostSchema.index({ titleLower: 1 });
+teamPostSchema.index({ eventNameLower: 1 });
 
 const TeamPost = mongoose.model('TeamPost', teamPostSchema);
 export default TeamPost;

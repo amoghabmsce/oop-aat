@@ -2,18 +2,17 @@ import mongoose from 'mongoose';
 
 const copilotSuggestionDismissalSchema = new mongoose.Schema(
   {
-    userId: {
+    ownerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
-      index: true,
     },
-    kind: {
+    itemKind: {
       type: String,
       enum: ['skill_post', 'team_post', 'person'],
       required: true,
     },
-    targetId: {
+    itemId: {
       type: mongoose.Schema.Types.ObjectId,
       required: true,
     },
@@ -23,13 +22,18 @@ const copilotSuggestionDismissalSchema = new mongoose.Schema(
     },
   },
   {
+    collection: 'copilot_suggestion_dismissals',
     timestamps: false,
   }
 );
 
 copilotSuggestionDismissalSchema.index(
-  { userId: 1, kind: 1, targetId: 1 },
+  { ownerId: 1, itemKind: 1, itemId: 1 },
   { unique: true }
+);
+copilotSuggestionDismissalSchema.index(
+  { createdAt: 1 },
+  { expireAfterSeconds: 90 * 24 * 60 * 60 }
 );
 
 const CopilotSuggestionDismissal = mongoose.model(

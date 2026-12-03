@@ -27,13 +27,11 @@ const copilotMessageSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'CopilotConversation',
       required: true,
-      index: true,
     },
-    userId: {
+    ownerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
-      index: true,
     },
     role: {
       type: String,
@@ -44,7 +42,7 @@ const copilotMessageSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
-      maxlength: 500,
+      maxlength: 600,
     },
     items: {
       type: [copilotMessageItemSchema],
@@ -56,7 +54,15 @@ const copilotMessageSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['normal', 'refusal', 'fallback', 'cooldown'],
+      enum: [
+        'normal',
+        'answer',
+        'results',
+        'profile_proposal',
+        'refusal',
+        'fallback',
+        'cooldown',
+      ],
       default: 'normal',
     },
     createdAt: {
@@ -65,11 +71,14 @@ const copilotMessageSchema = new mongoose.Schema(
     },
   },
   {
+    collection: 'copilot_messages',
     timestamps: false,
+    minimize: true,
   }
 );
 
 copilotMessageSchema.index({ conversationId: 1, createdAt: 1 });
+copilotMessageSchema.index({ ownerId: 1, conversationId: 1 });
 
 const CopilotMessage = mongoose.model('CopilotMessage', copilotMessageSchema);
 export default CopilotMessage;

@@ -2,11 +2,10 @@ import mongoose from 'mongoose';
 
 const copilotConversationSchema = new mongoose.Schema(
   {
-    userId: {
+    ownerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
-      index: true,
     },
     title: {
       type: String,
@@ -17,7 +16,11 @@ const copilotConversationSchema = new mongoose.Schema(
     pinned: {
       type: Boolean,
       default: false,
-      index: true,
+    },
+    category: {
+      type: String,
+      enum: ['general', 'team', 'tutoring', 'people'],
+      default: 'general',
     },
     messageCount: {
       type: Number,
@@ -27,15 +30,20 @@ const copilotConversationSchema = new mongoose.Schema(
     lastMessageAt: {
       type: Date,
       default: Date.now,
-      index: true,
     },
   },
   {
+    collection: 'copilot_conversations',
     timestamps: true,
   }
 );
 
-copilotConversationSchema.index({ userId: 1, pinned: -1, lastMessageAt: -1, _id: -1 });
+copilotConversationSchema.index({ ownerId: 1, pinned: -1, updatedAt: -1, _id: -1 });
+copilotConversationSchema.index({ ownerId: 1, lastMessageAt: -1 });
+copilotConversationSchema.index({ title: 'text' });
 
-const CopilotConversation = mongoose.model('CopilotConversation', copilotConversationSchema);
+const CopilotConversation = mongoose.model(
+  'CopilotConversation',
+  copilotConversationSchema
+);
 export default CopilotConversation;

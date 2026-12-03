@@ -1,15 +1,36 @@
 import mongoose from 'mongoose';
 
+const copilotSuggestionCacheItemSchema = new mongoose.Schema(
+  {
+    kind: {
+      type: String,
+      enum: ['skill_post', 'team_post', 'person'],
+      required: true,
+    },
+    id: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+    },
+    reason: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: '',
+    },
+  },
+  { _id: false }
+);
+
 const copilotSuggestionCacheSchema = new mongoose.Schema(
   {
-    userId: {
+    ownerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
       unique: true,
     },
     items: {
-      type: [mongoose.Schema.Types.Mixed],
+      type: [copilotSuggestionCacheItemSchema],
       default: [],
     },
     expiresAt: {
@@ -18,7 +39,9 @@ const copilotSuggestionCacheSchema = new mongoose.Schema(
     },
   },
   {
+    collection: 'copilot_suggestion_caches',
     timestamps: true,
+    minimize: true,
   }
 );
 

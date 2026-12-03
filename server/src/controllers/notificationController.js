@@ -2,32 +2,79 @@ import mongoose from 'mongoose';
 import Notification from '../models/Notification.js';
 import { formatNotificationItem } from '../utils/notifications.js';
 
+const VALID_FILTERS = new Set(['all', 'unread', 'important']);
+
+async function getUnreadCountsForUser(userId) {
+  if (mongoose.connection.readyState !== 1) {
+    return { count: 0, importantCount: 0 };
+  }
+  const [count, importantCount] = await Promise.all([
+    Notification.countDocuments({ user_id: userId, read_at: null }),
+    Notification.countDocuments({
+      user_id: userId,
+      read_at: null,
+      priority: 'important',
+    }),
+  ]);
+  return { count, importantCount };
+}
+
 /**
- * GET /api/notifications?limit=&cursor=
+ * GET /api/notifications?limit=10&cursor=&filter=all|unread|important
  */
 export async function listNotifications(req, res, next) {
   try {
     const userId = req.user.id;
 
-    let limit = 20;
+    let limit = 10;
     if (req.query.limit !== undefined) {
       const parsed = Number(req.query.limit);
-      if (!Number.isInteger(parsed) || parsed < 1 || parsed > 30) {
+      if (!Number.isInteger(parsed) || parsed < 1 || parsed > 20) {
         return res.status(400).json({
           success: false,
-          error: { code: 'INVALID_LIMIT', message: 'Limit must be an integer between 1 and 30.' },
+          error: {
+            code: 'INVALID_LIMIT',
+            message: 'Limit must be an integer between 1 and 20.',
+          },
         });
       }
       limit = parsed;
     }
 
+    const filter =
+      req.query.filter !== undefined ? String(req.query.filter).trim() : 'all';
+    if (!VALID_FILTERS.has(filter)) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: 'INVALID_FILTER',
+          message: 'Filter must be one of: all, unread, important.',
+        },
+      });
+    }
+
+    let cursorClause = null;
     if (req.query.cursor) {
       try {
-        const decoded = JSON.parse(Buffer.from(req.query.cursor, 'base64url').toString('utf8'));
+        const decoded = JSON.parse(
+          Buffer.from(String(req.query.cursor), 'base64url').toString('utf8')
+        );
         const beforeDate = new Date(decoded.createdAt);
-        if (!Number.isFinite(beforeDate.getTime()) || !decoded.id) {
+        if (
+          !Number.isFinite(beforeDate.getTime()) ||
+          !mongoose.Types.ObjectId.isValid(decoded.id)
+        ) {
           throw new Error();
         }
+        cursorClause = {
+          $or: [
+            { created_at: { $lt: beforeDate } },
+            {
+              created_at: beforeDate,
+              _id: { $lt: new mongoose.Types.ObjectId(decoded.id) },
+            },
+          ],
+        };
       } catch {
         return res.status(400).json({
           success: false,
@@ -44,24 +91,13 @@ export async function listNotifications(req, res, next) {
     }
 
     const query = { user_id: userId };
-
-    if (req.query.cursor) {
-      try {
-        const decoded = JSON.parse(Buffer.from(req.query.cursor, 'base64url').toString('utf8'));
-        const beforeDate = new Date(decoded.createdAt);
-        if (!Number.isFinite(beforeDate.getTime()) || !decoded.id) {
-          throw new Error();
-        }
-        query.$or = [
-          { created_at: { $lt: beforeDate } },
-          { created_at: beforeDate, _id: { $lt: new mongoose.Types.ObjectId(decoded.id) } },
-        ];
-      } catch {
-        return res.status(400).json({
-          success: false,
-          error: { code: 'INVALID_CURSOR', message: 'Cursor is invalid.' },
-        });
-      }
+    if (filter === 'unread') {
+      query.read_at = null;
+    } else if (filter === 'important') {
+      query.priority = 'important';
+    }
+    if (cursorClause) {
+      Object.assign(query, cursorClause);
     }
 
     const rows = await Notification.find(query)
@@ -96,8 +132,126 @@ export async function listNotifications(req, res, next) {
 }
 
 /**
- * POST /api/notifications/read
- * Body: { ids: string[] } or { all: true }
+ * GET /api/notifications/unread-count
+ */
+export async function getUnreadNotificationCount(req, res, next) {
+  try {
+    const counts = await getUnreadCountsForUser(req.user.id);
+    return res.json({
+      success: true,
+      data: counts,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
+ * PATCH /api/notifications/:id/read
+ */
+export async function markNotificationReadById(req, res, next) {
+  try {
+    const userId = req.user.id;
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_ID', message: 'Invalid notification ID.' },
+      });
+    }
+
+    const existing = await Notification.findOne({ _id: id, user_id: userId });
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        error: { code: 'NOT_FOUND', message: 'Notification not found.' },
+      });
+    }
+
+    if (!existing.read_at) {
+      existing.read_at = new Date();
+      await existing.save();
+    }
+
+    const counts = await getUnreadCountsForUser(userId);
+    return res.json({
+      success: true,
+      data: {
+        notification: formatNotificationItem(existing.toObject()),
+        unreadCount: counts.count,
+        importantCount: counts.importantCount,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
+ * PATCH /api/notifications/read-all
+ */
+export async function markAllNotificationsRead(req, res, next) {
+  try {
+    const userId = req.user.id;
+    if (mongoose.connection.readyState === 1) {
+      await Notification.updateMany(
+        { user_id: userId, read_at: null },
+        { $set: { read_at: new Date() } }
+      );
+    }
+
+    return res.json({
+      success: true,
+      data: {
+        unreadCount: 0,
+        importantCount: 0,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
+ * DELETE /api/notifications/:id
+ */
+export async function deleteNotificationById(req, res, next) {
+  try {
+    const userId = req.user.id;
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_ID', message: 'Invalid notification ID.' },
+      });
+    }
+
+    const deleted = await Notification.findOneAndDelete({ _id: id, user_id: userId });
+    if (!deleted) {
+      return res.status(404).json({
+        success: false,
+        error: { code: 'NOT_FOUND', message: 'Notification not found.' },
+      });
+    }
+
+    const counts = await getUnreadCountsForUser(userId);
+    return res.json({
+      success: true,
+      data: {
+        deleted: true,
+        unreadCount: counts.count,
+        importantCount: counts.importantCount,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+/**
+ * POST /api/notifications/read (backward-compatible)
  */
 export async function markNotificationsRead(req, res, next) {
   try {
@@ -107,7 +261,10 @@ export async function markNotificationsRead(req, res, next) {
     if (!all && (!Array.isArray(ids) || ids.length === 0)) {
       return res.status(400).json({
         success: false,
-        error: { code: 'INVALID_PAYLOAD', message: "Must provide 'ids' array or 'all: true'." },
+        error: {
+          code: 'INVALID_PAYLOAD',
+          message: "Must provide 'ids' array or 'all: true'.",
+        },
       });
     }
 
@@ -130,13 +287,13 @@ export async function markNotificationsRead(req, res, next) {
       }
     }
 
-    const unreadCount = mongoose.connection.readyState === 1
-      ? await Notification.countDocuments({ user_id: userId, read_at: null })
-      : 0;
-
+    const counts = await getUnreadCountsForUser(userId);
     return res.json({
       success: true,
-      data: { unreadCount },
+      data: {
+        unreadCount: counts.count,
+        importantCount: counts.importantCount,
+      },
     });
   } catch (error) {
     return next(error);

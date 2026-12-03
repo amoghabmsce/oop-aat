@@ -7,7 +7,7 @@ import {
 } from '../constants/navigation.js';
 import { ProfileSection } from './Sidebar.jsx';
 
-const MOBILE_TABS = NAVIGATION.primary;
+const MOBILE_TABS = NAVIGATION.primary.filter((item) => item.id !== 'search');
 
 export default function BottomTabBar({ user, isAuthenticated, onSignOut }) {
   const [moreOpen, setMoreOpen] = useState(false);

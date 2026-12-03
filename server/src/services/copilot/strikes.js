@@ -31,7 +31,7 @@ export function detectDeterministicProbe(message) {
  * @returns {Promise<{ locked: boolean, retryAfterSeconds?: number }>}
  */
 export async function checkCooldown(userId, now = new Date()) {
-  const record = await CopilotStrike.findOne({ userId });
+  const record = await CopilotStrike.findOne({ ownerId: userId });
   if (!record) return { locked: false };
 
   const nowMs = now.getTime();
@@ -56,18 +56,20 @@ export async function recordStrike(userId, category, message, now = new Date()) 
   const nowMs = now.getTime();
   const truncatedMessage = String(message || '').slice(0, 120);
 
-  let record = await CopilotStrike.findOne({ userId });
+  let record = await CopilotStrike.findOne({ ownerId: userId });
   if (!record) {
     record = new CopilotStrike({
-      userId,
+      ownerId: userId,
       count: 0,
       windowStart: now,
       lockedUntil: null,
       lockoutCount24h: 0,
       lastLockoutAt: null,
       events: [],
+      expiresAt: new Date(nowMs + COPILOT_LIMITS.STRIKE_DECAY_MS),
     });
   }
+  record.expiresAt = new Date(nowMs + COPILOT_LIMITS.STRIKE_DECAY_MS);
 
   // Decay strikes and lockout counter after 24 hours
   const lastActivityMs = Math.max(
@@ -83,7 +85,10 @@ export async function recordStrike(userId, category, message, now = new Date()) 
   }
 
   // Reset 15-minute window if expired
-  if (!record.windowStart || nowMs - record.windowStart.getTime() > COPILOT_LIMITS.STRIKE_WINDOW_MS) {
+  if (
+    !record.windowStart ||
+    nowMs - record.windowStart.getTime() > COPILOT_LIMITS.STRIKE_WINDOW_MS
+  ) {
     record.count = 0;
     record.windowStart = now;
   }

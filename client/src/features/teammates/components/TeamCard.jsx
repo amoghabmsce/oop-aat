@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Avatar from '../../../components/Avatar.jsx';
+import { profilePath } from '../../../utils/profilePath.js';
 import { formatDaysRemaining } from '../constants.js';
 
 export default function TeamCard({ post, onDraftClick }) {
@@ -41,8 +42,8 @@ export default function TeamCard({ post, onDraftClick }) {
 
   const handleProfileClick = (e) => {
     e.stopPropagation();
-    if (host.id) {
-      navigate(`/profile/${host.id}`);
+    if (host.id || host.username) {
+      navigate(profilePath(host));
     } else {
       navigate('/profile');
     }

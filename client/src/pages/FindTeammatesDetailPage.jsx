@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import BackButton from '../components/BackButton.jsx';
 import Avatar from '../components/Avatar.jsx';
+import { profilePath } from '../utils/profilePath.js';
 import Toast from '../components/Toast.jsx';
 import ConfirmModal from '../features/teammates/components/ConfirmModal.jsx';
 import ApplyModal from '../features/teammates/components/ApplyModal.jsx';
@@ -306,7 +307,7 @@ export default function FindTeammatesDetailPage() {
           {/* Creator Header */}
           <div className="team-dossier-creator-header">
             <Link
-              to={host.id ? `/profile/${host.id}` : '/profile'}
+              to={profilePath(host)}
               className="team-creator-profile-link"
               aria-label={`View ${host.name || 'creator'}'s profile`}
             >

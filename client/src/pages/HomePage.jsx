@@ -6,8 +6,10 @@ import CampusMatches from '../components/CampusMatches.jsx';
 import NoticeStrip from '../components/NoticeStrip.jsx';
 import Toast from '../components/Toast.jsx';
 import RequestModal from '../features/skillshare/components/RequestModal.jsx';
+import CopilotForYouStrip from '../components/copilot/CopilotForYouStrip.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useHomeFeed } from '../features/home/useHomeFeed.js';
+import { useCopilotSuggestions } from '../hooks/useCopilotSuggestions.js';
 import { DEPARTMENTS } from '../../../shared/constants/departments.js';
 import { deleteTeammatePost } from '../features/teammates/api.js';
 import { deleteSkillPost } from '../features/skillshare/api.js';
@@ -35,6 +37,7 @@ export default function HomePage() {
     loadingMore,
     error,
     filters,
+    isCopilotFiltered,
     setFilters,
     resetFilters,
     loadMore,
@@ -42,6 +45,8 @@ export default function HomePage() {
     updateItem,
     removeItem,
   } = useHomeFeed();
+
+  const copilotSuggestions = useCopilotSuggestions({ enabled: Boolean(user) });
 
   const effectiveNewPostsCount = statusNewPostsCount || 0;
 
@@ -64,7 +69,14 @@ export default function HomePage() {
         setHomeStatusParams({ since: null });
       }
     };
-  }, [asOf, filters.type, filters.department, filters.openOnly, filters.endingSoon, setHomeStatusParams]);
+  }, [
+    asOf,
+    filters.type,
+    filters.department,
+    filters.openOnly,
+    filters.endingSoon,
+    setHomeStatusParams,
+  ]);
 
   const handleRefresh = async () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -181,7 +193,15 @@ export default function HomePage() {
             aria-expanded={mobileFilterOpen}
             aria-label="Filter posts by department and status"
           >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
             </svg>
             <span>
@@ -195,7 +215,10 @@ export default function HomePage() {
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              style={{ transform: mobileFilterOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}
+              style={{
+                transform: mobileFilterOpen ? 'rotate(180deg)' : 'none',
+                transition: 'transform 0.15s',
+              }}
               aria-hidden="true"
             >
               <polyline points="6 9 12 15 18 9" />
@@ -204,7 +227,11 @@ export default function HomePage() {
         </div>
 
         {mobileFilterOpen && (
-          <div className="home-mobile-filter-panel" role="region" aria-label="Mobile feed filters">
+          <div
+            className="home-mobile-filter-panel"
+            role="region"
+            aria-label="Mobile feed filters"
+          >
             <div className="home-mobile-filter-scroll">
               <button
                 type="button"
@@ -266,12 +293,45 @@ export default function HomePage() {
                 <path d="M12 19V5M5 12l7-7 7 7" />
               </svg>
               <span>
-                {effectiveNewPostsCount} new {effectiveNewPostsCount === 1 ? 'post' : 'posts'}
+                {effectiveNewPostsCount} new{' '}
+                {effectiveNewPostsCount === 1 ? 'post' : 'posts'}
               </span>
             </button>
           </div>
         )}
       </section>
+
+      {/* "For you" Personalized Strip */}
+      <CopilotForYouStrip
+        items={copilotSuggestions.items}
+        loading={copilotSuggestions.loading}
+        refreshing={copilotSuggestions.refreshing}
+        error={copilotSuggestions.error}
+        rateLimited={copilotSuggestions.rateLimited}
+        onRefresh={copilotSuggestions.refresh}
+        onRetry={copilotSuggestions.retry}
+        onDismiss={copilotSuggestions.dismiss}
+      />
+
+      {/* Copilot "Show on home" Filter Banner */}
+      {isCopilotFiltered && (
+        <div className="copilot-home-filter-banner" role="status">
+          <span className="text-small">
+            Filtered by Campus Copilot
+            {filters.type !== 'all'
+              ? ` · ${filters.type === 'team_request' ? 'Team requests' : 'Skill share'}`
+              : ''}
+            {filters.department ? ` · ${filters.department}` : ''}
+          </span>
+          <button
+            type="button"
+            className="copilot-home-filter-clear text-small"
+            onClick={resetFilters}
+          >
+            Clear filter
+          </button>
+        </div>
+      )}
 
       {/* 12-Column Grid */}
       <div className="home-grid">
@@ -460,7 +520,11 @@ export default function HomePage() {
             {/* Sort Options: Recommended | Latest */}
             <div className="home-filter-group">
               <label className="home-filter-label">Sort</label>
-              <div className="home-filter-pills" role="radiogroup" aria-label="Sort order">
+              <div
+                className="home-filter-pills"
+                role="radiogroup"
+                aria-label="Sort order"
+              >
                 <button
                   type="button"
                   role="radio"

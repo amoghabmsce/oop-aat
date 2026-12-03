@@ -13,9 +13,72 @@ import {
 } from '../utils/token.js';
 import { isEmailAdmin, syncUserRole } from '../utils/adminCheck.js';
 import { DEPARTMENTS } from '../../../shared/constants/departments.js';
+import {
+  buildUsernameCandidates,
+  validateUsername,
+} from '../../../shared/validators/username.js';
 import { sanitizePlainText } from '../utils/profileValidation.js';
 
 const STUDY_YEARS = ['1st', '2nd', '3rd', '4th', 'Postgraduate'];
+
+async function findAvailableSuggestions(seedText, limit = 3) {
+  const candidates = buildUsernameCandidates(seedText, 8);
+  if (candidates.length === 0) return [];
+  const existing = await User.find({ username: { $in: candidates } })
+    .select('username')
+    .lean();
+  const taken = new Set(existing.map((u) => u.username));
+  return candidates.filter((c) => !taken.has(c)).slice(0, limit);
+}
+
+/**
+ * GET /api/auth/username-available?u=...&name=...
+ * Public availability check with verified suggestions.
+ */
+export const checkUsernameAvailability = async (req, res, next) => {
+  try {
+    const raw = req.query.u;
+    const seedName = typeof req.query.name === 'string' ? req.query.name : '';
+    const check = validateUsername(raw);
+
+    if (!check.valid) {
+      const suggestions = await findAvailableSuggestions(seedName || raw || 'campus');
+      return res.json({
+        success: true,
+        data: {
+          available: false,
+          reason: check.code,
+          message: check.message,
+          suggestions,
+        },
+      });
+    }
+
+    const exists = await User.exists({ username: check.normalized });
+    if (exists) {
+      const suggestions = await findAvailableSuggestions(seedName || check.normalized);
+      return res.json({
+        success: true,
+        data: {
+          available: false,
+          reason: 'USERNAME_TAKEN',
+          message: 'That Campus Connect ID is already taken.',
+          suggestions,
+        },
+      });
+    }
+
+    return res.json({
+      success: true,
+      data: {
+        available: true,
+        suggestions: [],
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
 
 /**
  * Register a new user
@@ -23,7 +86,7 @@ const STUDY_YEARS = ['1st', '2nd', '3rd', '4th', 'Postgraduate'];
  */
 export const register = async (req, res, next) => {
   try {
-    const { name, email, password, role, department, yearOfStudy, gradYear, bio } =
+    const { name, email, password, role, department, yearOfStudy, gradYear, bio, username } =
       req.body;
     const fullName = sanitizePlainText(name);
 
@@ -74,7 +137,19 @@ export const register = async (req, res, next) => {
       });
     }
 
-    // Check if user already exists
+    const usernameCheck = validateUsername(username);
+    if (!usernameCheck.valid) {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: usernameCheck.code,
+          field: 'username',
+          message: usernameCheck.message,
+        },
+      });
+    }
+
+    // Check if user or username already exists
     const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
     if (existingUser) {
       return res.status(409).json({
@@ -83,9 +158,22 @@ export const register = async (req, res, next) => {
       });
     }
 
+    const existingUsername = await User.exists({ username: usernameCheck.normalized });
+    if (existingUsername) {
+      return res.status(409).json({
+        success: false,
+        error: {
+          code: 'USERNAME_TAKEN',
+          field: 'username',
+          message: 'That Campus Connect ID is already taken.',
+        },
+      });
+    }
+
     const user = new User({
       name: fullName,
       email: email.toLowerCase().trim(),
+      username: usernameCheck.normalized,
       password,
       role: assignedRole,
       department: department?.trim() || '',
@@ -113,7 +201,22 @@ export const register = async (req, res, next) => {
     const refreshToken = generateRefreshToken(user);
 
     user.refreshToken = refreshToken;
-    await user.save();
+    try {
+      await user.save();
+    } catch (saveErr) {
+      if (saveErr?.code === 11000 && saveErr?.keyPattern?.username) {
+        await Session.deleteOne({ _id: sessionId }).catch(() => {});
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'USERNAME_TAKEN',
+            field: 'username',
+            message: 'That Campus Connect ID is already taken.',
+          },
+        });
+      }
+      throw saveErr;
+    }
 
     // Set cookies
     setTokenCookies(res, accessToken, refreshToken, req, maxAgeSeconds);
@@ -205,7 +308,22 @@ export const login = async (req, res, next) => {
 
     // Save refresh token to user
     user.refreshToken = refreshToken;
-    await user.save();
+    try {
+      await user.save();
+    } catch (saveErr) {
+      if (saveErr?.code === 11000 && saveErr?.keyPattern?.username) {
+        await Session.deleteOne({ _id: sessionId }).catch(() => {});
+        return res.status(409).json({
+          success: false,
+          error: {
+            code: 'USERNAME_TAKEN',
+            field: 'username',
+            message: 'That Campus Connect ID is already taken.',
+          },
+        });
+      }
+      throw saveErr;
+    }
 
     // Set httpOnly cookies
     setTokenCookies(res, accessToken, refreshToken, req, maxAgeSeconds);

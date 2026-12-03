@@ -5,13 +5,17 @@ import {
   refresh,
   logout,
   getMe,
+  checkUsernameAvailability,
 } from '../controllers/authController.js';
 import {
   startGoogleAuth,
   googleAuthCallback,
 } from '../controllers/googleAuthController.js';
 import { authenticate, authorize } from '../middleware/auth.js';
-import { authRateLimiter } from '../middleware/rateLimiter.js';
+import {
+  authRateLimiter,
+  usernameAvailabilityRateLimiter,
+} from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 
@@ -19,6 +23,7 @@ const router = express.Router();
 router.use('/login', authRateLimiter);
 router.use('/register', authRateLimiter);
 router.use('/google', authRateLimiter);
+router.get('/username-available', usernameAvailabilityRateLimiter, checkUsernameAvailability);
 
 // Google OAuth 2.0 PKCE flow endpoints
 router.get('/google', startGoogleAuth);

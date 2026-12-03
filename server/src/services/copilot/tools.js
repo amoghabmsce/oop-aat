@@ -4,6 +4,7 @@ import TeamPost from '../../models/TeamPost.js';
 import User from '../../models/User.js';
 import { DEPARTMENTS } from '../../../../shared/constants/departments.js';
 import { COPILOT_LIMITS } from './constants.js';
+import { createProfileProposal } from './proposals.js';
 
 const TEAM_CATEGORIES = ['project', 'hackathon', 'competition', 'study_group'];
 const YEAR_OPTIONS = ['1st', '2nd', '3rd', '4th', 'Postgraduate'];
@@ -48,7 +49,8 @@ function sanitizeStringArray(arr, maxItems = 5, maxItemLen = 32, enumList = null
  * Public card formatters (never expose email, password, tokens, or private fields).
  */
 export function formatSkillPostCard(post) {
-  const author = post.authorId && typeof post.authorId === 'object' ? post.authorId : null;
+  const author =
+    post.authorId && typeof post.authorId === 'object' ? post.authorId : null;
   return {
     kind: 'skill_post',
     id: String(post._id),
@@ -107,6 +109,7 @@ export function formatPersonCard(user) {
     kind: 'person',
     id: String(user._id),
     name: user.name,
+    username: user.username || '',
     headline: user.headline || '',
     department: user.department || '',
     year: user.yearOfStudy || '',
@@ -114,13 +117,13 @@ export function formatPersonCard(user) {
     skillsITeach: Array.isArray(user.skillsITeach)
       ? user.skillsITeach
       : Array.isArray(user.skillsToShare)
-      ? user.skillsToShare
-      : [],
+        ? user.skillsToShare
+        : [],
     skillsIWantToLearn: Array.isArray(user.skillsIWantToLearn)
       ? user.skillsIWantToLearn
       : Array.isArray(user.skillsToLearn)
-      ? user.skillsToLearn
-      : [],
+        ? user.skillsToLearn
+        : [],
     interests: Array.isArray(user.interests) ? user.interests : [],
     avatar: user.avatarUrl || user.avatar || '',
   };
@@ -154,11 +157,7 @@ export async function searchSkillPostsTool(rawArgs = {}) {
   }
   if (queryText) {
     const qRegex = new RegExp(escapeRegex(queryText), 'i');
-    const qClause = [
-      { title: qRegex },
-      { description: qRegex },
-      { tags: qRegex },
-    ];
+    const qClause = [{ title: qRegex }, { description: qRegex }, { tags: qRegex }];
     if (filter.$or) {
       filter.$and = [{ $or: filter.$or }, { $or: qClause }];
       delete filter.$or;
@@ -278,7 +277,7 @@ export async function searchPeopleTool(rawArgs = {}, currentUserId = null) {
 /**
  * Executes an allowed tool by name with strict validation.
  */
-export async function executeCopilotTool(name, args, currentUserId) {
+export async function executeCopilotTool(name, args, currentUserId, context = {}) {
   switch (name) {
     case 'search_skill_posts':
       return searchSkillPostsTool(args);
@@ -286,6 +285,12 @@ export async function executeCopilotTool(name, args, currentUserId) {
       return searchTeamPostsTool(args);
     case 'search_people':
       return searchPeopleTool(args, currentUserId);
+    case 'propose_profile_update':
+      return createProfileProposal({
+        userId: currentUserId,
+        rawArgs: args,
+        userMessage: context.userMessage || '',
+      });
     default:
       throw new Error(`Unauthorized tool call: ${name}`);
   }
@@ -440,6 +445,44 @@ export const COPILOT_TOOL_DECLARATIONS = [
           enum: AVAILABILITY_OPTIONS,
           description: 'Collaboration availability status.',
         },
+      },
+    },
+  },
+  {
+    name: 'propose_profile_update',
+    description:
+      'Create a pending profile update proposal for the signed-in user to review and confirm. Never writes directly. Only propose values explicitly stated by the user or from their existing profile.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        headline: {
+          type: 'STRING',
+          description: 'Short profile headline (max 80 chars).',
+        },
+        bio: { type: 'STRING', description: 'Profile bio (max 300 chars).' },
+        location: {
+          type: 'STRING',
+          description: 'Campus or city location (max 60 chars).',
+        },
+        pronouns: {
+          type: 'STRING',
+          enum: ['she/her', 'he/him', 'they/them', 'Other', 'Prefer not to say'],
+        },
+        availabilityStatus: {
+          type: 'STRING',
+          enum: ['Open to collaborate', 'Looking for a team', 'Busy'],
+        },
+        department: {
+          type: 'STRING',
+          enum: DEPARTMENTS,
+        },
+        yearOfStudy: {
+          type: 'STRING',
+          enum: YEAR_OPTIONS,
+        },
+        interests: { type: 'ARRAY', items: { type: 'STRING' } },
+        skillsITeach: { type: 'ARRAY', items: { type: 'STRING' } },
+        skillsIWantToLearn: { type: 'ARRAY', items: { type: 'STRING' } },
       },
     },
   },

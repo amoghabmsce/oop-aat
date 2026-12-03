@@ -1,0 +1,258 @@
+/* Search Page Stylesheet (Campus Atlas tokens only) */
+
+.search-page {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-6) var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  color: var(--atlas-text);
+}
+
+.search-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.search-title {
+  margin: 0;
+}
+
+.search-bar-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--atlas-radius-input);
+  background-color: var(--atlas-surface);
+}
+
+.search-bar-form:focus-within {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}
+
+.search-bar-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--atlas-text);
+  font-size: var(--font-size-base);
+  outline: none;
+}
+
+.search-bar-clear {
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--atlas-text-muted-strong);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+.search-bar-clear:focus-visible,
+.search-tab:focus-visible,
+.search-chip:focus-visible,
+.search-person-card:focus-visible,
+.search-post-card:focus-visible,
+.search-btn:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}
+
+.search-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.search-tabs,
+.search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.search-tab,
+.search-chip {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--atlas-border);
+  background-color: var(--atlas-surface);
+  color: var(--atlas-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.search-tab.is-active,
+.search-chip.is-active {
+  background-color: var(--atlas-primary);
+  border-color: var(--atlas-primary);
+  color: var(--atlas-surface);
+}
+
+.search-open-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: var(--font-size-sm);
+  color: var(--atlas-text);
+  cursor: pointer;
+}
+
+.search-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.search-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.search-section-title {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--atlas-text);
+}
+
+.search-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+.search-person-card,
+.search-post-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background-color: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--atlas-radius-card);
+  box-shadow: var(--atlas-shadow-card);
+  text-decoration: none;
+  color: inherit;
+  transition: transform var(--atlas-motion-fast) ease, border-color var(--atlas-motion-fast) ease;
+}
+
+.search-person-card:hover,
+.search-post-card:hover {
+  border-color: var(--atlas-primary);
+}
+
+.search-person-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.search-person-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.search-person-name {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--atlas-text);
+}
+
+.search-person-handle,
+.search-person-sub,
+.search-post-meta {
+  font-size: var(--font-size-xs);
+  color: var(--atlas-text-muted-strong);
+}
+
+.search-post-title {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--atlas-text);
+}
+
+.search-post-desc {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--atlas-text-muted-strong);
+}
+
+.search-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.search-tag {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--atlas-bg);
+  border: 1px solid var(--atlas-border);
+  font-size: var(--font-size-xs);
+  color: var(--atlas-text-muted-strong);
+}
+
+.search-highlight {
+  background-color: var(--atlas-soft-green);
+  color: var(--atlas-text);
+  text-decoration: underline;
+  font-weight: var(--font-weight-semibold);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.search-state-card {
+  padding: var(--space-8) var(--space-4);
+  background-color: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--atlas-radius-card);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.search-btn {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: var(--atlas-radius-button);
+  border: 1px solid var(--atlas-border);
+  background-color: var(--atlas-surface);
+  color: var(--atlas-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.search-btn--primary {
+  background-color: var(--atlas-primary);
+  border-color: var(--atlas-primary);
+  color: var(--atlas-surface);
+}

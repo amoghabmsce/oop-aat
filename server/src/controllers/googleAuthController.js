@@ -23,6 +23,7 @@ import {
 } from '../utils/oauthState.js';
 import { isEmailAdmin } from '../utils/adminCheck.js';
 import { DEPARTMENTS } from '../../../shared/constants/departments.js';
+import { validateUsername } from '../../../shared/validators/username.js';
 import { sanitizePlainText } from '../utils/profileValidation.js';
 
 const STUDY_YEARS = ['1st', '2nd', '3rd', '4th', 'Postgraduate'];
@@ -142,9 +143,10 @@ export const startGoogleAuth = async (req, res, next) => {
     const state = crypto.randomBytes(24).toString('hex');
     const department = String(req.query.department || '').trim();
     const yearOfStudy = String(req.query.yearOfStudy || '').trim();
+    const rawUsername = String(req.query.username || '').trim();
     const returnTo = sanitizeReturnTo(req.query.returnTo);
     const rememberMe = req.query.rememberMe === 'true';
-    const hasSignupData = Boolean(department || yearOfStudy);
+    const hasSignupData = Boolean(department || yearOfStudy || rawUsername);
     if (
       hasSignupData &&
       (!DEPARTMENTS.includes(department) || !STUDY_YEARS.includes(yearOfStudy))
@@ -156,6 +158,22 @@ export const startGoogleAuth = async (req, res, next) => {
           message: 'Choose a valid department and year of study before signing up.',
         },
       });
+    }
+
+    let validUsername = null;
+    if (hasSignupData) {
+      const usernameCheck = validateUsername(rawUsername);
+      if (!usernameCheck.valid) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: usernameCheck.code,
+            field: 'username',
+            message: usernameCheck.message,
+          },
+        });
+      }
+      validUsername = usernameCheck.normalized;
     }
 
     // 2. Generate PKCE code_verifier (high-entropy cryptographic random string)
@@ -180,7 +198,11 @@ export const startGoogleAuth = async (req, res, next) => {
         codeVerifier,
         returnTo,
         rememberMe,
-        ...(hasSignupData && { department, yearOfStudy }),
+        ...(hasSignupData && {
+          department,
+          yearOfStudy,
+          ...(validUsername ? { username: validUsername } : {}),
+        }),
       }),
       oauthCookieOptions(req)
     );
@@ -365,6 +387,16 @@ export const googleAuthCallback = async (req, res) => {
             : '';
 
         // Create brand new user (Default role: 'student' unless in ADMIN_EMAILS)
+        const signupUsernameCheck = oauthState.username
+          ? validateUsername(oauthState.username)
+          : null;
+        const usernameTaken =
+          signupUsernameCheck?.valid &&
+          (await User.exists({ username: signupUsernameCheck.normalized }));
+        if (usernameTaken) {
+          return redirectToLogin(res, 'AUTH_USERNAME_TAKEN');
+        }
+
         user = new User({
           name: fullName,
           email,
@@ -373,6 +405,9 @@ export const googleAuthCallback = async (req, res) => {
           role: newRole,
           department,
           yearOfStudy,
+          ...(signupUsernameCheck?.valid
+            ? { username: signupUsernameCheck.normalized }
+            : {}),
           status: 'active',
           emailVerified: true,
         });

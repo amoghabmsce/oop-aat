@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import ProfileEditPage from './pages/ProfileEditPage.jsx';
+import ChooseIdPage from './pages/ChooseIdPage.jsx';
 import SkillShareExplorePage from './pages/SkillShareExplorePage.jsx';
 import SkillShareNewPage from './pages/SkillShareNewPage.jsx';
 import SkillShareDetailPage from './pages/SkillShareDetailPage.jsx';
@@ -21,6 +22,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 import SessionsPage from './pages/SessionsPage.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
 import SearchResultsPage from './pages/SearchResultsPage.jsx';
+import CopilotHistoryPage from './pages/CopilotHistoryPage.jsx';
 
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage defaultMode="login" /> },
@@ -131,6 +133,14 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'copilot/history',
+        element: (
+          <ProtectedRoute>
+            <CopilotHistoryPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'profile/edit',
         element: (
           <ProtectedRoute>
@@ -155,6 +165,14 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: 'u/:username',
+        element: (
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: 'admin',
         element: (
           <ProtectedRoute allowedRoles={['admin']}>
@@ -167,6 +185,14 @@ const router = createBrowserRouter([
         element: <NotFoundPage />,
       },
     ],
+  },
+  {
+    path: '/choose-id',
+    element: (
+      <ProtectedRoute>
+        <ChooseIdPage />
+      </ProtectedRoute>
+    ),
   },
 ]);
 

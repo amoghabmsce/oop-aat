@@ -17,6 +17,7 @@ import mongoose from 'mongoose';
 import User from '../src/models/User.js';
 import TeamPost from '../src/models/TeamPost.js';
 import TeamMember from '../src/models/TeamMember.js';
+import TeamHistory from '../src/models/TeamHistory.js';
 import SkillPost from '../src/models/SkillPost.js';
 import SkillRequest from '../src/models/SkillRequest.js';
 import SkillSession from '../src/models/SkillSession.js';
@@ -85,11 +86,13 @@ async function run() {
     $or: [{ user_id: { $in: demoUserIds } }, { dismissed_user_id: { $in: demoUserIds } }],
   });
 
-  // 7. Delete demo users (@demo.invalid)
+  // 7. Delete demo users (@demo.invalid) and demo team history ([Demo])
+  const deletedTeamHistory = await TeamHistory.deleteMany({ title: { $regex: /^\[Demo\]/ } });
   const deletedUsers = await User.deleteMany({ email: { $regex: /@demo\.invalid$/ } });
 
   console.log(`[Demo Cleanup] Removed ${deletedPosts.deletedCount} demo team posts.`);
   console.log(`[Demo Cleanup] Removed ${deletedMembers.deletedCount} team member rows.`);
+  console.log(`[Demo Cleanup] Removed ${deletedTeamHistory.deletedCount} demo past team history entries.`);
   console.log(`[Demo Cleanup] Removed ${deletedSkillPosts.deletedCount} demo skill posts.`);
   console.log(`[Demo Cleanup] Removed ${deletedRequests.deletedCount} demo skill requests.`);
   console.log(`[Demo Cleanup] Removed ${deletedSessions.deletedCount} demo skill sessions.`);

@@ -35,35 +35,47 @@ export const copilotPerMinuteLimiter = rateLimit({
 });
 
 /**
- * Per-user daily quota stored in MongoDB.
+ * Checks and increments per-user daily model quota in MongoDB.
+ * Called only when a request proceeds to the Gemini model (never for fast-path hits).
+ * @returns {Promise<{ allowed: boolean, resetAt?: string }>}
+ */
+export async function checkAndIncrementDailyQuota(userId) {
+  const dailyLimit = Math.max(1, Number(process.env.COPILOT_DAILY_LIMIT || 40));
+  const now = new Date();
+  const day = getTodayInCampusTz(now);
+  const resetAt = getNextMidnightCampusTzIso();
+
+  const usage = await CopilotUsage.findOne({ ownerId: userId, day });
+  if (usage && usage.chatCount >= dailyLimit) {
+    return { allowed: false, resetAt };
+  }
+
+  const expiresAt = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+  await CopilotUsage.findOneAndUpdate(
+    { ownerId: userId, day },
+    { $inc: { chatCount: 1 }, $setOnInsert: { expiresAt } },
+    { upsert: true, new: true }
+  );
+
+  return { allowed: true };
+}
+
+/**
+ * Middleware wrapper for backward compatibility.
  */
 export async function copilotDailyQuota(req, res, next) {
   try {
-    const userId = req.user?.id;
-    const dailyLimit = Math.max(1, Number(process.env.COPILOT_DAILY_LIMIT || 40));
-    const now = new Date();
-    const dateKey = getTodayInCampusTz(now);
-    const resetAt = getNextMidnightCampusTzIso();
-
-    const usage = await CopilotUsage.findOne({ userId, dateKey });
-    if (usage && usage.chatCount >= dailyLimit) {
+    const result = await checkAndIncrementDailyQuota(req.user?.id);
+    if (!result.allowed) {
       return res.status(429).json({
         success: false,
         error: {
           code: 'COPILOT_RATE_LIMIT',
           message: 'Daily Copilot limit reached. Please try again tomorrow.',
-          resetAt,
+          resetAt: result.resetAt,
         },
       });
     }
-
-    const expiresAt = new Date(now.getTime() + 48 * 60 * 60 * 1000);
-    await CopilotUsage.findOneAndUpdate(
-      { userId, dateKey },
-      { $inc: { chatCount: 1 }, $setOnInsert: { expiresAt } },
-      { upsert: true, new: true }
-    );
-
     next();
   } catch (err) {
     next(err);
@@ -82,7 +94,8 @@ export function copilotConcurrencyGuard(req, res, next) {
       success: false,
       error: {
         code: 'COPILOT_CONCURRENT_REQUEST',
-        message: 'A Copilot request is already in progress. Please wait for it to finish.',
+        message:
+          'A Copilot request is already in progress. Please wait for it to finish.',
       },
     });
   }

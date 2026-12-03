@@ -1,6 +1,11 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import Avatar from './Avatar.jsx';
+import {
+  NAVIGATION,
+  NavigationIcon,
+  isNavigationEnabled,
+} from '../constants/navigation.js';
 
 export function ProfileSection({ user, className = '', onClick }) {
   const userName = user?.fullName || user?.name || 'Campus Member';
@@ -102,69 +107,48 @@ export default function Sidebar({
             </Link>
           )}
 
-          {/* Main Navigation Links */}
+          {/* Main Navigation Links (config-driven) */}
           <nav className="stitch-sidebar-nav" aria-label="Primary Navigation">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) => `stitch-nav-item${isActive ? ' is-active' : ''}`}
-              onClick={onCloseMobile}
-            >
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" />
-              </svg>
-              <span>Home</span>
-            </NavLink>
+            {NAVIGATION.primary
+              .filter((item) => isNavigationEnabled(item.flag))
+              .map((item) => (
+                <NavLink
+                  key={item.id}
+                  to={item.path}
+                  end={item.path === '/'}
+                  title={item.label}
+                  aria-label={item.label}
+                  className={({ isActive }) =>
+                    `stitch-nav-item${isActive ? ' is-active' : ''}`
+                  }
+                  onClick={onCloseMobile}
+                >
+                  <NavigationIcon name={item.icon} size={20} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
 
-            <NavLink
-              to="/find-teammates"
-              className={({ isActive }) => `stitch-nav-item${isActive ? ' is-active' : ''}`}
-              onClick={onCloseMobile}
-            >
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-              <span>Find Teammates</span>
-            </NavLink>
-
-            <NavLink
-              to="/skills"
-              className={({ isActive }) => `stitch-nav-item${isActive ? ' is-active' : ''}`}
-              onClick={onCloseMobile}
-            >
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-                <path d="M6 6h10M6 10h10" />
-              </svg>
-              <span>Skill Share</span>
-            </NavLink>
-
-            <NavLink
-              to="/sessions"
-              className={({ isActive }) => `stitch-nav-item${isActive ? ' is-active' : ''}`}
-              onClick={onCloseMobile}
-            >
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="17" rx="2" />
-                <path d="M16 2v4M8 2v4M3 10h18" />
-              </svg>
-              <span>Sessions</span>
-            </NavLink>
-
-            {user?.role === 'admin' && (
-              <NavLink
-                to="/admin"
-                className={({ isActive }) => `stitch-nav-item${isActive ? ' is-active' : ''}`}
-                onClick={onCloseMobile}
-              >
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                </svg>
-                <span>Admin Console</span>
-              </NavLink>
-            )}
+            {NAVIGATION.admin
+              .filter(
+                (item) =>
+                  isNavigationEnabled(item.flag) &&
+                  (!item.roles || item.roles.includes(user?.role))
+              )
+              .map((item) => (
+                <NavLink
+                  key={item.id}
+                  to={item.path}
+                  title={item.label}
+                  aria-label={item.label}
+                  className={({ isActive }) =>
+                    `stitch-nav-item${isActive ? ' is-active' : ''}`
+                  }
+                  onClick={onCloseMobile}
+                >
+                  <NavigationIcon name={item.icon} size={20} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
           </nav>
         </div>
 

@@ -125,7 +125,7 @@ export default function ProfileEditForm({
           </div>
         </div>
         {textField('fullName', 'Full name', 60)}
-        {textField('username', 'Username', 20, '3–20 lowercase letters, digits, or underscores.')}
+        {textField('username', 'Campus Connect ID', 20, '3–20 lowercase letters, numbers, underscores, or periods (changeable once every 30 days).')}
         <Field id="pronouns" label="Pronouns" error={errors.pronouns}>
           <select
             value={draft.pronouns}
