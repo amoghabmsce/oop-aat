@@ -2,9 +2,29 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { searchApi } from '../api/searchApi.js';
 
+const RECENT_SEARCHES_KEY = 'cc_recent_searches';
+
+function readRecentSearches() {
+  try {
+    const raw = localStorage.getItem(RECENT_SEARCHES_KEY);
+    const parsed = JSON.parse(raw || '[]');
+    return Array.isArray(parsed) ? parsed.filter((s) => typeof s === 'string' && s.trim()).slice(0, 5) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeRecentSearches(list) {
+  try {
+    localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(list));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 /**
  * State hook for the Search page with 300ms debounce, stale-request cancellation,
- * URL query sync (?q=&type=&kind=&openOnly=), and cursor pagination.
+ * URL query sync (?q=&type=&kind=&openOnly=), cursor pagination, and suggestions.
  */
 export function useSearch() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,6 +47,9 @@ export function useSearch() {
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
+  const [suggestions, setSuggestions] = useState({ people: [], skills: [], teams: [] });
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
+  const [recentSearches, setRecentSearches] = useState(readRecentSearches);
   const abortRef = useRef(null);
 
   useEffect(() => {
@@ -105,6 +128,13 @@ export function useSearch() {
       setHasMorePeople(Boolean(data?.hasMorePeople));
       setHasMorePosts(Boolean(data?.hasMorePosts));
       setNextCursor(data?.nextCursor || null);
+      setRecentSearches((prev) => {
+        const cleaned = debouncedQ.trim();
+        if (cleaned.length < 2) return prev;
+        const next = [cleaned, ...prev.filter((item) => item.toLowerCase() !== cleaned.toLowerCase())].slice(0, 5);
+        writeRecentSearches(next);
+        return next;
+      });
     } catch (err) {
       if (err?.name === 'AbortError') return;
       setError(err);
@@ -119,6 +149,32 @@ export function useSearch() {
     runInitial();
     return () => abortRef.current?.abort();
   }, [runInitial]);
+
+  useEffect(() => {
+    if (debouncedQ.length >= 2) return;
+    const controller = new AbortController();
+    setSuggestionsLoading(true);
+    searchApi
+      .getSuggestions({ signal: controller.signal })
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setSuggestions({
+          people: Array.isArray(data?.people) ? data.people : [],
+          skills: Array.isArray(data?.skills) ? data.skills : [],
+          teams: Array.isArray(data?.teams) ? data.teams : [],
+        });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setSuggestionsLoading(false);
+      });
+    return () => controller.abort();
+  }, [debouncedQ]);
+
+  const clearRecentSearches = useCallback(() => {
+    setRecentSearches([]);
+    writeRecentSearches([]);
+  }, []);
 
   const loadMore = useCallback(async () => {
     if (!nextCursor || loadingMore || debouncedQ.length < 2) return;
@@ -140,6 +196,13 @@ export function useSearch() {
       setHasMorePeople(Boolean(data?.hasMorePeople));
       setHasMorePosts(Boolean(data?.hasMorePosts));
       setNextCursor(data?.nextCursor || null);
+      setRecentSearches((prev) => {
+        const cleaned = debouncedQ.trim();
+        if (cleaned.length < 2) return prev;
+        const next = [cleaned, ...prev.filter((item) => item.toLowerCase() !== cleaned.toLowerCase())].slice(0, 5);
+        writeRecentSearches(next);
+        return next;
+      });
     } catch (err) {
       setError(err);
     } finally {
@@ -165,5 +228,9 @@ export function useSearch() {
     error,
     retry: runInitial,
     loadMore,
+    suggestions,
+    suggestionsLoading,
+    recentSearches,
+    clearRecentSearches,
   };
 }

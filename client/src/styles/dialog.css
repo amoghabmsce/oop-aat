@@ -1,0 +1,162 @@
+/* Shared Campus Connect Dialog System (Campus Atlas tokens only) */
+
+.cc-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--atlas-z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: var(--atlas-backdrop);
+  animation: ccDialogFade 160ms ease;
+}
+
+.cc-dialog {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--atlas-surface);
+  border: 1px solid var(--atlas-border);
+  border-radius: var(--atlas-radius-card);
+  box-shadow: 0 12px 32px rgba(23, 76, 73, 0.14);
+  padding: var(--space-6);
+  color: var(--atlas-text);
+  animation: ccDialogScale 160ms ease;
+}
+
+.cc-dialog--form {
+  width: min(560px, calc(100% - 32px));
+}
+
+.cc-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.cc-dialog__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  color: var(--atlas-text);
+}
+
+.cc-dialog__close {
+  min-width: 44px;
+  min-height: 44px;
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
+  border: none;
+  background: transparent;
+  color: var(--atlas-text-muted-strong);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cc-dialog__desc {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--atlas-text-muted-strong);
+  line-height: var(--line-height-relaxed);
+}
+
+.cc-dialog__body {
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.cc-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.cc-dialog__btn {
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: var(--atlas-radius-button);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cc-dialog__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cc-dialog__btn--secondary {
+  background-color: var(--atlas-surface);
+  color: var(--atlas-text);
+  border: 1px solid var(--atlas-border);
+}
+
+.cc-dialog__btn--primary {
+  background-color: var(--atlas-primary);
+  color: var(--atlas-surface);
+  border: 1px solid transparent;
+}
+
+.cc-dialog__btn--danger {
+  background-color: var(--atlas-danger-surface);
+  color: var(--atlas-danger);
+  border: 1px solid var(--atlas-danger);
+}
+
+.cc-dialog__btn:focus-visible,
+.cc-dialog__close:focus-visible {
+  outline: 2px solid var(--atlas-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .cc-dialog__footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .cc-dialog__btn {
+    width: 100%;
+  }
+}
+
+@keyframes ccDialogFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ccDialogScale {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-dialog-backdrop,
+  .cc-dialog {
+    animation: none !important;
+  }
+}

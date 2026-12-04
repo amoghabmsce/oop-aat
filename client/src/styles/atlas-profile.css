@@ -382,9 +382,13 @@
 }
 
 .profile-page {
-  width: min(100%, var(--atlas-page-max-width));
+  width: min(100%, 1180px);
   margin: 0 auto;
   color: var(--atlas-text);
+}
+
+.profile-back-row {
+  margin-bottom: var(--space-4);
 }
 
 .profile-view-grid {
@@ -411,6 +415,7 @@
 }
 
 .profile-cover {
+  position: relative;
   min-height: var(--atlas-cover-height);
   background: var(--atlas-cover-atlas);
 }
@@ -439,6 +444,8 @@
 }
 
 .profile-avatar {
+  position: relative;
+  z-index: 1;
   width: var(--atlas-avatar-large);
   height: var(--atlas-avatar-large);
   flex: none;
@@ -460,7 +467,7 @@
 .profile-identity {
   min-width: 0;
   flex: 1;
-  padding-top: var(--space-8);
+  padding-top: var(--space-10);
 }
 
 .profile-header-actions {
@@ -1140,6 +1147,10 @@
 @media (min-width: 1280px) {
   .profile-view-grid {
     grid-template-columns: minmax(0, 1fr) var(--atlas-contact-width);
+  }
+
+  .profile-view-grid.profile-view-grid--single {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .profile-contact-column {
@@ -2653,7 +2664,97 @@
 
 @media (prefers-reduced-motion: reduce) {
   .atlas-sidebar,
-  .atlas-nav-link {
+  .atlas-nav-link,
+  .cc-collapsible__chevron,
+  .cc-collapsible__panel {
     transition: none;
   }
+}
+
+/* CollapsibleSection */
+.cc-collapsible {
+  background: var(--atlas-surface);
+  border: var(--border-width) solid var(--atlas-border);
+  border-radius: var(--atlas-radius-card);
+  box-shadow: var(--atlas-shadow-card);
+  padding: var(--space-5) var(--space-6);
+}
+
+.cc-collapsible__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cc-collapsible__title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.cc-collapsible__title {
+  margin: 0;
+  color: var(--atlas-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+}
+
+.cc-collapsible__summary {
+  margin: var(--space-1) 0 0;
+  color: var(--atlas-text-muted-strong);
+  font-size: var(--font-size-sm);
+}
+
+.cc-collapsible__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+.cc-collapsible__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--atlas-tap-target, 44px);
+  height: var(--atlas-tap-target, 44px);
+  border: var(--border-width) solid var(--atlas-border);
+  border-radius: var(--atlas-radius-button);
+  background: var(--atlas-surface);
+  color: var(--atlas-text);
+  cursor: pointer;
+}
+
+.cc-collapsible__toggle:hover {
+  background: var(--atlas-surface-subtle);
+}
+
+.cc-collapsible__toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--atlas-bg), 0 0 0 4px var(--atlas-primary);
+}
+
+.cc-collapsible__chevron {
+  transition: transform 160ms ease;
+}
+
+.cc-collapsible.is-open .cc-collapsible__chevron {
+  transform: rotate(180deg);
+}
+
+.cc-collapsible__panel {
+  margin-top: var(--space-4);
+  transition: opacity 160ms ease;
+}
+
+.cc-collapsible__panel[hidden] {
+  display: none;
+}
+
+.cc-collapsible .profile-section-card {
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
 }

@@ -6,13 +6,17 @@ export default function SkillsCard({ profile, own, onAdd }) {
   const teaches = profile.skillsITeach || [];
   const wantsToLearn = profile.skillsIWantToLearn || [];
   const empty = !teaches.length && !wantsToLearn.length;
-  if (!own && empty) return null;
+  const emptyText = empty
+    ? own
+      ? 'Add skills you teach or want to learn.'
+      : 'No skills added yet.'
+    : '';
 
   return (
     <ProfileSectionCard
       eyebrow="Peer learning"
       title="Skills"
-      empty={own && empty ? 'Add skills you teach or want to learn.' : ''}
+      empty={emptyText}
       onAdd={own && empty ? onAdd : undefined}
     >
       <div className="profile-skill-groups">

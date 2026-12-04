@@ -5,7 +5,7 @@ import SegmentedControl from './SegmentedControl.jsx';
 import DateField from './DateField.jsx';
 import NumberStepper from './NumberStepper.jsx';
 import RoleRowsEditor from './RoleRowsEditor.jsx';
-import TagInput from './TagInput.jsx';
+import TagInput from '../../../components/TagInput.jsx';
 import ConfirmModal from './ConfirmModal.jsx';
 import Toast from '../../../components/Toast.jsx';
 import { createTeammatePost, mapErrorMessage } from '../api.js';

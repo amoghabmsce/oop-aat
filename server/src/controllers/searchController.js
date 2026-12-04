@@ -62,7 +62,7 @@ export async function searchCampus(req, res, next) {
       });
     }
 
-    const q = rawQ.trim();
+    const q = rawQ.trim().replace(/^@+/, '').replace(/\s+/g, ' ');
     if (q.length < 2) {
       return res.status(400).json({
         success: false,
@@ -291,6 +291,111 @@ export async function searchCampus(req, res, next) {
         hasMorePeople,
         hasMorePosts,
         nextCursor,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
+ * GET /api/search/suggestions
+ * Returns up to 6 suggested people, 4 open Skill Share posts, and 4 open Team posts.
+ */
+export async function getSearchSuggestions(req, res, next) {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.json({
+        success: true,
+        data: { people: [], skills: [], teams: [] },
+      });
+    }
+
+    const viewerId = req.user?._id ? String(req.user._id) : null;
+    const viewerDept = req.user?.department || '';
+    const viewerYear = req.user?.yearOfStudy || '';
+    const today = getTodayInCampusTz();
+
+    const userFilter = { status: 'active' };
+    if (viewerId && mongoose.Types.ObjectId.isValid(viewerId)) {
+      userFilter._id = { $ne: new mongoose.Types.ObjectId(viewerId) };
+    }
+
+    const [rawUsers, rawSkills, rawTeams] = await Promise.all([
+      User.find(userFilter)
+        .select('name username department yearOfStudy avatarUrl avatar avatarKey headline createdAt')
+        .limit(24)
+        .lean(),
+      SkillPost.find({ status: 'open' })
+        .sort({ createdAt: -1 })
+        .limit(4)
+        .populate('authorId', 'name username department yearOfStudy avatarUrl avatar avatarKey headline')
+        .lean(),
+      TeamPost.find({ status: 'open' })
+        .sort({ created_at: -1 })
+        .limit(12)
+        .populate('host_id', 'name username department yearOfStudy avatarUrl avatar avatarKey headline')
+        .lean(),
+    ]);
+
+    const scoredPeople = rawUsers
+      .filter((u) => !viewerId || String(u._id) !== viewerId)
+      .map((u) => {
+        const sameDept = Boolean(viewerDept && u.department && u.department === viewerDept);
+        const sameYear = Boolean(viewerYear && u.yearOfStudy && u.yearOfStudy === viewerYear);
+        const score = (sameDept ? 2 : 0) + (sameYear ? 1 : 0);
+        const reason = sameDept
+          ? 'Same department'
+          : sameYear
+            ? 'Same year'
+            : 'Active on campus';
+        return {
+          person: { ...formatPublicPerson(u), reason },
+          score,
+          createdAt: u.createdAt ? new Date(u.createdAt).getTime() : 0,
+        };
+      })
+      .sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.createdAt !== a.createdAt) return b.createdAt - a.createdAt;
+        return String(a.person.name).localeCompare(String(b.person.name));
+      })
+      .slice(0, 6)
+      .map((item) => item.person);
+
+    const skills = rawSkills.map((s) => ({
+      id: String(s._id),
+      kind: 'skill',
+      title: sanitizePlainText(s.title),
+      type: s.type,
+      category: sanitizePlainText(s.category),
+      tags: Array.isArray(s.tags) ? s.tags.map(sanitizePlainText) : [],
+      status: s.status || 'open',
+      author: formatPublicPerson(s.authorId),
+    }));
+
+    const teams = rawTeams
+      .filter((t) => computeTeamStatus(t, today) === 'open')
+      .slice(0, 4)
+      .map((t) => ({
+        id: String(t._id),
+        kind: 'team',
+        title: sanitizePlainText(t.title),
+        eventName: sanitizePlainText(t.event_name),
+        category: t.category,
+        status: 'open',
+        memberCount: t.member_count || 1,
+        teamSize: t.team_size || 4,
+        applyBy: t.apply_by || '',
+        host: formatPublicPerson(t.host_id),
+      }));
+
+    return res.json({
+      success: true,
+      data: {
+        people: scoredPeople,
+        skills,
+        teams,
       },
     });
   } catch (err) {

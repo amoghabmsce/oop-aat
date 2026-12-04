@@ -7,7 +7,7 @@ All search endpoints require authentication (`authenticate`) and are rate limite
 Searches active Campus Connect users, Skill Share posts, and non-draft Team posts.
 
 ### Query Parameters
-- `q` (required, string): 2–50 characters after trimming. Regex special characters are escaped.
+- `q` (required, string): 2–50 characters after trimming, stripping leading `@`, and collapsing whitespace. Regex special characters are escaped.
 - `type` (optional): `all` (default) | `people` | `posts`.
 - `kind` (optional): `all` (default) | `skills` | `teams` (applies when `type` is `all` or `posts`).
 - `openOnly` (optional): `true` | `false` (default `false`).
@@ -38,3 +38,19 @@ Searches active Campus Connect users, Skill Share posts, and non-draft Team post
 - `400 INVALID_QUERY` / `INVALID_TYPE` / `INVALID_KIND` / `INVALID_OPEN_ONLY` / `INVALID_LIMIT` / `INVALID_CURSOR`
 - `401 AUTH_TOKEN_MISSING` / `AUTH_TOKEN_EXPIRED`
 - `429 SEARCH_RATE_LIMITED`
+
+## `GET /api/search/suggestions`
+
+Returns discovery recommendations for the empty Search page state: up to 6 active people (excluding the viewer, ranked by same department/year with a fixed `reason`), 4 open Skill Share posts, and 4 open Team posts.
+
+### Response (`200 OK`)
+```json
+{
+  "success": true,
+  "data": {
+    "people": [],
+    "skills": [],
+    "teams": []
+  }
+}
+```

@@ -15,4 +15,9 @@ export const searchApi = {
     const res = await apiRequest(`/search?${params.toString()}`, { signal });
     return res.data;
   },
+
+  async getSuggestions({ signal } = {}) {
+    const res = await apiRequest('/search/suggestions', { signal });
+    return res.data;
+  },
 };

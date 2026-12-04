@@ -1,72 +1,67 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
+import Dialog from '../../../components/Dialog.jsx';
+import InlineAlert from '../../../components/InlineAlert.jsx';
 
 export default function ConfirmModal({
   open,
   title,
   message,
+  detail,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
+  busyLabel,
   danger = false,
+  busy = false,
+  error = null,
+  onRetry,
   onConfirm,
   onCancel,
 }) {
-  const dialogRef = useRef(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (open) {
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-    } else {
-      if (dialog.open) {
-        dialog.close();
-      }
-    }
-  }, [open]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const handleCancel = (e) => {
-      e.preventDefault();
-      onCancel();
-    };
-
-    dialog.addEventListener('cancel', handleCancel);
-    return () => dialog.removeEventListener('cancel', handleCancel);
-  }, [onCancel]);
+  const safeBtnRef = useRef(null);
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="team-dialog"
-      aria-labelledby="dialog-title"
-      aria-describedby="dialog-desc"
-    >
-      <div className="team-dialog-content">
-        <h3 id="dialog-title" className="team-dialog-heading">
-          {title}
-        </h3>
-        <p id="dialog-desc" className="team-dialog-message">
-          {message}
-        </p>
-        <div className="team-dialog-actions">
-          <button type="button" className="team-btn-secondary" onClick={onCancel}>
+    <Dialog
+      open={open}
+      onClose={onCancel}
+      title={title}
+      description={message}
+      size="sm"
+      role={danger ? 'alertdialog' : 'dialog'}
+      busy={busy}
+      closeOnBackdrop={!busy}
+      initialFocusRef={danger ? safeBtnRef : undefined}
+      footer={
+        <>
+          <button
+            ref={safeBtnRef}
+            type="button"
+            className="cc-dialog__btn cc-dialog__btn--secondary"
+            onClick={onCancel}
+            disabled={busy}
+          >
             {cancelLabel}
           </button>
           <button
             type="button"
-            className={danger ? 'team-btn-danger' : 'team-btn-primary'}
+            className={`cc-dialog__btn ${
+              danger ? 'cc-dialog__btn--danger' : 'cc-dialog__btn--primary'
+            }`}
             onClick={onConfirm}
+            disabled={busy}
           >
-            {confirmLabel}
+            {busy ? busyLabel || `${confirmLabel}...` : confirmLabel}
           </button>
-        </div>
-      </div>
-    </dialog>
+        </>
+      }
+    >
+      {detail && <div className="cc-dialog__detail">{detail}</div>}
+      {error && (
+        <InlineAlert
+          variant="error"
+          message={typeof error === 'string' ? error : error.message || 'Action failed. Please try again.'}
+          action={onRetry ? { label: 'Retry', onClick: onRetry } : undefined}
+        />
+      )}
+    </Dialog>
   );
 }

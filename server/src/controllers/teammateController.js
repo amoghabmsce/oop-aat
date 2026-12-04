@@ -511,8 +511,8 @@ export const getPost = async (req, res, next) => {
           teamSize: post.team_size,
           apply_by: post.apply_by,
           applyBy: post.apply_by,
-          category: post.category || 'project',
-          track: post.category || post.track || 'project',
+          category: normalizeCategory(post.category),
+          track: normalizeCategory(post.category || post.track),
           tagline: post.tagline || '',
           progress_so_far: post.progress_so_far || post.scope_completed || '',
           scope_completed: post.progress_so_far || post.scope_completed || '',
@@ -520,9 +520,13 @@ export const getPost = async (req, res, next) => {
           next_milestone: post.next_milestone || post.scope_upcoming || '',
           scope_upcoming: post.next_milestone || post.scope_upcoming || '',
           scopeUpcoming: post.next_milestone || post.scope_upcoming || '',
-          event_mode: post.event_mode || 'campus',
-          eventMode: post.event_mode || 'campus',
-          event_mode_note: post.event_mode_note || '',
+          event_mode: normalizeEventMode(post.event_mode),
+          eventMode: normalizeEventMode(post.event_mode),
+          event_mode_note:
+            post.event_mode_note ||
+            (post.event_mode && !['campus', 'online', 'hybrid'].includes(post.event_mode)
+              ? post.event_mode
+              : ''),
           prize_pool: post.prize_pool || '',
           prizePool: post.prize_pool || '',
           perks_note: post.perks_note || '',
@@ -975,10 +979,9 @@ export const setStatus = async (req, res, next) => {
       }
     }
 
-    post.status = status;
-    await post.save();
+    await TeamPost.updateOne({ _id: post._id }, { $set: { status } });
 
-    return res.json({ success: true, data: { status: post.status } });
+    return res.json({ success: true, data: { status } });
   } catch (err) {
     return next(err);
   }

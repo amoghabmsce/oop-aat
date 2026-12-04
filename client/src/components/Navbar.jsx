@@ -24,6 +24,8 @@ export default function Navbar({
   useEffect(() => {
     if (location.pathname === '/search') {
       setQuery(searchParams.get('q') || '');
+    } else {
+      setQuery('');
     }
   }, [location.pathname, searchParams]);
 

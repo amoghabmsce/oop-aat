@@ -6,7 +6,7 @@ import { profilePath } from '../utils/profilePath.js';
 import Toast from '../components/Toast.jsx';
 import ConfirmModal from '../features/teammates/components/ConfirmModal.jsx';
 import ApplyModal from '../features/teammates/components/ApplyModal.jsx';
-import MessageDialog from '../features/teammates/components/MessageDialog.jsx';
+import { getTeamAction } from '../utils/teamAction.js';
 import { useTeamPost } from '../features/teammates/api.js';
 import {
   formatCalendarDate,
@@ -57,16 +57,6 @@ export default function FindTeammatesDetailPage() {
   const [targetMember, setTargetMember] = useState(null);
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [selectedRoleForApply, setSelectedRoleForApply] = useState('');
-  const [isMessageDialogOpen, setIsMessageDialogOpen] = useState(false);
-
-  // Bookmark toggle state (persisted locally)
-  const [isBookmarked, setIsBookmarked] = useState(() => {
-    try {
-      return localStorage.getItem(`cc_bookmark_${id}`) === 'true';
-    } catch {
-      return false;
-    }
-  });
 
   useEffect(() => {
     if (postData?.title) {
@@ -82,17 +72,6 @@ export default function FindTeammatesDetailPage() {
       (a, b) => new Date(b.applied_at || b.created_at || 0) - new Date(a.applied_at || a.created_at || 0)
     );
   }, [applicants]);
-
-  const handleBookmarkToggle = () => {
-    const next = !isBookmarked;
-    setIsBookmarked(next);
-    try {
-      localStorage.setItem(`cc_bookmark_${id}`, String(next));
-    } catch {
-      // Ignore storage errors
-    }
-    setToastMessage(next ? 'Pitch bookmarked!' : 'Bookmark removed.');
-  };
 
   const handleShare = async () => {
     try {
@@ -211,14 +190,13 @@ export default function FindTeammatesDetailPage() {
   }
 
   const host = postData.host || {};
-  const isHost = postData.viewerState === 'host';
-  const isMember = postData.viewerState === 'member';
-  const isPending = postData.viewerState === 'pending';
-  const isDeclined = postData.viewerState === 'declined';
-  const isClosedOrExpired = Boolean(
-    postData.is_closed || postData.is_expired || postData.isClosed || postData.isExpired
-  );
-  const isFull = Boolean(postData.is_full || postData.isFull);
+  const teamAction = getTeamAction(postData);
+  const isHost = teamAction.state === 'host';
+  const isMember = teamAction.state === 'member';
+  const isPending = teamAction.state === 'pending';
+  const isDeclined = teamAction.state === 'declined';
+  const isClosedOrExpired = teamAction.state === 'closed' || teamAction.state === 'expired';
+  const isFull = teamAction.state === 'full';
 
   const formattedHostYear = host.year
     ? `Year ${String(host.year).replace(/[^0-9]/g, '') || host.year}`
@@ -603,10 +581,20 @@ export default function FindTeammatesDetailPage() {
                 <div
                   key={roleObj.name + rIdx}
                   className="team-open-role-card"
-                  onClick={() => handleOpenApplyModal(roleObj.name)}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`Apply for open role: ${roleObj.name}`}
+                  {...(teamAction.canApply
+                    ? {
+                        onClick: () => handleOpenApplyModal(roleObj.name),
+                        onKeyDown: (e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            handleOpenApplyModal(roleObj.name);
+                          }
+                        },
+                        tabIndex: 0,
+                        role: 'button',
+                        'aria-label': `Apply for open role: ${roleObj.name}`,
+                      }
+                    : {})}
                 >
                   <div className="team-open-role-left">
                     <div className="team-open-role-icon-box">
@@ -646,16 +634,18 @@ export default function FindTeammatesDetailPage() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    className="team-open-role-apply-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleOpenApplyModal(roleObj.name);
-                    }}
-                  >
-                    Apply
-                  </button>
+                  {teamAction.canApply && (
+                    <button
+                      type="button"
+                      className="team-open-role-apply-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenApplyModal(roleObj.name);
+                      }}
+                    >
+                      Apply
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -714,57 +704,11 @@ export default function FindTeammatesDetailPage() {
             </div>
           )}
 
-          {/* Footer Actions: Bookmark (kept), Ask Question (kept), Primary CTA */}
+          {/* Footer Actions: Primary CTA */}
           <footer className="team-detail-footer-bar">
-            <div className="team-footer-left">
-              <button
-                type="button"
-                id="bookmark-pitch-btn"
-                onClick={handleBookmarkToggle}
-                className={`team-bookmark-btn ${isBookmarked ? 'is-active' : ''}`}
-                aria-label={isBookmarked ? 'Pitch Bookmarked' : 'Bookmark Pitch'}
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill={isBookmarked ? 'currentColor' : 'none'}
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                </svg>
-                <span>{isBookmarked ? 'Pitch Bookmarked' : 'Bookmark Pitch'}</span>
-              </button>
-            </div>
+            <div className="team-footer-left" />
 
             <div className="team-footer-right">
-              {/* Ask Question Button */}
-              <button
-                type="button"
-                onClick={() => setIsMessageDialogOpen(true)}
-                className="team-ask-question-btn"
-                aria-label="Ask team lead a question"
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-                <span>Ask Question</span>
-              </button>
-
               {/* Dynamic Primary CTA based on Viewer State */}
               {isHost ? (
                 <div className="team-host-cta-group">
@@ -1057,15 +1001,6 @@ export default function FindTeammatesDetailPage() {
         submitting={actionInProgress}
       />
 
-      <MessageDialog
-        isOpen={isMessageDialogOpen}
-        onClose={() => setIsMessageDialogOpen(false)}
-        hostName={host.name || 'Team Lead'}
-        onSent={() => {
-          setToastMessage(`Message delivered to ${host.name || 'Team Lead'}!`);
-        }}
-      />
-
       {modalType && (
         <ConfirmModal
           open={Boolean(modalType)}
@@ -1091,10 +1026,29 @@ export default function FindTeammatesDetailPage() {
             modalType === 'leave'
               ? 'Leave team'
               : modalType === 'delete'
-              ? 'Delete'
+              ? 'Delete listing'
               : modalType === 'decline'
               ? 'Decline applicant'
-              : 'Remove'
+              : 'Remove member'
+          }
+          cancelLabel={
+            modalType === 'leave'
+              ? 'Stay on team'
+              : modalType === 'delete'
+              ? 'Keep listing'
+              : modalType === 'decline'
+              ? 'Keep applicant'
+              : 'Keep member'
+          }
+          busy={actionInProgress}
+          busyLabel={
+            modalType === 'leave'
+              ? 'Leaving...'
+              : modalType === 'delete'
+              ? 'Deleting...'
+              : modalType === 'decline'
+              ? 'Declining...'
+              : 'Removing...'
           }
           danger={true}
           onConfirm={

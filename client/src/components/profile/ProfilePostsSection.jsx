@@ -22,13 +22,20 @@ export default function ProfilePostsSection({
   onRetry,
   onLoadMore,
   own,
+  hideTitle = false,
 }) {
   return (
-    <section className="profile-section-card" aria-labelledby="profile-posts-heading">
+    <section
+      className="profile-section-card"
+      aria-labelledby={hideTitle ? undefined : 'profile-posts-heading'}
+      aria-label={hideTitle ? 'Activity' : undefined}
+    >
       <div className="profile-posts-header">
-        <h2 id="profile-posts-heading" className="profile-section-title">
-          Activity
-        </h2>
+        {!hideTitle && (
+          <h2 id="profile-posts-heading" className="profile-section-title">
+            Activity
+          </h2>
+        )}
         <div className="profile-posts-tabs" role="tablist" aria-label="Profile posts section">
           <button
             type="button"

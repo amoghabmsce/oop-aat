@@ -1,10 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useRef } from 'react';
+import Dialog from './Dialog.jsx';
 
 /**
- * UnsavedChangesModal - Reusable dialog variant
- * Title: "Discard changes?"
- * Text: "Your edits to your profile won't be saved."
- * Buttons: "Keep editing" (primary) and "Discard" (danger)
+ * UnsavedChangesModal - Built on the shared Dialog component.
  */
 export default function UnsavedChangesModal({
   isOpen,
@@ -13,68 +11,36 @@ export default function UnsavedChangesModal({
   onKeepEditing,
   onDiscard,
 }) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        onKeepEditing();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onKeepEditing]);
-
-  if (!isOpen) return null;
+  const keepBtnRef = useRef(null);
 
   return (
-    <div
-      className="profile-modal-layer"
-      role="presentation"
-      data-figma-component="UnsavedChangesModal"
-      data-figma-variant="dialog"
-    >
-      <div
-        onClick={onKeepEditing}
-        className="profile-modal-backdrop"
-        aria-hidden="true"
-      />
-
-      <div
-        className="profile-modal-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="unsaved-modal-title"
-        aria-describedby="unsaved-modal-desc"
-      >
-        <div>
-          <h3
-            id="unsaved-modal-title"
+    <Dialog
+      open={isOpen}
+      onClose={onKeepEditing}
+      title={title}
+      description={message}
+      size="sm"
+      role="alertdialog"
+      initialFocusRef={keepBtnRef}
+      footer={
+        <>
+          <button
+            ref={keepBtnRef}
+            type="button"
+            className="cc-dialog__btn cc-dialog__btn--secondary"
+            onClick={onKeepEditing}
           >
-            {title}
-          </h3>
-          <p
-            id="unsaved-modal-desc"
-          >
-            {message}
-          </p>
-        </div>
-
-        <div className="profile-modal-actions">
+            Keep editing
+          </button>
           <button
             type="button"
+            className="cc-dialog__btn cc-dialog__btn--danger"
             onClick={onDiscard}
           >
             Discard
           </button>
-          <button
-            type="button"
-            onClick={onKeepEditing}
-            autoFocus
-          >
-            Keep editing
-          </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }

@@ -5,6 +5,7 @@ import { useProfile } from '../hooks/useProfile.js';
 import { useProfilePosts } from '../hooks/useProfilePosts.js';
 import { profilePath } from '../utils/profilePath.js';
 import BackButton from '../components/BackButton.jsx';
+import CollapsibleSection from '../components/CollapsibleSection.jsx';
 import Toast from '../components/Toast.jsx';
 import AboutCard from '../components/profile/AboutCard.jsx';
 import ContactCard from '../components/profile/ContactCard.jsx';
@@ -89,46 +90,53 @@ export default function ProfilePage() {
 
   const goToEdit = (section) => navigate(`/profile/edit${section ? `#${section}` : ''}`);
 
-  const hasAbout = Boolean(profile.bio);
-  const hasSkills =
-    (profile.skillsITeach && profile.skillsITeach.length > 0) ||
-    (profile.skillsIWantToLearn && profile.skillsIWantToLearn.length > 0);
   const showContact = own || Boolean(profile.email || profile.collegeEmail);
+  const counts = profile.counts || {};
+  const skillsCount = counts.skillPosts ?? 0;
+  const teamsCount = counts.teamPosts ?? 0;
+  const activitySummary =
+    skillsCount === 0 && teamsCount === 0
+      ? 'No posts yet'
+      : `${skillsCount} Skill Share · ${teamsCount} Teams`;
 
   return (
     <div className="profile-page">
-      {userId && !own && (
+      {(userId || username) && !own && (
         <div className="profile-back-row">
           <BackButton variant="with-label" label="Back" fallbackTarget="/" />
         </div>
       )}
-      <div className="profile-view-grid">
+      <div className={`profile-view-grid${showContact ? '' : ' profile-view-grid--single'}`}>
         <div className="profile-main-column">
           <ProfileHeader
             profile={profile}
             own={own}
             onEdit={() => goToEdit()}
           />
-          {(own || hasAbout) && (
-            <AboutCard profile={profile} own={own} onAdd={() => goToEdit('about')} />
-          )}
-          {(own || hasSkills) && (
-            <SkillsCard profile={profile} own={own} onAdd={() => goToEdit('skills')} />
-          )}
-          <ProfilePostsSection
-            section={postsState.section}
-            onSectionChange={postsState.setSection}
-            kind={postsState.kind}
-            onKindChange={postsState.setKind}
-            items={postsState.items}
-            nextCursor={postsState.nextCursor}
-            loading={postsState.loading}
-            loadingMore={postsState.loadingMore}
-            error={postsState.error}
-            onRetry={postsState.retry}
-            onLoadMore={postsState.loadMore}
-            own={own}
-          />
+          <AboutCard profile={profile} own={own} onAdd={() => goToEdit('about')} />
+          <SkillsCard profile={profile} own={own} onAdd={() => goToEdit('skills')} />
+          <CollapsibleSection
+            title="Activity"
+            summary={activitySummary}
+            storageKey={`cc_profile_activity_${currentUserId || 'anon'}_${profile.id}`}
+            defaultOpen={true}
+          >
+            <ProfilePostsSection
+              section={postsState.section}
+              onSectionChange={postsState.setSection}
+              kind={postsState.kind}
+              onKindChange={postsState.setKind}
+              items={postsState.items}
+              nextCursor={postsState.nextCursor}
+              loading={postsState.loading}
+              loadingMore={postsState.loadingMore}
+              error={postsState.error}
+              onRetry={postsState.retry}
+              onLoadMore={postsState.loadMore}
+              own={own}
+              hideTitle={true}
+            />
+          </CollapsibleSection>
         </div>
 
         {showContact && (

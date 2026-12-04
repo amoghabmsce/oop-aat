@@ -677,9 +677,10 @@ export default function SkillShareMinePage() {
       <ConfirmModal
         open={Boolean(cancelTarget)}
         title="Cancel request?"
-        message="Are you sure you want to cancel your connection request?"
+        message={`Your request to ${cancelTarget?.to?.name || 'this user'} for ${cancelTarget?.postTitle || 'this skill'} will be withdrawn. You can send a new one later.`}
         confirmLabel="Cancel request"
         cancelLabel="Keep request"
+        busyLabel="Cancelling..."
         danger
         onConfirm={handleCancelPendingRequest}
         onCancel={() => setCancelTarget(null)}
@@ -688,9 +689,10 @@ export default function SkillShareMinePage() {
       <ConfirmModal
         open={Boolean(cancelConnTarget)}
         title="Cancel this connection?"
-        message="Its session will be cancelled too."
+        message="This will also cancel its scheduled session."
         confirmLabel="Cancel connection"
         cancelLabel="Keep connection"
+        busyLabel="Cancelling..."
         danger
         onConfirm={handleCancelConnection}
         onCancel={() => setCancelConnTarget(null)}
@@ -702,6 +704,7 @@ export default function SkillShareMinePage() {
         message="Both participants will see the session as cancelled."
         confirmLabel="Cancel session"
         cancelLabel="Keep session"
+        busyLabel="Cancelling..."
         danger
         onConfirm={handleCancelSession}
         onCancel={() => setCancelSessionTarget(null)}
@@ -710,9 +713,10 @@ export default function SkillShareMinePage() {
       <ConfirmModal
         open={Boolean(deletePostTarget)}
         title="Delete this post?"
-        message="Pending requests will be cancelled."
+        message="Pending requests will be cancelled; confirmed connections stay."
         confirmLabel="Delete post"
         cancelLabel="Keep post"
+        busyLabel="Deleting..."
         danger
         onConfirm={handleDeletePost}
         onCancel={() => setDeletePostTarget(null)}

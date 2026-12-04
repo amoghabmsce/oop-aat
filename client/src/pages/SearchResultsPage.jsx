@@ -7,7 +7,7 @@ import '../styles/search.css';
 
 function HighlightText({ text, query }) {
   const str = String(text || '');
-  const q = String(query || '').trim();
+  const q = String(query || '').trim().replace(/^@+/, '');
   if (!q || q.length < 2) return str;
   const lower = str.toLowerCase();
   const qLower = q.toLowerCase();
@@ -41,6 +41,10 @@ export default function SearchResultsPage() {
     error,
     retry,
     loadMore,
+    suggestions,
+    suggestionsLoading,
+    recentSearches,
+    clearRecentSearches,
   } = useSearch();
 
   useEffect(() => {
@@ -149,11 +153,153 @@ export default function SearchResultsPage() {
       </header>
 
       {!inputQuery.trim() ? (
-        <div className="search-state-card">
-          <p className="search-section-title">Search Campus Connect</p>
-          <p className="search-post-desc">
-            Find classmates by Campus Connect ID or name, or discover Skill Share and Team posts.
-          </p>
+        <div className="search-discover">
+          {recentSearches.length > 0 && (
+            <section className="search-section" aria-labelledby="search-recent-heading">
+              <div className="search-section-head">
+                <h2 id="search-recent-heading" className="search-section-title">
+                  Recent searches
+                </h2>
+                <button
+                  type="button"
+                  className="search-btn"
+                  onClick={clearRecentSearches}
+                >
+                  Clear
+                </button>
+              </div>
+              <div className="search-chips">
+                {recentSearches.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    className="search-chip"
+                    onClick={() => setInputQuery(term)}
+                  >
+                    {term}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {suggestionsLoading ? (
+            <div className="search-grid" aria-busy="true" aria-label="Loading recommendations">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="search-post-card" style={{ minHeight: '110px', opacity: 0.6 }} />
+              ))}
+            </div>
+          ) : (
+            <>
+              {suggestions.people.length > 0 && (
+                <section className="search-section" aria-labelledby="search-rec-people-heading">
+                  <div className="search-section-head">
+                    <h2 id="search-rec-people-heading" className="search-section-title">
+                      People you may know
+                    </h2>
+                  </div>
+                  <div className="search-grid">
+                    {suggestions.people.map((person) => (
+                      <Link
+                        key={person.id}
+                        to={profilePath(person)}
+                        className="search-person-card"
+                      >
+                        <div className="search-person-row">
+                          <Avatar src={person.avatar} name={person.name} alt={person.name} />
+                          <div className="search-person-meta">
+                            <span className="search-person-name">{person.name}</span>
+                            {person.username && (
+                              <span className="search-person-handle">@{person.username}</span>
+                            )}
+                            <span className="search-person-sub">
+                              {[person.department, person.year ? `${person.year} year` : '']
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </span>
+                          </div>
+                        </div>
+                        {person.reason && (
+                          <span className="search-tag">{person.reason}</span>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {suggestions.skills.length > 0 && (
+                <section className="search-section" aria-labelledby="search-rec-skills-heading">
+                  <div className="search-section-head">
+                    <h2 id="search-rec-skills-heading" className="search-section-title">
+                      Open skill shares
+                    </h2>
+                  </div>
+                  <div className="search-grid">
+                    {suggestions.skills.map((post) => (
+                      <Link
+                        key={post.id}
+                        to={`/skills/${post.id}`}
+                        className="search-post-card"
+                      >
+                        <div className="search-section-head">
+                          <span className="search-tag">
+                            {post.type === 'teach' ? 'Teaching' : 'Learning'}
+                          </span>
+                          <span className="search-tag">Open</span>
+                        </div>
+                        <p className="search-post-title">{post.title}</p>
+                        {post.category && (
+                          <p className="search-post-desc">{post.category}</p>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {suggestions.teams.length > 0 && (
+                <section className="search-section" aria-labelledby="search-rec-teams-heading">
+                  <div className="search-section-head">
+                    <h2 id="search-rec-teams-heading" className="search-section-title">
+                      Open teams
+                    </h2>
+                  </div>
+                  <div className="search-grid">
+                    {suggestions.teams.map((team) => (
+                      <Link
+                        key={team.id}
+                        to={`/find-teammates/${team.id}`}
+                        className="search-post-card"
+                      >
+                        <div className="search-section-head">
+                          <span className="search-tag">Team</span>
+                          <span className="search-tag">
+                            {team.memberCount} of {team.teamSize} members
+                          </span>
+                        </div>
+                        <p className="search-post-title">{team.title}</p>
+                        {team.eventName && (
+                          <p className="search-post-desc">{team.eventName}</p>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {suggestions.people.length === 0 &&
+                suggestions.skills.length === 0 &&
+                suggestions.teams.length === 0 && (
+                  <div className="search-state-card">
+                    <p className="search-section-title">Search Campus Connect</p>
+                    <p className="search-post-desc">
+                      Find classmates by Campus Connect ID or name, or discover Skill Share and Team posts.
+                    </p>
+                  </div>
+                )}
+            </>
+          )}
         </div>
       ) : query.length < 2 ? (
         <div className="search-state-card">

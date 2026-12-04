@@ -471,9 +471,10 @@ export default function SkillShareDetailPage() {
       <ConfirmModal
         open={deleteConfirmOpen}
         title="Delete this post?"
-        message="Pending requests will be cancelled."
+        message="Pending requests will be cancelled; confirmed connections stay."
         confirmLabel="Delete post"
         cancelLabel="Keep post"
+        busyLabel="Deleting..."
         danger
         onConfirm={handleDeletePost}
         onCancel={() => setDeleteConfirmOpen(false)}
@@ -482,9 +483,10 @@ export default function SkillShareDetailPage() {
       <ConfirmModal
         open={cancelRequestConfirmOpen}
         title="Cancel request?"
-        message="Are you sure you want to cancel your connection request?"
+        message={`Your request to ${post?.author?.name || 'the author'} for ${post?.title || 'this skill'} will be withdrawn. You can send a new one later.`}
         confirmLabel="Cancel request"
         cancelLabel="Keep request"
+        busyLabel="Cancelling..."
         danger
         onConfirm={handleCancelOutgoingRequest}
         onCancel={() => setCancelRequestConfirmOpen(false)}

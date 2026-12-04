@@ -1,5 +1,5 @@
 import React from 'react';
-import TagInput from './TagInput.jsx';
+import TagInput from '../../../components/TagInput.jsx';
 
 export default function RoleRowsEditor({
   id = 'roles-editor',

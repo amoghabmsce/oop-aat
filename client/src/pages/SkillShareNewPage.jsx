@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import TagInput from '../features/teammates/components/TagInput.jsx';
+import TagInput from '../components/TagInput.jsx';
 import InlineAlert from '../components/InlineAlert.jsx';
 import Toast from '../components/Toast.jsx';
 import { createSkillPost } from '../features/skillshare/api.js';

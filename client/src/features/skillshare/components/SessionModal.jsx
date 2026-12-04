@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Avatar from '../../../components/Avatar.jsx';
+import Dialog from '../../../components/Dialog.jsx';
 import InlineAlert from '../../../components/InlineAlert.jsx';
 import { createSkillSession } from '../api.js';
 import { getErrorMessage } from '../constants.js';
 
 export default function SessionModal({ open, request, onClose, onSuccess }) {
-  const dialogRef = useRef(null);
 
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
@@ -40,33 +40,7 @@ export default function SessionModal({ open, request, onClose, onSuccess }) {
     }
   }, [open, request]);
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (open) {
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-    } else {
-      if (dialog.open) {
-        dialog.close();
-      }
-    }
-  }, [open]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const handleCancel = (e) => {
-      e.preventDefault();
-      if (!submitting) onClose();
-    };
-
-    dialog.addEventListener('cancel', handleCancel);
-    return () => dialog.removeEventListener('cancel', handleCancel);
-  }, [onClose, submitting]);
+  // SessionModal now delegates lifecycle/focus/Escape to Dialog.jsx
 
   const validate = () => {
     const errs = {};
@@ -148,16 +122,36 @@ export default function SessionModal({ open, request, onClose, onSuccess }) {
   if (!request) return null;
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="skill-dialog skill-dialog--session"
-      aria-labelledby="session-modal-title"
+    <Dialog
+      open={Boolean(open)}
+      onClose={onClose}
+      title="Set up session"
+      size="form"
+      busy={submitting}
+      closeOnBackdrop={false}
+      showCloseButton
+      footer={
+        <>
+          <button
+            type="button"
+            className="cc-dialog__btn cc-dialog__btn--secondary"
+            onClick={onClose}
+            disabled={submitting}
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form="skill-session-form"
+            className="cc-dialog__btn cc-dialog__btn--primary"
+            disabled={submitting}
+          >
+            {submitting ? 'Saving...' : 'Save session'}
+          </button>
+        </>
+      }
     >
-      <div className="skill-dialog__sheet-handle" aria-hidden="true" />
       <div className="skill-dialog__content">
-        <h2 id="session-modal-title" className="skill-dialog__title">
-          Set up session
-        </h2>
 
         {/* Participants Row */}
         <div className="skill-session__participants-row">
@@ -201,7 +195,7 @@ export default function SessionModal({ open, request, onClose, onSuccess }) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="skill-dialog__form" noValidate>
+        <form id="skill-session-form" onSubmit={handleSubmit} className="skill-dialog__form" noValidate>
           {/* Title */}
           <div className="skill-form-group">
             <div className="skill-form-label-row">
@@ -344,26 +338,8 @@ export default function SessionModal({ open, request, onClose, onSuccess }) {
           <p className="skill-session__reminder-notice">
             Both of you will get reminders 24 hours and 1 hour before.
           </p>
-
-          <div className="skill-dialog__actions">
-            <button
-              type="button"
-              className="skill-btn skill-btn--secondary"
-              onClick={onClose}
-              disabled={submitting}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="skill-btn skill-btn--primary"
-              disabled={submitting}
-            >
-              {submitting ? 'Saving...' : 'Save session'}
-            </button>
-          </div>
         </form>
       </div>
-    </dialog>
+    </Dialog>
   );
 }

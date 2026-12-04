@@ -6,7 +6,7 @@ import {
   YEAR_OF_STUDY_OPTIONS,
 } from '../../constants/profileOptions.js';
 import { DEPARTMENTS } from '../../../../shared/constants/departments.js';
-import TagInput from './TagInput.jsx';
+import TagInput from '../TagInput.jsx';
 
 function Field({ id, label, error, helper, children }) {
   const errorId = `${id}-error`;
