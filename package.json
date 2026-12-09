@@ -18,6 +18,8 @@
     "check:fonts": "node scripts/check-fonts.js",
     "format": "prettier --write .",
     "docs:pdf": "node docs/export-pdf.js",
+    "docs:schema": "node docs/schema/generate-schema-docs.js",
+    "report:pdf": "node docs/report/build-report.js",
     "seed:demo": "npm run seed:demo -w server --",
     "seed:demo:remove": "npm run seed:demo:remove -w server --",
     "seed:copilot-config": "npm run seed:copilot-config -w server --",
