@@ -4,6 +4,7 @@ import App from './App.jsx';
 import './styles/tokens.css';
 import './styles/skeleton.css';
 import './styles/text-styles.css';
+import './styles/dbms.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

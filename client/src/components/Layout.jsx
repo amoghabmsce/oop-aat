@@ -6,10 +6,12 @@ import BottomTabBar from './BottomTabBar.jsx';
 import Toast from './Toast.jsx';
 import { useHealth } from '../hooks/useHealth.js';
 import { useActingAs } from '../context/ActingAsContext.jsx';
+import { useStudentsBootstrap } from '../hooks/useStudentsBootstrap.js';
 import '../styles/tokens.css';
 import '../styles/dashboard.css';
 
 export default function Layout() {
+  useStudentsBootstrap();
   const { health, loading, refetch } = useHealth();
   const { actingStudent } = useActingAs();
   const isOffline = !loading && !health;
