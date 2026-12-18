@@ -57,6 +57,7 @@ export async function initDatabase(targetDbName) {
     port: cfg.port,
     user: cfg.user,
     password: cfg.password,
+    allowPublicKeyRetrieval: true,
   });
 
   try {
@@ -73,6 +74,7 @@ export async function initDatabase(targetDbName) {
     user: cfg.user,
     password: cfg.password,
     database: cfg.database,
+    allowPublicKeyRetrieval: true,
   });
 
   try {

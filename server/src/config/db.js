@@ -21,6 +21,7 @@ export function getDbConfig(overrideDbName) {
     connectionLimit: 10,
     queueLimit: 0,
     dateStrings: true,
+    allowPublicKeyRetrieval: true,
   };
 }
 

@@ -36,6 +36,7 @@ async function main() {
     user: cfg.user,
     password: cfg.password,
     database: cfg.database,
+    allowPublicKeyRetrieval: true,
   });
 
   const tables = [

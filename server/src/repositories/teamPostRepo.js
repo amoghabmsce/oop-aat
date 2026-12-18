@@ -73,7 +73,14 @@ export const teamPostRepo = {
     const listRes = await runSql(listSql, [...params, limit, offset]);
 
     return {
-      items: listRes.rows,
+      items: listRes.rows.map((row) => ({
+        ...row,
+        team_size: Number(row.team_size),
+        admitted_members: Number(row.admitted_members),
+        filled_slots: Number(row.filled_slots),
+        spots_left: Number(row.spots_left),
+        pending_applicants: Number(row.pending_applicants),
+      })),
       pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
       sqlMeta: { sql: listRes.sql, params: listRes.params },
     };
@@ -117,6 +124,11 @@ export const teamPostRepo = {
     return {
       item: {
         ...team,
+        team_size: Number(team.team_size),
+        admitted_members: Number(team.admitted_members),
+        filled_slots: Number(team.filled_slots),
+        spots_left: Number(team.spots_left),
+        pending_applicants: Number(team.pending_applicants),
         skills: skillsRes.rows,
         members: membersRes.rows,
       },

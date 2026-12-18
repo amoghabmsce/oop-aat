@@ -25,11 +25,10 @@ CREATE TABLE IF NOT EXISTS students (
   CONSTRAINT fk_students_department FOREIGN KEY (department_id)
     REFERENCES departments(department_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT chk_students_name CHECK (CHAR_LENGTH(TRIM(full_name)) >= 2),
-  CONSTRAINT chk_students_email CHECK (email LIKE '%@%')
+  CONSTRAINT chk_students_email CHECK (email LIKE '%@%'),
+  INDEX idx_students_department (department_id),
+  INDEX idx_students_name (full_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_students_department ON students(department_id);
-CREATE INDEX idx_students_name ON students(full_name);
 
 -- 3. skill_categories
 CREATE TABLE IF NOT EXISTS skill_categories (
@@ -63,13 +62,12 @@ CREATE TABLE IF NOT EXISTS skill_posts (
   CONSTRAINT fk_skill_posts_category FOREIGN KEY (category_id)
     REFERENCES skill_categories(category_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT chk_skill_posts_title CHECK (CHAR_LENGTH(TRIM(title)) >= 3),
-  CONSTRAINT chk_skill_posts_desc CHECK (CHAR_LENGTH(TRIM(description)) >= 10)
+  CONSTRAINT chk_skill_posts_desc CHECK (CHAR_LENGTH(TRIM(description)) >= 10),
+  INDEX idx_skill_posts_author (author_id),
+  INDEX idx_skill_posts_category (category_id),
+  INDEX idx_skill_posts_status_type (status, post_type),
+  INDEX idx_skill_posts_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_skill_posts_author ON skill_posts(author_id);
-CREATE INDEX idx_skill_posts_category ON skill_posts(category_id);
-CREATE INDEX idx_skill_posts_status_type ON skill_posts(status, post_type);
-CREATE INDEX idx_skill_posts_created ON skill_posts(created_at);
 
 -- 6. skill_post_skills (M:N junction, max 5 per post enforced by trigger)
 CREATE TABLE IF NOT EXISTS skill_post_skills (
@@ -79,10 +77,9 @@ CREATE TABLE IF NOT EXISTS skill_post_skills (
   CONSTRAINT fk_sps_post FOREIGN KEY (post_id)
     REFERENCES skill_posts(post_id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_sps_skill FOREIGN KEY (skill_id)
-    REFERENCES skills(skill_id) ON DELETE RESTRICT ON UPDATE CASCADE
+    REFERENCES skills(skill_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  INDEX idx_sps_skill (skill_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_sps_skill ON skill_post_skills(skill_id);
 
 -- 7. skill_requests
 CREATE TABLE IF NOT EXISTS skill_requests (
@@ -96,12 +93,11 @@ CREATE TABLE IF NOT EXISTS skill_requests (
   CONSTRAINT fk_sr_post FOREIGN KEY (post_id)
     REFERENCES skill_posts(post_id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_sr_student FOREIGN KEY (from_student_id)
-    REFERENCES students(student_id) ON DELETE CASCADE ON UPDATE CASCADE
+    REFERENCES students(student_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  INDEX idx_sr_student_status (from_student_id, status),
+  INDEX idx_sr_status (status),
+  INDEX idx_sr_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_sr_student_status ON skill_requests(from_student_id, status);
-CREATE INDEX idx_sr_status ON skill_requests(status);
-CREATE INDEX idx_sr_created ON skill_requests(created_at);
 
 -- 8. skill_sessions (1:1 with confirmed skill_request)
 CREATE TABLE IF NOT EXISTS skill_sessions (
@@ -115,10 +111,9 @@ CREATE TABLE IF NOT EXISTS skill_sessions (
   CONSTRAINT fk_sessions_request FOREIGN KEY (request_id)
     REFERENCES skill_requests(request_id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT chk_sessions_time CHECK (end_at > start_at),
-  CONSTRAINT chk_sessions_place CHECK (CHAR_LENGTH(TRIM(place)) >= 2)
+  CONSTRAINT chk_sessions_place CHECK (CHAR_LENGTH(TRIM(place)) >= 2),
+  INDEX idx_sessions_status_start (status, start_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_sessions_status_start ON skill_sessions(status, start_at);
 
 -- 9. team_posts
 CREATE TABLE IF NOT EXISTS team_posts (
@@ -138,12 +133,11 @@ CREATE TABLE IF NOT EXISTS team_posts (
   CONSTRAINT chk_tp_size CHECK (team_size BETWEEN 2 AND 10),
   CONSTRAINT chk_tp_dates CHECK (apply_by <= event_date),
   CONSTRAINT chk_tp_title CHECK (CHAR_LENGTH(TRIM(title)) >= 3),
-  CONSTRAINT chk_tp_event CHECK (CHAR_LENGTH(TRIM(event_name)) >= 2)
+  CONSTRAINT chk_tp_event CHECK (CHAR_LENGTH(TRIM(event_name)) >= 2),
+  INDEX idx_tp_host (host_id),
+  INDEX idx_tp_status_date (status, event_date),
+  INDEX idx_tp_event (event_name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_tp_host ON team_posts(host_id);
-CREATE INDEX idx_tp_status_date ON team_posts(status, event_date);
-CREATE INDEX idx_tp_event ON team_posts(event_name);
 
 -- 10. team_post_skills (M:N required skills)
 CREATE TABLE IF NOT EXISTS team_post_skills (
@@ -153,10 +147,9 @@ CREATE TABLE IF NOT EXISTS team_post_skills (
   CONSTRAINT fk_tps_team FOREIGN KEY (team_post_id)
     REFERENCES team_posts(team_post_id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_tps_skill FOREIGN KEY (skill_id)
-    REFERENCES skills(skill_id) ON DELETE RESTRICT ON UPDATE CASCADE
+    REFERENCES skills(skill_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  INDEX idx_tps_skill (skill_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_tps_skill ON team_post_skills(skill_id);
 
 -- 11. team_members
 CREATE TABLE IF NOT EXISTS team_members (
@@ -168,7 +161,6 @@ CREATE TABLE IF NOT EXISTS team_members (
   CONSTRAINT fk_tm_team FOREIGN KEY (team_post_id)
     REFERENCES team_posts(team_post_id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_tm_student FOREIGN KEY (student_id)
-    REFERENCES students(student_id) ON DELETE CASCADE ON UPDATE CASCADE
+    REFERENCES students(student_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  INDEX idx_tm_student_status (student_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE INDEX idx_tm_student_status ON team_members(student_id, status);

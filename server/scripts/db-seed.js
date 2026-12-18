@@ -19,6 +19,7 @@ export async function seedDatabase(targetDbName) {
     user: cfg.user,
     password: cfg.password,
     database: cfg.database,
+    allowPublicKeyRetrieval: true,
   });
 
   try {
