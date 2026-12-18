@@ -1,9 +1,9 @@
 {
-  "name": "campus-connect",
+  "name": "campus-connect-dbms",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A real-time campus community web platform for student collaboration and skill-sharing",
+  "description": "Campus Connect DBMS Micro Project (MySQL 8 + Express + React) — Peer learning, team formation, and SQL data analytics",
   "workspaces": [
     "server",
     "client"
@@ -17,18 +17,13 @@
     "lint": "prettier --check . && npm run check:fonts",
     "check:fonts": "node scripts/check-fonts.js",
     "format": "prettier --write .",
-    "docs:pdf": "node docs/export-pdf.js",
-    "docs:schema": "node docs/schema/generate-schema-docs.js",
-    "report:pdf": "node docs/report/build-report.js",
-    "seed:demo": "npm run seed:demo -w server --",
-    "seed:demo:remove": "npm run seed:demo:remove -w server --",
-    "seed:copilot-config": "npm run seed:copilot-config -w server --",
-    "db:audit": "npm run db:audit -w server --",
-    "db:cleanup": "npm run db:cleanup -w server --"
+    "db:init": "npm run db:init -w server",
+    "db:seed": "npm run db:seed -w server",
+    "db:seed:generate": "npm run db:seed:generate -w server",
+    "db:reset": "npm run db:reset -w server --"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
-    "md-to-pdf": "^5.2.5",
     "prettier": "^3.5.2"
   }
 }

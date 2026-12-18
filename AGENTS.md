@@ -1,5 +1,7 @@
 # Campus Connect: Project Rules (Always On)
 
+> **DBMS Micro Project Note (Additive):** This copy of Campus Connect is a MySQL 8 DBMS micro project (React 18 + Vite + Express + `mysql2` with hand-written parameterized SQL in `server/src/repositories/`, no ORM, no authentication, "Acting as" student switcher, full CRUD modules, and SQL Data Analytics).
+
 ## Working style
 - Plan first. For anything bigger than a one-line fix, write a plan and stop until I reply "approved".
 - Write the smallest change that meets the acceptance check. Reuse before adding. No new dependencies without asking. Delete replaced code instead of commenting it out.

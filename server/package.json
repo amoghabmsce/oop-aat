@@ -8,26 +8,17 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "test": "node --test",
-    "seed:demo": "node scripts/seed-demo.js",
-    "seed:demo:remove": "node scripts/seed-demo-remove.js",
-    "seed:copilot-config": "node scripts/seed-copilot-config.js",
-    "db:audit": "node scripts/db-audit.js",
-    "db:cleanup": "node scripts/db-cleanup.js"
+    "db:init": "node scripts/db-init.js",
+    "db:seed": "node scripts/db-seed.js",
+    "db:seed:generate": "node scripts/generate-seed.js",
+    "db:reset": "node scripts/db-reset.js"
   },
   "dependencies": {
-    "@google/genai": "^3.6.1",
-    "bcryptjs": "^3.0.3",
-    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "express-rate-limit": "^8.7.1",
-    "file-type": "^19.6.0",
-    "google-auth-library": "^11.3.1",
     "helmet": "^8.3.0",
-    "jsonwebtoken": "^9.0.3",
-    "mongoose": "^8.12.0",
-    "multer": "^2.0.2"
+    "mysql2": "^3.11.5"
   },
   "devDependencies": {
     "nodemon": "^3.1.9"
