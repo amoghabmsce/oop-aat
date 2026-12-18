@@ -17,7 +17,7 @@ if (process.env.NODE_ENV === 'production') {
   app.set('trust proxy', 1);
 }
 
-app.use(helmet());
+app.use(helmet({ contentSecurityPolicy: false }));
 
 const clientUrl =
   (process.env.CLIENT_URL || '').trim().split(/\s+/)[0] || 'http://localhost:5173';

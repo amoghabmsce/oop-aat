@@ -1,0 +1,3497 @@
+{
+  "counts": {
+    "departments": 6,
+    "students": 59,
+    "skill_categories": 8,
+    "skills": 40,
+    "skill_posts": 80,
+    "skill_post_skills": 173,
+    "skill_requests": 144,
+    "skill_sessions": 37,
+    "team_posts": 25,
+    "team_post_skills": 64,
+    "team_members": 98
+  },
+  "desc": {
+    "departments": [
+      {
+        "Field": "department_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": "auto_increment"
+      },
+      {
+        "Field": "name",
+        "Type": "varchar(100)",
+        "Null": "NO",
+        "Key": "UNI",
+        "Default": null,
+        "Extra": ""
+      }
+    ],
+    "students": [
+      {
+        "Field": "student_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": "auto_increment"
+      },
+      {
+        "Field": "department_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "full_name",
+        "Type": "varchar(120)",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "email",
+        "Type": "varchar(160)",
+        "Null": "NO",
+        "Key": "UNI",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "year_of_study",
+        "Type": "enum('1st','2nd','3rd','4th','Postgraduate')",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "headline",
+        "Type": "varchar(200)",
+        "Null": "NO",
+        "Key": "",
+        "Default": "",
+        "Extra": ""
+      },
+      {
+        "Field": "created_at",
+        "Type": "datetime",
+        "Null": "NO",
+        "Key": "",
+        "Default": "CURRENT_TIMESTAMP",
+        "Extra": "DEFAULT_GENERATED"
+      }
+    ],
+    "skill_categories": [
+      {
+        "Field": "category_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": "auto_increment"
+      },
+      {
+        "Field": "name",
+        "Type": "varchar(80)",
+        "Null": "NO",
+        "Key": "UNI",
+        "Default": null,
+        "Extra": ""
+      }
+    ],
+    "skills": [
+      {
+        "Field": "skill_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": "auto_increment"
+      },
+      {
+        "Field": "name",
+        "Type": "varchar(80)",
+        "Null": "NO",
+        "Key": "UNI",
+        "Default": null,
+        "Extra": ""
+      }
+    ],
+    "skill_posts": [
+      {
+        "Field": "post_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": "auto_increment"
+      },
+      {
+        "Field": "author_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "category_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "post_type",
+        "Type": "enum('teach','learn')",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "title",
+        "Type": "varchar(150)",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "description",
+        "Type": "text",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "availability",
+        "Type": "varchar(160)",
+        "Null": "NO",
+        "Key": "",
+        "Default": "",
+        "Extra": ""
+      },
+      {
+        "Field": "status",
+        "Type": "enum('open','closed')",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": "open",
+        "Extra": ""
+      },
+      {
+        "Field": "created_at",
+        "Type": "datetime",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": "CURRENT_TIMESTAMP",
+        "Extra": "DEFAULT_GENERATED"
+      }
+    ],
+    "skill_post_skills": [
+      {
+        "Field": "post_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "skill_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": ""
+      }
+    ],
+    "skill_requests": [
+      {
+        "Field": "request_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": "auto_increment"
+      },
+      {
+        "Field": "post_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "from_student_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "message",
+        "Type": "varchar(500)",
+        "Null": "NO",
+        "Key": "",
+        "Default": "",
+        "Extra": ""
+      },
+      {
+        "Field": "status",
+        "Type": "enum('pending','confirmed','declined','cancelled')",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": "pending",
+        "Extra": ""
+      },
+      {
+        "Field": "created_at",
+        "Type": "datetime",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": "CURRENT_TIMESTAMP",
+        "Extra": "DEFAULT_GENERATED"
+      }
+    ],
+    "skill_sessions": [
+      {
+        "Field": "session_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": "auto_increment"
+      },
+      {
+        "Field": "request_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "UNI",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "start_at",
+        "Type": "datetime",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "end_at",
+        "Type": "datetime",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "place",
+        "Type": "varchar(160)",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "status",
+        "Type": "enum('scheduled','completed','cancelled')",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": "scheduled",
+        "Extra": ""
+      }
+    ],
+    "team_posts": [
+      {
+        "Field": "team_post_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": "auto_increment"
+      },
+      {
+        "Field": "host_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "title",
+        "Type": "varchar(150)",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "event_name",
+        "Type": "varchar(150)",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "event_date",
+        "Type": "date",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "event_location",
+        "Type": "varchar(160)",
+        "Null": "NO",
+        "Key": "",
+        "Default": "",
+        "Extra": ""
+      },
+      {
+        "Field": "description",
+        "Type": "text",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "team_size",
+        "Type": "tinyint unsigned",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "apply_by",
+        "Type": "date",
+        "Null": "NO",
+        "Key": "",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "status",
+        "Type": "enum('open','closed')",
+        "Null": "NO",
+        "Key": "MUL",
+        "Default": "open",
+        "Extra": ""
+      },
+      {
+        "Field": "created_at",
+        "Type": "datetime",
+        "Null": "NO",
+        "Key": "",
+        "Default": "CURRENT_TIMESTAMP",
+        "Extra": "DEFAULT_GENERATED"
+      }
+    ],
+    "team_post_skills": [
+      {
+        "Field": "team_post_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "skill_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": ""
+      }
+    ],
+    "team_members": [
+      {
+        "Field": "team_post_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "student_id",
+        "Type": "int",
+        "Null": "NO",
+        "Key": "PRI",
+        "Default": null,
+        "Extra": ""
+      },
+      {
+        "Field": "status",
+        "Type": "enum('pending','member','declined')",
+        "Null": "NO",
+        "Key": "",
+        "Default": "pending",
+        "Extra": ""
+      },
+      {
+        "Field": "applied_at",
+        "Type": "datetime",
+        "Null": "NO",
+        "Key": "",
+        "Default": "CURRENT_TIMESTAMP",
+        "Extra": "DEFAULT_GENERATED"
+      }
+    ]
+  },
+  "samples": {
+    "departments": [
+      {
+        "department_id": 5,
+        "name": "Biotechnology"
+      },
+      {
+        "department_id": 4,
+        "name": "Civil Engineering"
+      },
+      {
+        "department_id": 1,
+        "name": "Computer Science"
+      },
+      {
+        "department_id": 2,
+        "name": "Electronics & Communication"
+      },
+      {
+        "department_id": 6,
+        "name": "Humanities & Design"
+      }
+    ],
+    "students": [
+      {
+        "student_id": 1,
+        "department_id": 1,
+        "full_name": "Rahul Reddy",
+        "email": "rahul.reddy.1@example.invalid",
+        "year_of_study": "2nd",
+        "headline": "Interested in sustainable tech and campus hackathons",
+        "created_at": "2026-08-24 19:33:00"
+      },
+      {
+        "student_id": 2,
+        "department_id": 1,
+        "full_name": "Nikhil Joshi",
+        "email": "nikhil.joshi.2@example.invalid",
+        "year_of_study": "2nd",
+        "headline": "Focused on data analytics and reproducible research",
+        "created_at": "2026-08-19 09:05:00"
+      },
+      {
+        "student_id": 3,
+        "department_id": 1,
+        "full_name": "Priya Pillai",
+        "email": "priya.pillai.3@example.invalid",
+        "year_of_study": "1st",
+        "headline": "Interested in sustainable tech and campus hackathons",
+        "created_at": "2026-08-17 16:04:00"
+      },
+      {
+        "student_id": 4,
+        "department_id": 1,
+        "full_name": "Farhan Verma",
+        "email": "farhan.verma.4@example.invalid",
+        "year_of_study": "Postgraduate",
+        "headline": "Happy to mentor juniors in core lab tools",
+        "created_at": "2026-08-23 18:25:00"
+      },
+      {
+        "student_id": 5,
+        "department_id": 1,
+        "full_name": "Manav Joshi",
+        "email": "manav.joshi.5@example.invalid",
+        "year_of_study": "4th",
+        "headline": "Building interdisciplinary prototypes with fellow students",
+        "created_at": "2026-08-28 08:23:00"
+      }
+    ],
+    "skill_categories": [
+      {
+        "category_id": 5,
+        "name": "CAD & Hardware"
+      },
+      {
+        "category_id": 3,
+        "name": "Cloud & DevOps"
+      },
+      {
+        "category_id": 8,
+        "name": "Competitive Coding"
+      },
+      {
+        "category_id": 2,
+        "name": "Data & AI"
+      },
+      {
+        "category_id": 4,
+        "name": "Embedded & IoT"
+      }
+    ],
+    "skills": [
+      {
+        "skill_id": 23,
+        "name": "3D Printing"
+      },
+      {
+        "skill_id": 28,
+        "name": "Accessibility"
+      },
+      {
+        "skill_id": 16,
+        "name": "Arduino"
+      },
+      {
+        "skill_id": 21,
+        "name": "AutoCAD"
+      },
+      {
+        "skill_id": 18,
+        "name": "C Programming"
+      }
+    ],
+    "skill_posts": [
+      {
+        "post_id": 1,
+        "author_id": 24,
+        "category_id": 2,
+        "post_type": "learn",
+        "title": "Looking to Learn SQL",
+        "description": "Seeking a peer mentor to walk through SQL concepts and review a small campus project.",
+        "availability": "Weekdays 4-6 PM",
+        "status": "open",
+        "created_at": "2026-12-09 16:59:00"
+      },
+      {
+        "post_id": 2,
+        "author_id": 57,
+        "category_id": 4,
+        "post_type": "teach",
+        "title": "Starter Bootcamp: C Programming",
+        "description": "Offering structured peer sessions covering C Programming fundamentals, practical exercises, and Q&A.",
+        "availability": "Flexible on campus",
+        "status": "open",
+        "created_at": "2026-12-06 12:25:00"
+      },
+      {
+        "post_id": 3,
+        "author_id": 22,
+        "category_id": 1,
+        "post_type": "teach",
+        "title": "Hands-on Guide to HTML & CSS",
+        "description": "Offering structured peer sessions covering HTML & CSS fundamentals, practical exercises, and Q&A.",
+        "availability": "Flexible on campus",
+        "status": "closed",
+        "created_at": "2026-09-10 14:39:00"
+      },
+      {
+        "post_id": 4,
+        "author_id": 57,
+        "category_id": 4,
+        "post_type": "teach",
+        "title": "1-on-1 Coaching: C Programming",
+        "description": "Offering structured peer sessions covering C Programming fundamentals, practical exercises, and Q&A.",
+        "availability": "Weekdays 4-6 PM",
+        "status": "open",
+        "created_at": "2026-12-11 18:17:00"
+      },
+      {
+        "post_id": 5,
+        "author_id": 43,
+        "category_id": 3,
+        "post_type": "teach",
+        "title": "Peer Workshop: Cloud Deployment",
+        "description": "Offering structured peer sessions covering Cloud Deployment fundamentals, practical exercises, and Q&A.",
+        "availability": "Sat mornings",
+        "status": "closed",
+        "created_at": "2026-11-18 13:32:00"
+      }
+    ],
+    "skill_post_skills": [
+      {
+        "post_id": 3,
+        "skill_id": 1
+      },
+      {
+        "post_id": 6,
+        "skill_id": 1
+      },
+      {
+        "post_id": 7,
+        "skill_id": 1
+      },
+      {
+        "post_id": 34,
+        "skill_id": 1
+      },
+      {
+        "post_id": 42,
+        "skill_id": 1
+      }
+    ],
+    "skill_requests": [
+      {
+        "request_id": 1,
+        "post_id": 66,
+        "from_student_id": 12,
+        "message": "Hi! I would love to collaborate on Project Prep: 3D Printing.",
+        "status": "confirmed",
+        "created_at": "2026-12-28 16:06:00"
+      },
+      {
+        "request_id": 2,
+        "post_id": 45,
+        "from_student_id": 45,
+        "message": "Hi! I would love to collaborate on Need Study Buddy for Graph Algorithms.",
+        "status": "declined",
+        "created_at": "2026-11-02 15:00:00"
+      },
+      {
+        "request_id": 3,
+        "post_id": 25,
+        "from_student_id": 18,
+        "message": "Hi! I would love to collaborate on Peer Workshop: JavaScript.",
+        "status": "pending",
+        "created_at": "2026-10-11 17:11:00"
+      },
+      {
+        "request_id": 4,
+        "post_id": 27,
+        "from_student_id": 13,
+        "message": "Hi! I would love to collaborate on Project Prep: Data Visualization.",
+        "status": "pending",
+        "created_at": "2026-12-23 12:04:00"
+      },
+      {
+        "request_id": 5,
+        "post_id": 16,
+        "from_student_id": 47,
+        "message": "Hi! I would love to collaborate on Beginner Help Needed: Graph Algorithms.",
+        "status": "declined",
+        "created_at": "2026-10-30 10:09:00"
+      }
+    ],
+    "skill_sessions": [
+      {
+        "session_id": 1,
+        "request_id": 1,
+        "start_at": "2026-09-17 10:00:00",
+        "end_at": "2026-09-17 11:30:00",
+        "place": "CS Block Seminar Hall",
+        "status": "completed"
+      },
+      {
+        "session_id": 3,
+        "request_id": 8,
+        "start_at": "2026-11-05 12:00:00",
+        "end_at": "2026-11-05 14:00:00",
+        "place": "Central Library Study Room 2",
+        "status": "completed"
+      },
+      {
+        "session_id": 5,
+        "request_id": 16,
+        "start_at": "2026-10-22 11:00:00",
+        "end_at": "2026-10-22 12:30:00",
+        "place": "Design Studio Pod A",
+        "status": "completed"
+      },
+      {
+        "session_id": 6,
+        "request_id": 17,
+        "start_at": "2026-11-10 15:00:00",
+        "end_at": "2026-11-10 16:00:00",
+        "place": "CS Block Seminar Hall",
+        "status": "completed"
+      },
+      {
+        "session_id": 7,
+        "request_id": 19,
+        "start_at": "2026-09-12 10:00:00",
+        "end_at": "2026-09-12 12:00:00",
+        "place": "Central Library Study Room 2",
+        "status": "completed"
+      }
+    ],
+    "team_posts": [
+      {
+        "team_post_id": 1,
+        "host_id": 10,
+        "title": "Team Campus #1",
+        "event_name": "Campus Hack 2026",
+        "event_date": "2026-12-28",
+        "event_location": "Main Auditorium",
+        "description": "Building a multidisciplinary team for Campus Hack 2026. Looking for reliable collaborators.",
+        "team_size": 4,
+        "apply_by": "2026-12-24",
+        "status": "open",
+        "created_at": "2026-12-10 00:00:00"
+      },
+      {
+        "team_post_id": 2,
+        "host_id": 59,
+        "title": "Team EcoTech #2",
+        "event_name": "EcoTech Sustainability Challenge",
+        "event_date": "2027-01-15",
+        "event_location": "Green Innovation Hub",
+        "description": "Building a multidisciplinary team for EcoTech Sustainability Challenge. Looking for reliable collaborators.",
+        "team_size": 5,
+        "apply_by": "2027-01-08",
+        "status": "open",
+        "created_at": "2026-12-28 00:00:00"
+      },
+      {
+        "team_post_id": 3,
+        "host_id": 47,
+        "title": "Team Robotics #3",
+        "event_name": "Robotics Buildathon",
+        "event_date": "2027-01-25",
+        "event_location": "Mechanical Workshop",
+        "description": "Building a multidisciplinary team for Robotics Buildathon. Looking for reliable collaborators.",
+        "team_size": 4,
+        "apply_by": "2027-01-15",
+        "status": "open",
+        "created_at": "2026-12-27 00:00:00"
+      },
+      {
+        "team_post_id": 4,
+        "host_id": 29,
+        "title": "Team Open #4",
+        "event_name": "Open Data Datathon",
+        "event_date": "2027-02-08",
+        "event_location": "CS Seminar Hall",
+        "description": "Building a multidisciplinary team for Open Data Datathon. Looking for reliable collaborators.",
+        "team_size": 3,
+        "apply_by": "2027-02-01",
+        "status": "open",
+        "created_at": "2027-01-16 00:00:00"
+      },
+      {
+        "team_post_id": 5,
+        "host_id": 31,
+        "title": "Team Design #5",
+        "event_name": "Design Sprint Week",
+        "event_date": "2027-02-18",
+        "event_location": "Design Studio",
+        "description": "Building a multidisciplinary team for Design Sprint Week. Looking for reliable collaborators.",
+        "team_size": 4,
+        "apply_by": "2027-02-08",
+        "status": "open",
+        "created_at": "2027-02-01 00:00:00"
+      }
+    ],
+    "team_post_skills": [
+      {
+        "team_post_id": 16,
+        "skill_id": 1
+      },
+      {
+        "team_post_id": 7,
+        "skill_id": 2
+      },
+      {
+        "team_post_id": 21,
+        "skill_id": 2
+      },
+      {
+        "team_post_id": 8,
+        "skill_id": 3
+      },
+      {
+        "team_post_id": 20,
+        "skill_id": 3
+      }
+    ],
+    "team_members": [
+      {
+        "team_post_id": 1,
+        "student_id": 7,
+        "status": "pending",
+        "applied_at": "2026-11-13 10:00:00"
+      },
+      {
+        "team_post_id": 1,
+        "student_id": 39,
+        "status": "declined",
+        "applied_at": "2026-11-05 12:00:00"
+      },
+      {
+        "team_post_id": 1,
+        "student_id": 52,
+        "status": "member",
+        "applied_at": "2026-11-26 19:00:00"
+      },
+      {
+        "team_post_id": 1,
+        "student_id": 53,
+        "status": "member",
+        "applied_at": "2026-11-27 14:00:00"
+      },
+      {
+        "team_post_id": 2,
+        "student_id": 12,
+        "status": "member",
+        "applied_at": "2026-11-10 19:00:00"
+      }
+    ]
+  },
+  "analytics": {
+    "summary": {
+      "total_students": 59,
+      "total_skill_posts": 80,
+      "completed_hours": "39.0",
+      "cross_dept_pct": "88.0"
+    },
+    "insights": [
+      {
+        "id": "supply-demand",
+        "number": 1,
+        "title": "Skill Supply vs Demand by Category",
+        "question": "Which skill categories have a surplus of mentors versus unmet learner demand?",
+        "societalLink": "SDG 4 (Quality Education): Directs campus peer-workshop scheduling toward under-supplied domains like Cloud & DevOps and Data & AI.",
+        "sdgBadge": "SDG 4 · Quality Education",
+        "interpretation": "Categories with a negative supply gap have more learners seeking help than peers offering to teach, indicating where senior-led workshops or faculty-supported study jams will have the highest impact.",
+        "sql": "SELECT\n  sc.name AS category_name,\n  SUM(CASE WHEN sp.post_type = 'teach' THEN 1 ELSE 0 END) AS teach_posts,\n  SUM(CASE WHEN sp.post_type = 'learn' THEN 1 ELSE 0 END) AS learn_posts,\n  (SUM(CASE WHEN sp.post_type = 'teach' THEN 1 ELSE 0 END)\n   - SUM(CASE WHEN sp.post_type = 'learn' THEN 1 ELSE 0 END)) AS supply_gap\nFROM skill_categories sc\nLEFT JOIN skill_posts sp ON sp.category_id = sc.category_id\nGROUP BY sc.category_id, sc.name\nORDER BY supply_gap ASC, learn_posts DESC",
+        "rows": [
+          {
+            "category_name": "Cloud & DevOps",
+            "teach_posts": "4",
+            "learn_posts": "11",
+            "supply_gap": "-7"
+          },
+          {
+            "category_name": "UI/UX & Design",
+            "teach_posts": "4",
+            "learn_posts": "7",
+            "supply_gap": "-3"
+          },
+          {
+            "category_name": "CAD & Hardware",
+            "teach_posts": "2",
+            "learn_posts": "5",
+            "supply_gap": "-3"
+          },
+          {
+            "category_name": "Data & AI",
+            "teach_posts": "4",
+            "learn_posts": "6",
+            "supply_gap": "-2"
+          },
+          {
+            "category_name": "Embedded & IoT",
+            "teach_posts": "5",
+            "learn_posts": "5",
+            "supply_gap": "0"
+          },
+          {
+            "category_name": "Competitive Coding",
+            "teach_posts": "4",
+            "learn_posts": "4",
+            "supply_gap": "0"
+          },
+          {
+            "category_name": "Research & Writing",
+            "teach_posts": "2",
+            "learn_posts": "2",
+            "supply_gap": "0"
+          },
+          {
+            "category_name": "Web Development",
+            "teach_posts": "12",
+            "learn_posts": "3",
+            "supply_gap": "9"
+          }
+        ]
+      },
+      {
+        "id": "confirmation-rate",
+        "number": 2,
+        "title": "Request Confirmation Rate by Department & Category",
+        "question": "How equitably are peer-learning requests confirmed across departments and categories?",
+        "societalLink": "SDG 10 (Reduced Inequalities): Identifies structural bottlenecks in access to peer mentoring across smaller or less connected departments.",
+        "sdgBadge": "SDG 10 · Reduced Inequalities",
+        "interpretation": "Groups with lower confirmation rates highlight where learners struggle to secure a mentor match, guiding targeted peer-matching outreach.",
+        "sql": "SELECT\n  d.name AS department_name,\n  sc.name AS category_name,\n  COUNT(sr.request_id) AS total_requests,\n  SUM(CASE WHEN sr.status = 'confirmed' THEN 1 ELSE 0 END) AS confirmed_requests,\n  ROUND(100.0 * SUM(CASE WHEN sr.status = 'confirmed' THEN 1 ELSE 0 END) / COUNT(sr.request_id), 1) AS confirmation_rate_pct\nFROM skill_requests sr\nINNER JOIN students req_s ON req_s.student_id = sr.from_student_id\nINNER JOIN departments d ON d.department_id = req_s.department_id\nINNER JOIN skill_posts sp ON sp.post_id = sr.post_id\nINNER JOIN skill_categories sc ON sc.category_id = sp.category_id\nGROUP BY d.department_id, d.name, sc.category_id, sc.name\nHAVING COUNT(sr.request_id) >= 3\nORDER BY confirmation_rate_pct ASC, total_requests DESC",
+        "rows": [
+          {
+            "department_name": "Biotechnology",
+            "category_name": "Web Development",
+            "total_requests": 3,
+            "confirmed_requests": "0",
+            "confirmation_rate_pct": "0.0"
+          },
+          {
+            "department_name": "Computer Science",
+            "category_name": "UI/UX & Design",
+            "total_requests": 6,
+            "confirmed_requests": "1",
+            "confirmation_rate_pct": "16.7"
+          },
+          {
+            "department_name": "Biotechnology",
+            "category_name": "UI/UX & Design",
+            "total_requests": 5,
+            "confirmed_requests": "1",
+            "confirmation_rate_pct": "20.0"
+          },
+          {
+            "department_name": "Civil Engineering",
+            "category_name": "Cloud & DevOps",
+            "total_requests": 5,
+            "confirmed_requests": "1",
+            "confirmation_rate_pct": "20.0"
+          },
+          {
+            "department_name": "Computer Science",
+            "category_name": "Data & AI",
+            "total_requests": 5,
+            "confirmed_requests": "1",
+            "confirmation_rate_pct": "20.0"
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "category_name": "Cloud & DevOps",
+            "total_requests": 5,
+            "confirmed_requests": "1",
+            "confirmation_rate_pct": "20.0"
+          },
+          {
+            "department_name": "Civil Engineering",
+            "category_name": "Competitive Coding",
+            "total_requests": 4,
+            "confirmed_requests": "1",
+            "confirmation_rate_pct": "25.0"
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "category_name": "Embedded & IoT",
+            "total_requests": 4,
+            "confirmed_requests": "1",
+            "confirmation_rate_pct": "25.0"
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "category_name": "Cloud & DevOps",
+            "total_requests": 6,
+            "confirmed_requests": "2",
+            "confirmation_rate_pct": "33.3"
+          },
+          {
+            "department_name": "Civil Engineering",
+            "category_name": "CAD & Hardware",
+            "total_requests": 3,
+            "confirmed_requests": "1",
+            "confirmation_rate_pct": "33.3"
+          },
+          {
+            "department_name": "Civil Engineering",
+            "category_name": "Web Development",
+            "total_requests": 3,
+            "confirmed_requests": "1",
+            "confirmation_rate_pct": "33.3"
+          },
+          {
+            "department_name": "Civil Engineering",
+            "category_name": "UI/UX & Design",
+            "total_requests": 5,
+            "confirmed_requests": "2",
+            "confirmation_rate_pct": "40.0"
+          },
+          {
+            "department_name": "Computer Science",
+            "category_name": "Cloud & DevOps",
+            "total_requests": 5,
+            "confirmed_requests": "2",
+            "confirmation_rate_pct": "40.0"
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "category_name": "Web Development",
+            "total_requests": 5,
+            "confirmed_requests": "2",
+            "confirmation_rate_pct": "40.0"
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "category_name": "UI/UX & Design",
+            "total_requests": 5,
+            "confirmed_requests": "2",
+            "confirmation_rate_pct": "40.0"
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "category_name": "Embedded & IoT",
+            "total_requests": 6,
+            "confirmed_requests": "3",
+            "confirmation_rate_pct": "50.0"
+          },
+          {
+            "department_name": "Computer Science",
+            "category_name": "Competitive Coding",
+            "total_requests": 4,
+            "confirmed_requests": "2",
+            "confirmation_rate_pct": "50.0"
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "category_name": "Data & AI",
+            "total_requests": 4,
+            "confirmed_requests": "2",
+            "confirmation_rate_pct": "50.0"
+          },
+          {
+            "department_name": "Computer Science",
+            "category_name": "Web Development",
+            "total_requests": 11,
+            "confirmed_requests": "6",
+            "confirmation_rate_pct": "54.5"
+          },
+          {
+            "department_name": "Computer Science",
+            "category_name": "Embedded & IoT",
+            "total_requests": 5,
+            "confirmed_requests": "3",
+            "confirmation_rate_pct": "60.0"
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "category_name": "Data & AI",
+            "total_requests": 5,
+            "confirmed_requests": "3",
+            "confirmation_rate_pct": "60.0"
+          },
+          {
+            "department_name": "Computer Science",
+            "category_name": "CAD & Hardware",
+            "total_requests": 4,
+            "confirmed_requests": "3",
+            "confirmation_rate_pct": "75.0"
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "category_name": "Competitive Coding",
+            "total_requests": 4,
+            "confirmed_requests": "3",
+            "confirmation_rate_pct": "75.0"
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "category_name": "Web Development",
+            "total_requests": 4,
+            "confirmed_requests": "3",
+            "confirmation_rate_pct": "75.0"
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "category_name": "Competitive Coding",
+            "total_requests": 5,
+            "confirmed_requests": "4",
+            "confirmation_rate_pct": "80.0"
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "category_name": "UI/UX & Design",
+            "total_requests": 3,
+            "confirmed_requests": "3",
+            "confirmation_rate_pct": "100.0"
+          }
+        ]
+      },
+      {
+        "id": "unmet-demand",
+        "number": 3,
+        "title": "Unmet Demand (Learn Posts with Zero Confirmed Requests)",
+        "question": "Which categories have open learner posts that still have no confirmed mentor?",
+        "societalLink": "SDG 4 (Quality Education): Surfaces stranded learners so peer mentors can step in before exam or project deadlines.",
+        "sdgBadge": "SDG 4 · Quality Education",
+        "interpretation": "Using NOT EXISTS, this query isolates learner posts with zero confirmed requests, pinpointing exact topic areas needing volunteer mentors.",
+        "sql": "SELECT\n  sc.name AS category_name,\n  COUNT(sp.post_id) AS unmet_learn_posts\nFROM skill_categories sc\nINNER JOIN skill_posts sp ON sp.category_id = sc.category_id\nWHERE sp.post_type = 'learn'\n  AND NOT EXISTS (\n    SELECT 1\n    FROM skill_requests sr\n    WHERE sr.post_id = sp.post_id\n      AND sr.status = 'confirmed'\n  )\nGROUP BY sc.category_id, sc.name\nORDER BY unmet_learn_posts DESC",
+        "rows": [
+          {
+            "category_name": "Cloud & DevOps",
+            "unmet_learn_posts": 9
+          },
+          {
+            "category_name": "Data & AI",
+            "unmet_learn_posts": 3
+          },
+          {
+            "category_name": "Competitive Coding",
+            "unmet_learn_posts": 2
+          },
+          {
+            "category_name": "Embedded & IoT",
+            "unmet_learn_posts": 2
+          },
+          {
+            "category_name": "UI/UX & Design",
+            "unmet_learn_posts": 2
+          },
+          {
+            "category_name": "CAD & Hardware",
+            "unmet_learn_posts": 1
+          },
+          {
+            "category_name": "Research & Writing",
+            "unmet_learn_posts": 1
+          },
+          {
+            "category_name": "Web Development",
+            "unmet_learn_posts": 1
+          }
+        ]
+      },
+      {
+        "id": "cross-dept-teams",
+        "number": 4,
+        "title": "Cross-Department Collaboration by Event",
+        "question": "What share of teams bring together admitted members from more than one department?",
+        "societalLink": "SDG 17 (Partnerships for the Goals): Measures interdisciplinary teamwork across engineering, biotech, and design silos.",
+        "sdgBadge": "SDG 17 · Partnerships",
+        "interpretation": "Events with high cross-department percentages demonstrate successful interdisciplinary collaboration rather than single-department cliques.",
+        "sql": "WITH team_dept_counts AS (\n  SELECT\n    tp.team_post_id,\n    tp.event_name,\n    COUNT(DISTINCT participants.department_id) AS distinct_departments\n  FROM team_posts tp\n  INNER JOIN (\n    SELECT tp2.team_post_id, h.department_id\n    FROM team_posts tp2\n    INNER JOIN students h ON h.student_id = tp2.host_id\n    UNION ALL\n    SELECT tm.team_post_id, m.department_id\n    FROM team_members tm\n    INNER JOIN students m ON m.student_id = tm.student_id\n    WHERE tm.status = 'member'\n  ) participants ON participants.team_post_id = tp.team_post_id\n  GROUP BY tp.team_post_id, tp.event_name\n)\nSELECT\n  event_name,\n  COUNT(*) AS total_teams,\n  SUM(CASE WHEN distinct_departments > 1 THEN 1 ELSE 0 END) AS cross_dept_teams,\n  ROUND(100.0 * SUM(CASE WHEN distinct_departments > 1 THEN 1 ELSE 0 END) / COUNT(*), 1) AS cross_dept_pct\nFROM team_dept_counts\nGROUP BY event_name\nORDER BY cross_dept_pct DESC, total_teams DESC",
+        "rows": [
+          {
+            "event_name": "Campus Hack 2026",
+            "total_teams": 5,
+            "cross_dept_teams": "5",
+            "cross_dept_pct": "100.0"
+          },
+          {
+            "event_name": "Design Sprint Week",
+            "total_teams": 4,
+            "cross_dept_teams": "4",
+            "cross_dept_pct": "100.0"
+          },
+          {
+            "event_name": "Smart Campus Ideathon",
+            "total_teams": 4,
+            "cross_dept_teams": "4",
+            "cross_dept_pct": "100.0"
+          },
+          {
+            "event_name": "EcoTech Sustainability Challenge",
+            "total_teams": 4,
+            "cross_dept_teams": "3",
+            "cross_dept_pct": "75.0"
+          },
+          {
+            "event_name": "Robotics Buildathon",
+            "total_teams": 4,
+            "cross_dept_teams": "3",
+            "cross_dept_pct": "75.0"
+          },
+          {
+            "event_name": "Open Data Datathon",
+            "total_teams": 4,
+            "cross_dept_teams": "3",
+            "cross_dept_pct": "75.0"
+          }
+        ]
+      },
+      {
+        "id": "participation-cohort",
+        "number": 5,
+        "title": "Participation by Department & Year (Privacy-Masked <3)",
+        "question": "Which departments or academic years have lower participation in peer learning or teams?",
+        "societalLink": "SDG 10 (Reduced Inequalities): Flags under-engaged cohorts for inclusive onboarding without exposing individual student identities.",
+        "sdgBadge": "SDG 10 · Inclusive Access",
+        "interpretation": "Cohorts with <3 students are masked as \"<3\" to preserve anonymity. Lower participation percentages highlight where department-level orientation can help.",
+        "sql": "SELECT\n  department_name,\n  year_of_study,\n  CASE WHEN COUNT(*) < 3 THEN '<3' ELSE CAST(COUNT(*) AS CHAR) END AS total_students,\n  CASE WHEN COUNT(*) < 3 THEN '<3'\n       ELSE CAST(SUM(CASE WHEN (posts_count + requests_sent_count + team_apps_count) > 0 THEN 1 ELSE 0 END) AS CHAR)\n  END AS active_students,\n  ROUND(\n    100.0 * SUM(CASE WHEN (posts_count + requests_sent_count + team_apps_count) > 0 THEN 1 ELSE 0 END) / COUNT(*),\n    1\n  ) AS participation_pct\nFROM v_student_activity\nGROUP BY department_id, department_name, year_of_study\nORDER BY participation_pct ASC, department_name ASC",
+        "rows": [
+          {
+            "department_name": "Biotechnology",
+            "year_of_study": "1st",
+            "total_students": "3",
+            "active_students": "3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Biotechnology",
+            "year_of_study": "4th",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Biotechnology",
+            "year_of_study": "Postgraduate",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Biotechnology",
+            "year_of_study": "2nd",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Civil Engineering",
+            "year_of_study": "3rd",
+            "total_students": "3",
+            "active_students": "3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Civil Engineering",
+            "year_of_study": "1st",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Civil Engineering",
+            "year_of_study": "2nd",
+            "total_students": "3",
+            "active_students": "3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Computer Science",
+            "year_of_study": "2nd",
+            "total_students": "4",
+            "active_students": "4",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Computer Science",
+            "year_of_study": "1st",
+            "total_students": "4",
+            "active_students": "4",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Computer Science",
+            "year_of_study": "Postgraduate",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Computer Science",
+            "year_of_study": "4th",
+            "total_students": "6",
+            "active_students": "6",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Computer Science",
+            "year_of_study": "3rd",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "year_of_study": "3rd",
+            "total_students": "5",
+            "active_students": "5",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "year_of_study": "2nd",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "year_of_study": "4th",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "year_of_study": "1st",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "year_of_study": "Postgraduate",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Humanities & Design",
+            "year_of_study": "Postgraduate",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Humanities & Design",
+            "year_of_study": "3rd",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Humanities & Design",
+            "year_of_study": "2nd",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "year_of_study": "Postgraduate",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "year_of_study": "4th",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "year_of_study": "2nd",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "year_of_study": "3rd",
+            "total_students": "<3",
+            "active_students": "<3",
+            "participation_pct": "100.0"
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "year_of_study": "1st",
+            "total_students": "4",
+            "active_students": "4",
+            "participation_pct": "100.0"
+          }
+        ]
+      },
+      {
+        "id": "mentoring-flow",
+        "number": 6,
+        "title": "Mentoring Flow Matrix (Requester Year to Author Year)",
+        "question": "How does peer knowledge flow between junior and senior academic years?",
+        "societalLink": "SDG 4 (Quality Education): Quantifies vertical peer mentoring where senior students support incoming cohorts.",
+        "sdgBadge": "SDG 4 · Peer Mentoring",
+        "interpretation": "A self-join on students reveals whether 1st and 2nd year learners are actively connecting with 3rd, 4th, and Postgraduate peers.",
+        "sql": "SELECT\n  req_s.year_of_study AS requester_year,\n  auth_s.year_of_study AS author_year,\n  COUNT(*) AS request_count,\n  SUM(CASE WHEN sr.status = 'confirmed' THEN 1 ELSE 0 END) AS confirmed_count\nFROM skill_requests sr\nINNER JOIN students req_s ON req_s.student_id = sr.from_student_id\nINNER JOIN skill_posts sp ON sp.post_id = sr.post_id\nINNER JOIN students auth_s ON auth_s.student_id = sp.author_id\nGROUP BY req_s.year_of_study, auth_s.year_of_study\nORDER BY\n  FIELD(req_s.year_of_study, '1st','2nd','3rd','4th','Postgraduate'),\n  FIELD(auth_s.year_of_study, '1st','2nd','3rd','4th','Postgraduate')",
+        "rows": [
+          {
+            "requester_year": "1st",
+            "author_year": "1st",
+            "request_count": 11,
+            "confirmed_count": "2"
+          },
+          {
+            "requester_year": "1st",
+            "author_year": "2nd",
+            "request_count": 12,
+            "confirmed_count": "5"
+          },
+          {
+            "requester_year": "1st",
+            "author_year": "3rd",
+            "request_count": 23,
+            "confirmed_count": "10"
+          },
+          {
+            "requester_year": "1st",
+            "author_year": "4th",
+            "request_count": 6,
+            "confirmed_count": "2"
+          },
+          {
+            "requester_year": "1st",
+            "author_year": "Postgraduate",
+            "request_count": 5,
+            "confirmed_count": "1"
+          },
+          {
+            "requester_year": "2nd",
+            "author_year": "1st",
+            "request_count": 12,
+            "confirmed_count": "6"
+          },
+          {
+            "requester_year": "2nd",
+            "author_year": "2nd",
+            "request_count": 10,
+            "confirmed_count": "3"
+          },
+          {
+            "requester_year": "2nd",
+            "author_year": "3rd",
+            "request_count": 21,
+            "confirmed_count": "9"
+          },
+          {
+            "requester_year": "2nd",
+            "author_year": "4th",
+            "request_count": 6,
+            "confirmed_count": "4"
+          },
+          {
+            "requester_year": "2nd",
+            "author_year": "Postgraduate",
+            "request_count": 8,
+            "confirmed_count": "4"
+          },
+          {
+            "requester_year": "3rd",
+            "author_year": "1st",
+            "request_count": 4,
+            "confirmed_count": "1"
+          },
+          {
+            "requester_year": "3rd",
+            "author_year": "2nd",
+            "request_count": 1,
+            "confirmed_count": "0"
+          },
+          {
+            "requester_year": "3rd",
+            "author_year": "3rd",
+            "request_count": 7,
+            "confirmed_count": "3"
+          },
+          {
+            "requester_year": "3rd",
+            "author_year": "4th",
+            "request_count": 1,
+            "confirmed_count": "0"
+          },
+          {
+            "requester_year": "3rd",
+            "author_year": "Postgraduate",
+            "request_count": 2,
+            "confirmed_count": "1"
+          },
+          {
+            "requester_year": "4th",
+            "author_year": "2nd",
+            "request_count": 1,
+            "confirmed_count": "0"
+          },
+          {
+            "requester_year": "4th",
+            "author_year": "3rd",
+            "request_count": 5,
+            "confirmed_count": "3"
+          },
+          {
+            "requester_year": "4th",
+            "author_year": "4th",
+            "request_count": 2,
+            "confirmed_count": "1"
+          },
+          {
+            "requester_year": "Postgraduate",
+            "author_year": "2nd",
+            "request_count": 2,
+            "confirmed_count": "1"
+          },
+          {
+            "requester_year": "Postgraduate",
+            "author_year": "3rd",
+            "request_count": 4,
+            "confirmed_count": "4"
+          },
+          {
+            "requester_year": "Postgraduate",
+            "author_year": "4th",
+            "request_count": 1,
+            "confirmed_count": "1"
+          }
+        ]
+      },
+      {
+        "id": "peer-learning-hours",
+        "number": 7,
+        "title": "Peer-Learning Hours & Cumulative Growth",
+        "question": "How many hours of free peer-to-peer learning have been delivered across categories?",
+        "societalLink": "Sustainability & Community Resource Sharing: Replaces costly private tutoring with reusable, zero-cost campus knowledge exchange.",
+        "sdgBadge": "Sustainability · Shared Knowledge",
+        "interpretation": "Tracks completed session hours by category and month with a window running total, demonstrating sustained community-driven learning.",
+        "sql": "WITH monthly_cat_hours AS (\n  SELECT\n    DATE_FORMAT(ss.start_at, '%Y-%m') AS session_month,\n    sc.name AS category_name,\n    COUNT(ss.session_id) AS completed_sessions,\n    ROUND(SUM(TIMESTAMPDIFF(MINUTE, ss.start_at, ss.end_at) / 60.0), 2) AS hours_delivered\n  FROM skill_sessions ss\n  INNER JOIN skill_requests sr ON sr.request_id = ss.request_id\n  INNER JOIN skill_posts sp ON sp.post_id = sr.post_id\n  INNER JOIN skill_categories sc ON sc.category_id = sp.category_id\n  WHERE ss.status = 'completed'\n  GROUP BY DATE_FORMAT(ss.start_at, '%Y-%m'), sc.category_id, sc.name\n)\nSELECT\n  session_month,\n  category_name,\n  completed_sessions,\n  hours_delivered,\n  ROUND(SUM(hours_delivered) OVER (ORDER BY session_month, category_name), 2) AS cumulative_hours\nFROM monthly_cat_hours\nORDER BY session_month, hours_delivered DESC",
+        "rows": [
+          {
+            "session_month": "2026-09",
+            "category_name": "Competitive Coding",
+            "completed_sessions": 2,
+            "hours_delivered": "3.50",
+            "cumulative_hours": "8.00"
+          },
+          {
+            "session_month": "2026-09",
+            "category_name": "Cloud & DevOps",
+            "completed_sessions": 2,
+            "hours_delivered": "3.00",
+            "cumulative_hours": "4.50"
+          },
+          {
+            "session_month": "2026-09",
+            "category_name": "Embedded & IoT",
+            "completed_sessions": 2,
+            "hours_delivered": "2.50",
+            "cumulative_hours": "10.50"
+          },
+          {
+            "session_month": "2026-09",
+            "category_name": "Web Development",
+            "completed_sessions": 1,
+            "hours_delivered": "2.00",
+            "cumulative_hours": "14.00"
+          },
+          {
+            "session_month": "2026-09",
+            "category_name": "CAD & Hardware",
+            "completed_sessions": 1,
+            "hours_delivered": "1.50",
+            "cumulative_hours": "1.50"
+          },
+          {
+            "session_month": "2026-09",
+            "category_name": "UI/UX & Design",
+            "completed_sessions": 1,
+            "hours_delivered": "1.50",
+            "cumulative_hours": "12.00"
+          },
+          {
+            "session_month": "2026-10",
+            "category_name": "UI/UX & Design",
+            "completed_sessions": 2,
+            "hours_delivered": "3.00",
+            "cumulative_hours": "24.50"
+          },
+          {
+            "session_month": "2026-10",
+            "category_name": "Cloud & DevOps",
+            "completed_sessions": 2,
+            "hours_delivered": "2.50",
+            "cumulative_hours": "17.50"
+          },
+          {
+            "session_month": "2026-10",
+            "category_name": "Competitive Coding",
+            "completed_sessions": 1,
+            "hours_delivered": "2.00",
+            "cumulative_hours": "19.50"
+          },
+          {
+            "session_month": "2026-10",
+            "category_name": "Data & AI",
+            "completed_sessions": 1,
+            "hours_delivered": "2.00",
+            "cumulative_hours": "21.50"
+          },
+          {
+            "session_month": "2026-10",
+            "category_name": "Web Development",
+            "completed_sessions": 1,
+            "hours_delivered": "1.50",
+            "cumulative_hours": "26.00"
+          },
+          {
+            "session_month": "2026-10",
+            "category_name": "CAD & Hardware",
+            "completed_sessions": 1,
+            "hours_delivered": "1.00",
+            "cumulative_hours": "15.00"
+          },
+          {
+            "session_month": "2026-11",
+            "category_name": "CAD & Hardware",
+            "completed_sessions": 2,
+            "hours_delivered": "4.00",
+            "cumulative_hours": "30.00"
+          },
+          {
+            "session_month": "2026-11",
+            "category_name": "UI/UX & Design",
+            "completed_sessions": 3,
+            "hours_delivered": "4.00",
+            "cumulative_hours": "39.00"
+          },
+          {
+            "session_month": "2026-11",
+            "category_name": "Data & AI",
+            "completed_sessions": 3,
+            "hours_delivered": "3.50",
+            "cumulative_hours": "35.00"
+          },
+          {
+            "session_month": "2026-11",
+            "category_name": "Competitive Coding",
+            "completed_sessions": 1,
+            "hours_delivered": "1.50",
+            "cumulative_hours": "31.50"
+          }
+        ]
+      },
+      {
+        "id": "team-fill-rate",
+        "number": 8,
+        "title": "Team Fill Rate & Capacity Status by Event Month",
+        "question": "How effectively are event teams filling their target sizes before deadlines?",
+        "societalLink": "SDG 17 (Partnerships): Helps student organizers balance team capacities and prevent stranded solo applicants.",
+        "sdgBadge": "SDG 17 · Team Capacity",
+        "interpretation": "Compares open teams with remaining spots against full and closed teams, showing where recruitment support is needed.",
+        "sql": "SELECT\n  DATE_FORMAT(event_date, '%Y-%m') AS event_month,\n  COUNT(*) AS total_teams,\n  ROUND(AVG(100.0 * filled_slots / team_size), 1) AS avg_fill_rate_pct,\n  SUM(CASE WHEN status = 'open' AND spots_left > 0 THEN 1 ELSE 0 END) AS open_with_spots,\n  SUM(CASE WHEN spots_left = 0 THEN 1 ELSE 0 END) AS full_teams,\n  SUM(CASE WHEN status = 'closed' AND spots_left > 0 THEN 1 ELSE 0 END) AS closed_partial_teams\nFROM v_team_roster\nGROUP BY DATE_FORMAT(event_date, '%Y-%m')\nORDER BY event_month",
+        "rows": [
+          {
+            "event_month": "2026-12",
+            "total_teams": 5,
+            "avg_fill_rate_pct": "77.0",
+            "open_with_spots": "3",
+            "full_teams": "1",
+            "closed_partial_teams": "1"
+          },
+          {
+            "event_month": "2027-01",
+            "total_teams": 8,
+            "avg_fill_rate_pct": "70.0",
+            "open_with_spots": "5",
+            "full_teams": "3",
+            "closed_partial_teams": "0"
+          },
+          {
+            "event_month": "2027-02",
+            "total_teams": 8,
+            "avg_fill_rate_pct": "80.4",
+            "open_with_spots": "3",
+            "full_teams": "5",
+            "closed_partial_teams": "0"
+          },
+          {
+            "event_month": "2027-03",
+            "total_teams": 4,
+            "avg_fill_rate_pct": "85.4",
+            "open_with_spots": "2",
+            "full_teams": "2",
+            "closed_partial_teams": "0"
+          }
+        ]
+      },
+      {
+        "id": "activity-weekday",
+        "number": 9,
+        "title": "Activity Over Time by Weekday",
+        "question": "Which days of the week see peak campus skill-sharing posts and requests?",
+        "societalLink": "SDG 4 (Quality Education): Guides optimal scheduling of campus study rooms and peer-mentoring clinics.",
+        "sdgBadge": "SDG 4 · Workshop Timing",
+        "interpretation": "Aggregating posts and requests by weekday reveals peak engagement windows for scheduling campus learning spaces efficiently.",
+        "sql": "SELECT\n  DAYNAME(created_at) AS weekday_name,\n  DAYOFWEEK(created_at) AS weekday_num,\n  SUM(CASE WHEN activity_type = 'post' THEN 1 ELSE 0 END) AS skill_posts_count,\n  SUM(CASE WHEN activity_type = 'request' THEN 1 ELSE 0 END) AS skill_requests_count,\n  COUNT(*) AS total_actions\nFROM (\n  SELECT created_at, 'post' AS activity_type FROM skill_posts\n  UNION ALL\n  SELECT created_at, 'request' AS activity_type FROM skill_requests\n) combined_activity\nGROUP BY DAYNAME(created_at), DAYOFWEEK(created_at)\nORDER BY weekday_num",
+        "rows": [
+          {
+            "weekday_name": "Sunday",
+            "weekday_num": 1,
+            "skill_posts_count": "17",
+            "skill_requests_count": "27",
+            "total_actions": 44
+          },
+          {
+            "weekday_name": "Monday",
+            "weekday_num": 2,
+            "skill_posts_count": "9",
+            "skill_requests_count": "29",
+            "total_actions": 38
+          },
+          {
+            "weekday_name": "Tuesday",
+            "weekday_num": 3,
+            "skill_posts_count": "5",
+            "skill_requests_count": "15",
+            "total_actions": 20
+          },
+          {
+            "weekday_name": "Wednesday",
+            "weekday_num": 4,
+            "skill_posts_count": "11",
+            "skill_requests_count": "21",
+            "total_actions": 32
+          },
+          {
+            "weekday_name": "Thursday",
+            "weekday_num": 5,
+            "skill_posts_count": "10",
+            "skill_requests_count": "16",
+            "total_actions": 26
+          },
+          {
+            "weekday_name": "Friday",
+            "weekday_num": 6,
+            "skill_posts_count": "13",
+            "skill_requests_count": "20",
+            "total_actions": 33
+          },
+          {
+            "weekday_name": "Saturday",
+            "weekday_num": 7,
+            "skill_posts_count": "15",
+            "skill_requests_count": "16",
+            "total_actions": 31
+          }
+        ]
+      },
+      {
+        "id": "top-skills-dept",
+        "number": 10,
+        "title": "Top 3 Most Requested Skills per Department",
+        "question": "What are the top 3 skills each department requests to learn most frequently?",
+        "societalLink": "SDG 4 (Quality Education): Aligns department club bootcamps and elective workshops with actual student demand.",
+        "sdgBadge": "SDG 4 · Curriculum Alignment",
+        "interpretation": "Uses a CTE and DENSE_RANK() window function partitioned by department to surface each department’s highest-priority learning needs.",
+        "sql": "WITH dept_skill_requests AS (\n  SELECT\n    d.department_id,\n    d.name AS department_name,\n    sk.name AS skill_name,\n    COUNT(sr.request_id) AS request_count\n  FROM skill_requests sr\n  INNER JOIN students st ON st.student_id = sr.from_student_id\n  INNER JOIN departments d ON d.department_id = st.department_id\n  INNER JOIN skill_post_skills sps ON sps.post_id = sr.post_id\n  INNER JOIN skills sk ON sk.skill_id = sps.skill_id\n  GROUP BY d.department_id, d.name, sk.skill_id, sk.name\n),\nranked_skills AS (\n  SELECT\n    department_name,\n    skill_name,\n    request_count,\n    DENSE_RANK() OVER (PARTITION BY department_id ORDER BY request_count DESC, skill_name ASC) AS skill_rank\n  FROM dept_skill_requests\n)\nSELECT\n  department_name,\n  skill_rank,\n  skill_name,\n  request_count\nFROM ranked_skills\nWHERE skill_rank <= 3\nORDER BY department_name ASC, skill_rank ASC",
+        "rows": [
+          {
+            "department_name": "Biotechnology",
+            "skill_rank": 1,
+            "skill_name": "Accessibility",
+            "request_count": 3
+          },
+          {
+            "department_name": "Biotechnology",
+            "skill_rank": 2,
+            "skill_name": "Design Systems",
+            "request_count": 3
+          },
+          {
+            "department_name": "Biotechnology",
+            "skill_rank": 3,
+            "skill_name": "CI/CD",
+            "request_count": 2
+          },
+          {
+            "department_name": "Civil Engineering",
+            "skill_rank": 1,
+            "skill_name": "C++",
+            "request_count": 3
+          },
+          {
+            "department_name": "Civil Engineering",
+            "skill_rank": 2,
+            "skill_name": "Git & GitHub",
+            "request_count": 3
+          },
+          {
+            "department_name": "Civil Engineering",
+            "skill_rank": 3,
+            "skill_name": "Graph Algorithms",
+            "request_count": 3
+          },
+          {
+            "department_name": "Computer Science",
+            "skill_rank": 1,
+            "skill_name": "HTML & CSS",
+            "request_count": 6
+          },
+          {
+            "department_name": "Computer Science",
+            "skill_rank": 2,
+            "skill_name": "JavaScript",
+            "request_count": 6
+          },
+          {
+            "department_name": "Computer Science",
+            "skill_rank": 3,
+            "skill_name": "Accessibility",
+            "request_count": 5
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "skill_rank": 1,
+            "skill_name": "Git & GitHub",
+            "request_count": 5
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "skill_rank": 2,
+            "skill_name": "CI/CD",
+            "request_count": 4
+          },
+          {
+            "department_name": "Electronics & Communication",
+            "skill_rank": 3,
+            "skill_name": "Cloud Deployment",
+            "request_count": 4
+          },
+          {
+            "department_name": "Humanities & Design",
+            "skill_rank": 1,
+            "skill_name": "JavaScript",
+            "request_count": 2
+          },
+          {
+            "department_name": "Humanities & Design",
+            "skill_rank": 2,
+            "skill_name": "3D Printing",
+            "request_count": 1
+          },
+          {
+            "department_name": "Humanities & Design",
+            "skill_rank": 3,
+            "skill_name": "C Programming",
+            "request_count": 1
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "skill_rank": 1,
+            "skill_name": "Python",
+            "request_count": 5
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "skill_rank": 2,
+            "skill_name": "User Research",
+            "request_count": 5
+          },
+          {
+            "department_name": "Mechanical Engineering",
+            "skill_rank": 3,
+            "skill_name": "C Programming",
+            "request_count": 4
+          }
+        ]
+      }
+    ]
+  },
+  "queries": [
+    {
+      "id": 1,
+      "title": "Q1: Open Skill Posts with Author & Category",
+      "concept": "Multi-table INNER JOIN + ORDER BY + LIMIT",
+      "sql": "SELECT sp.post_id, sp.post_type, sp.title, st.full_name AS author_name, d.name AS department_name, sc.name AS category_name, sp.created_at\nFROM skill_posts sp\nINNER JOIN students st ON st.student_id = sp.author_id\nINNER JOIN departments d ON d.department_id = st.department_id\nINNER JOIN skill_categories sc ON sc.category_id = sp.category_id\nWHERE sp.status = 'open'\nORDER BY sp.created_at DESC\nLIMIT 15",
+      "rows": [
+        {
+          "post_id": 73,
+          "post_type": "learn",
+          "title": "Need Study Buddy for Node.js",
+          "author_name": "Farhan Das",
+          "department_name": "Electronics & Communication",
+          "category_name": "Web Development",
+          "created_at": "2026-12-28 09:17:00"
+        },
+        {
+          "post_id": 12,
+          "post_type": "learn",
+          "title": "Project Prep: Git & GitHub",
+          "author_name": "Rhea Menon",
+          "department_name": "Electronics & Communication",
+          "category_name": "Cloud & DevOps",
+          "created_at": "2026-12-26 12:27:00"
+        },
+        {
+          "post_id": 32,
+          "post_type": "learn",
+          "title": "Need Study Buddy for Machine Learning",
+          "author_name": "Lakshmi Chatterjee",
+          "department_name": "Mechanical Engineering",
+          "category_name": "Data & AI",
+          "created_at": "2026-12-23 14:09:00"
+        },
+        {
+          "post_id": 66,
+          "post_type": "learn",
+          "title": "Project Prep: 3D Printing",
+          "author_name": "Pallavi Bose",
+          "department_name": "Electronics & Communication",
+          "category_name": "CAD & Hardware",
+          "created_at": "2026-12-22 16:06:00"
+        },
+        {
+          "post_id": 37,
+          "post_type": "teach",
+          "title": "1-on-1 Coaching: Graph Algorithms",
+          "author_name": "Tarun Kulkarni",
+          "department_name": "Computer Science",
+          "category_name": "Competitive Coding",
+          "created_at": "2026-12-20 18:14:00"
+        },
+        {
+          "post_id": 39,
+          "post_type": "teach",
+          "title": "Hands-on Guide to Git & GitHub",
+          "author_name": "Tanvi Bose",
+          "department_name": "Biotechnology",
+          "category_name": "Cloud & DevOps",
+          "created_at": "2026-12-20 15:12:00"
+        },
+        {
+          "post_id": 27,
+          "post_type": "learn",
+          "title": "Project Prep: Data Visualization",
+          "author_name": "Rahul Reddy",
+          "department_name": "Computer Science",
+          "category_name": "Data & AI",
+          "created_at": "2026-12-19 12:04:00"
+        },
+        {
+          "post_id": 4,
+          "post_type": "teach",
+          "title": "1-on-1 Coaching: C Programming",
+          "author_name": "Vidya Gupta",
+          "department_name": "Humanities & Design",
+          "category_name": "Embedded & IoT",
+          "created_at": "2026-12-11 18:17:00"
+        },
+        {
+          "post_id": 1,
+          "post_type": "learn",
+          "title": "Looking to Learn SQL",
+          "author_name": "Farhan Das",
+          "department_name": "Electronics & Communication",
+          "category_name": "Data & AI",
+          "created_at": "2026-12-09 16:59:00"
+        },
+        {
+          "post_id": 44,
+          "post_type": "learn",
+          "title": "Looking to Learn CI/CD",
+          "author_name": "Lakshmi Chatterjee",
+          "department_name": "Mechanical Engineering",
+          "category_name": "Cloud & DevOps",
+          "created_at": "2026-12-08 17:23:00"
+        },
+        {
+          "post_id": 61,
+          "post_type": "learn",
+          "title": "Need Study Buddy for Wireframing",
+          "author_name": "Sana Rao",
+          "department_name": "Mechanical Engineering",
+          "category_name": "UI/UX & Design",
+          "created_at": "2026-12-07 14:29:00"
+        },
+        {
+          "post_id": 2,
+          "post_type": "teach",
+          "title": "Starter Bootcamp: C Programming",
+          "author_name": "Vidya Gupta",
+          "department_name": "Humanities & Design",
+          "category_name": "Embedded & IoT",
+          "created_at": "2026-12-06 12:25:00"
+        },
+        {
+          "post_id": 67,
+          "post_type": "learn",
+          "title": "Need Study Buddy for Cloud Deployment",
+          "author_name": "Manav Pillai",
+          "department_name": "Electronics & Communication",
+          "category_name": "Cloud & DevOps",
+          "created_at": "2026-12-06 09:57:00"
+        },
+        {
+          "post_id": 74,
+          "post_type": "learn",
+          "title": "Looking to Learn 3D Printing",
+          "author_name": "Aarav Pillai",
+          "department_name": "Electronics & Communication",
+          "category_name": "CAD & Hardware",
+          "created_at": "2026-12-04 10:20:00"
+        },
+        {
+          "post_id": 34,
+          "post_type": "learn",
+          "title": "Project Prep: HTML & CSS",
+          "author_name": "Divya Chatterjee",
+          "department_name": "Computer Science",
+          "category_name": "Web Development",
+          "created_at": "2026-12-03 18:21:00"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Q2: Skill Usage Count (Including Unused)",
+      "concept": "LEFT JOIN + COUNT + GROUP BY",
+      "sql": "SELECT s.skill_id, s.name AS skill_name, COUNT(sps.post_id) AS post_usage_count\nFROM skills s\nLEFT JOIN skill_post_skills sps ON sps.skill_id = s.skill_id\nGROUP BY s.skill_id, s.name\nORDER BY post_usage_count DESC, s.name ASC",
+      "rows": [
+        {
+          "skill_id": 15,
+          "skill_name": "Cloud Deployment",
+          "post_usage_count": 10
+        },
+        {
+          "skill_id": 13,
+          "skill_name": "Git & GitHub",
+          "post_usage_count": 9
+        },
+        {
+          "skill_id": 14,
+          "skill_name": "CI/CD",
+          "post_usage_count": 8
+        },
+        {
+          "skill_id": 2,
+          "skill_name": "JavaScript",
+          "post_usage_count": 8
+        },
+        {
+          "skill_id": 1,
+          "skill_name": "HTML & CSS",
+          "post_usage_count": 7
+        },
+        {
+          "skill_id": 3,
+          "skill_name": "React",
+          "post_usage_count": 7
+        },
+        {
+          "skill_id": 30,
+          "skill_name": "User Research",
+          "post_usage_count": 7
+        },
+        {
+          "skill_id": 28,
+          "skill_name": "Accessibility",
+          "post_usage_count": 6
+        },
+        {
+          "skill_id": 37,
+          "skill_name": "Graph Algorithms",
+          "post_usage_count": 6
+        },
+        {
+          "skill_id": 4,
+          "skill_name": "Node.js",
+          "post_usage_count": 6
+        },
+        {
+          "skill_id": 6,
+          "skill_name": "Python",
+          "post_usage_count": 6
+        },
+        {
+          "skill_id": 18,
+          "skill_name": "C Programming",
+          "post_usage_count": 5
+        },
+        {
+          "skill_id": 10,
+          "skill_name": "Data Visualization",
+          "post_usage_count": 5
+        },
+        {
+          "skill_id": 12,
+          "skill_name": "Linux",
+          "post_usage_count": 5
+        },
+        {
+          "skill_id": 8,
+          "skill_name": "Pandas",
+          "post_usage_count": 5
+        },
+        {
+          "skill_id": 7,
+          "skill_name": "SQL",
+          "post_usage_count": 5
+        },
+        {
+          "skill_id": 39,
+          "skill_name": "C++",
+          "post_usage_count": 4
+        },
+        {
+          "skill_id": 9,
+          "skill_name": "Machine Learning",
+          "post_usage_count": 4
+        },
+        {
+          "skill_id": 20,
+          "skill_name": "MQTT",
+          "post_usage_count": 4
+        },
+        {
+          "skill_id": 17,
+          "skill_name": "Raspberry Pi",
+          "post_usage_count": 4
+        },
+        {
+          "skill_id": 5,
+          "skill_name": "REST APIs",
+          "post_usage_count": 4
+        },
+        {
+          "skill_id": 19,
+          "skill_name": "Sensor Interfacing",
+          "post_usage_count": 4
+        },
+        {
+          "skill_id": 22,
+          "skill_name": "SolidWorks",
+          "post_usage_count": 4
+        },
+        {
+          "skill_id": 40,
+          "skill_name": "System Design",
+          "post_usage_count": 4
+        },
+        {
+          "skill_id": 29,
+          "skill_name": "Design Systems",
+          "post_usage_count": 3
+        },
+        {
+          "skill_id": 11,
+          "skill_name": "Docker",
+          "post_usage_count": 3
+        },
+        {
+          "skill_id": 25,
+          "skill_name": "MATLAB",
+          "post_usage_count": 3
+        },
+        {
+          "skill_id": 24,
+          "skill_name": "PCB Design",
+          "post_usage_count": 3
+        },
+        {
+          "skill_id": 34,
+          "skill_name": "Presentation Skills",
+          "post_usage_count": 3
+        },
+        {
+          "skill_id": 27,
+          "skill_name": "Wireframing",
+          "post_usage_count": 3
+        },
+        {
+          "skill_id": 23,
+          "skill_name": "3D Printing",
+          "post_usage_count": 2
+        },
+        {
+          "skill_id": 16,
+          "skill_name": "Arduino",
+          "post_usage_count": 2
+        },
+        {
+          "skill_id": 21,
+          "skill_name": "AutoCAD",
+          "post_usage_count": 2
+        },
+        {
+          "skill_id": 36,
+          "skill_name": "Data Structures",
+          "post_usage_count": 2
+        },
+        {
+          "skill_id": 38,
+          "skill_name": "Dynamic Programming",
+          "post_usage_count": 2
+        },
+        {
+          "skill_id": 26,
+          "skill_name": "Figma",
+          "post_usage_count": 2
+        },
+        {
+          "skill_id": 35,
+          "skill_name": "Grant Drafting",
+          "post_usage_count": 2
+        },
+        {
+          "skill_id": 33,
+          "skill_name": "Literature Review",
+          "post_usage_count": 2
+        },
+        {
+          "skill_id": 32,
+          "skill_name": "LaTeX",
+          "post_usage_count": 1
+        },
+        {
+          "skill_id": 31,
+          "skill_name": "Technical Writing",
+          "post_usage_count": 1
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Q3: Sessions with Mentor & Learner Details",
+      "concept": "5-Table INNER JOIN + TIMESTAMPDIFF",
+      "sql": "SELECT ss.session_id, ss.status AS session_status, ss.place, ss.start_at,\n  TIMESTAMPDIFF(MINUTE, ss.start_at, ss.end_at) AS duration_minutes,\n  sp.title AS post_title, author.full_name AS author_name, learner.full_name AS requester_name\nFROM skill_sessions ss\nINNER JOIN skill_requests sr ON sr.request_id = ss.request_id\nINNER JOIN skill_posts sp ON sp.post_id = sr.post_id\nINNER JOIN students author ON author.student_id = sp.author_id\nINNER JOIN students learner ON learner.student_id = sr.from_student_id\nORDER BY ss.start_at DESC\nLIMIT 20",
+      "rows": [
+        {
+          "session_id": 29,
+          "session_status": "scheduled",
+          "place": "Innovation Lab B",
+          "start_at": "2026-12-29 16:00:00",
+          "duration_minutes": 90,
+          "post_title": "1-on-1 Coaching: Graph Algorithms",
+          "author_name": "Manav Joshi",
+          "requester_name": "Vidya Nair"
+        },
+        {
+          "session_id": 40,
+          "session_status": "scheduled",
+          "place": "Student Activity Center 104",
+          "start_at": "2026-12-29 12:00:00",
+          "duration_minutes": 90,
+          "post_title": "Peer Workshop: Cloud Deployment",
+          "author_name": "Lakshmi Bhat",
+          "requester_name": "Uday Verma"
+        },
+        {
+          "session_id": 30,
+          "session_status": "scheduled",
+          "place": "CS Block Seminar Hall",
+          "start_at": "2026-12-28 16:00:00",
+          "duration_minutes": 60,
+          "post_title": "Looking to Learn 3D Printing",
+          "author_name": "Aarav Pillai",
+          "requester_name": "Arjun Kulkarni"
+        },
+        {
+          "session_id": 32,
+          "session_status": "scheduled",
+          "place": "CS Block Seminar Hall",
+          "start_at": "2026-12-27 13:00:00",
+          "duration_minutes": 120,
+          "post_title": "Looking to Learn 3D Printing",
+          "author_name": "Aarav Pillai",
+          "requester_name": "Ananya Reddy"
+        },
+        {
+          "session_id": 31,
+          "session_status": "scheduled",
+          "place": "Student Activity Center 104",
+          "start_at": "2026-12-26 11:00:00",
+          "duration_minutes": 120,
+          "post_title": "Beginner Help Needed: Sensor Interfacing",
+          "author_name": "Farhan Menon",
+          "requester_name": "Divya Chatterjee"
+        },
+        {
+          "session_id": 34,
+          "session_status": "scheduled",
+          "place": "Innovation Lab B",
+          "start_at": "2026-12-26 10:00:00",
+          "duration_minutes": 90,
+          "post_title": "Need Study Buddy for Graph Algorithms",
+          "author_name": "Varun Reddy",
+          "requester_name": "Meera Chatterjee"
+        },
+        {
+          "session_id": 35,
+          "session_status": "scheduled",
+          "place": "CS Block Seminar Hall",
+          "start_at": "2026-12-25 16:00:00",
+          "duration_minutes": 60,
+          "post_title": "Starter Bootcamp: JavaScript",
+          "author_name": "Deepika Pillai",
+          "requester_name": "Rhea Menon"
+        },
+        {
+          "session_id": 36,
+          "session_status": "scheduled",
+          "place": "Student Activity Center 104",
+          "start_at": "2026-12-25 11:00:00",
+          "duration_minutes": 90,
+          "post_title": "Project Prep: System Design",
+          "author_name": "Ananya Deshmukh",
+          "requester_name": "Esha Das"
+        },
+        {
+          "session_id": 38,
+          "session_status": "scheduled",
+          "place": "CS Block Seminar Hall",
+          "start_at": "2026-12-24 13:00:00",
+          "duration_minutes": 120,
+          "post_title": "Peer Workshop: Node.js",
+          "author_name": "Aarav Verma",
+          "requester_name": "Rhea Menon"
+        },
+        {
+          "session_id": 39,
+          "session_status": "scheduled",
+          "place": "CS Block Seminar Hall",
+          "start_at": "2026-12-24 11:00:00",
+          "duration_minutes": 120,
+          "post_title": "Project Prep: System Design",
+          "author_name": "Ananya Deshmukh",
+          "requester_name": "Bhavana Iyer"
+        },
+        {
+          "session_id": 33,
+          "session_status": "scheduled",
+          "place": "Design Studio Pod A",
+          "start_at": "2026-12-21 17:00:00",
+          "duration_minutes": 120,
+          "post_title": "Looking to Learn User Research",
+          "author_name": "Farhan Das",
+          "requester_name": "Manav Pillai"
+        },
+        {
+          "session_id": 12,
+          "session_status": "completed",
+          "place": "Central Library Study Room 2",
+          "start_at": "2026-11-26 12:00:00",
+          "duration_minutes": 90,
+          "post_title": "Need Study Buddy for Machine Learning",
+          "author_name": "Lakshmi Chatterjee",
+          "requester_name": "Dev Kapoor"
+        },
+        {
+          "session_id": 9,
+          "session_status": "completed",
+          "place": "CS Block Seminar Hall",
+          "start_at": "2026-11-17 15:00:00",
+          "duration_minutes": 120,
+          "post_title": "Peer Workshop: MATLAB",
+          "author_name": "Siddharth Kulkarni",
+          "requester_name": "Nikhil Joshi"
+        },
+        {
+          "session_id": 21,
+          "session_status": "completed",
+          "place": "CS Block Seminar Hall",
+          "start_at": "2026-11-14 17:00:00",
+          "duration_minutes": 60,
+          "post_title": "Hands-on Guide to Data Visualization",
+          "author_name": "Tanvi Verma",
+          "requester_name": "Arjun Chatterjee"
+        },
+        {
+          "session_id": 6,
+          "session_status": "completed",
+          "place": "CS Block Seminar Hall",
+          "start_at": "2026-11-10 15:00:00",
+          "duration_minutes": 60,
+          "post_title": "Hands-on Guide to Data Visualization",
+          "author_name": "Tanvi Verma",
+          "requester_name": "Deepika Deshmukh"
+        },
+        {
+          "session_id": 24,
+          "session_status": "completed",
+          "place": "Innovation Lab B",
+          "start_at": "2026-11-10 11:00:00",
+          "duration_minutes": 60,
+          "post_title": "Peer Workshop: User Research",
+          "author_name": "Aditi Menon",
+          "requester_name": "Bhavana Iyer"
+        },
+        {
+          "session_id": 18,
+          "session_status": "completed",
+          "place": "Central Library Study Room 2",
+          "start_at": "2026-11-07 14:00:00",
+          "duration_minutes": 90,
+          "post_title": "1-on-1 Coaching: Graph Algorithms",
+          "author_name": "Manav Joshi",
+          "requester_name": "Akash Verma"
+        },
+        {
+          "session_id": 15,
+          "session_status": "completed",
+          "place": "Central Library Study Room 2",
+          "start_at": "2026-11-06 11:00:00",
+          "duration_minutes": 60,
+          "post_title": "Looking to Learn User Research",
+          "author_name": "Arjun Chatterjee",
+          "requester_name": "Meera Chatterjee"
+        },
+        {
+          "session_id": 3,
+          "session_status": "completed",
+          "place": "Central Library Study Room 2",
+          "start_at": "2026-11-05 12:00:00",
+          "duration_minutes": 120,
+          "post_title": "Project Prep: Accessibility",
+          "author_name": "Bhavana Malhotra",
+          "requester_name": "Rahul Bhat"
+        },
+        {
+          "session_id": 27,
+          "session_status": "completed",
+          "place": "Student Activity Center 104",
+          "start_at": "2026-11-04 13:00:00",
+          "duration_minutes": 120,
+          "post_title": "1-on-1 Coaching: SolidWorks",
+          "author_name": "Tanvi Verma",
+          "requester_name": "Bhavana Reddy"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Q4: Cross-Year Peer Mentoring Direction",
+      "concept": "Self-JOIN on students + CASE",
+      "sql": "SELECT sr.request_id, req_s.full_name AS requester_name, req_s.year_of_study AS requester_year,\n  auth_s.full_name AS author_name, auth_s.year_of_study AS author_year,\n  CASE\n    WHEN FIELD(req_s.year_of_study, '1st','2nd','3rd','4th','Postgraduate')\n       < FIELD(auth_s.year_of_study, '1st','2nd','3rd','4th','Postgraduate') THEN 'Junior-to-Senior'\n    WHEN FIELD(req_s.year_of_study, '1st','2nd','3rd','4th','Postgraduate')\n       > FIELD(auth_s.year_of_study, '1st','2nd','3rd','4th','Postgraduate') THEN 'Senior-to-Junior'\n    ELSE 'Same-Year'\n  END AS mentoring_direction, sr.status\nFROM skill_requests sr\nINNER JOIN students req_s ON req_s.student_id = sr.from_student_id\nINNER JOIN skill_posts sp ON sp.post_id = sr.post_id\nINNER JOIN students auth_s ON auth_s.student_id = sp.author_id\nORDER BY sr.created_at DESC\nLIMIT 20",
+      "rows": [
+        {
+          "request_id": 123,
+          "requester_name": "Rhea Menon",
+          "requester_year": "2nd",
+          "author_name": "Farhan Das",
+          "author_year": "1st",
+          "mentoring_direction": "Senior-to-Junior",
+          "status": "confirmed"
+        },
+        {
+          "request_id": 65,
+          "requester_name": "Farhan Das",
+          "requester_year": "1st",
+          "author_name": "Rhea Menon",
+          "author_year": "2nd",
+          "mentoring_direction": "Junior-to-Senior",
+          "status": "pending"
+        },
+        {
+          "request_id": 88,
+          "requester_name": "Dev Sharma",
+          "requester_year": "1st",
+          "author_name": "Farhan Das",
+          "author_year": "1st",
+          "mentoring_direction": "Same-Year",
+          "status": "confirmed"
+        },
+        {
+          "request_id": 80,
+          "requester_name": "Farhan Menon",
+          "requester_year": "3rd",
+          "author_name": "Lakshmi Chatterjee",
+          "author_year": "1st",
+          "mentoring_direction": "Senior-to-Junior",
+          "status": "pending"
+        },
+        {
+          "request_id": 34,
+          "requester_name": "Manav Pillai",
+          "requester_year": "1st",
+          "author_name": "Ishaan Rao",
+          "author_year": "3rd",
+          "mentoring_direction": "Junior-to-Senior",
+          "status": "pending"
+        },
+        {
+          "request_id": 127,
+          "requester_name": "Tanvi Iyer",
+          "requester_year": "1st",
+          "author_name": "Rhea Menon",
+          "author_year": "2nd",
+          "mentoring_direction": "Junior-to-Senior",
+          "status": "pending"
+        },
+        {
+          "request_id": 1,
+          "requester_name": "Deepika Pillai",
+          "requester_year": "4th",
+          "author_name": "Pallavi Bose",
+          "author_year": "3rd",
+          "mentoring_direction": "Senior-to-Junior",
+          "status": "confirmed"
+        },
+        {
+          "request_id": 66,
+          "requester_name": "Rhea Menon",
+          "requester_year": "2nd",
+          "author_name": "Tanvi Bose",
+          "author_year": "Postgraduate",
+          "mentoring_direction": "Junior-to-Senior",
+          "status": "confirmed"
+        },
+        {
+          "request_id": 130,
+          "requester_name": "Vidya Nair",
+          "requester_year": "1st",
+          "author_name": "Ishaan Rao",
+          "author_year": "3rd",
+          "mentoring_direction": "Junior-to-Senior",
+          "status": "pending"
+        },
+        {
+          "request_id": 31,
+          "requester_name": "Dev Kapoor",
+          "requester_year": "3rd",
+          "author_name": "Lakshmi Chatterjee",
+          "author_year": "1st",
+          "mentoring_direction": "Senior-to-Junior",
+          "status": "confirmed"
+        },
+        {
+          "request_id": 56,
+          "requester_name": "Lakshmi Chatterjee",
+          "requester_year": "1st",
+          "author_name": "Vidya Gupta",
+          "author_year": "3rd",
+          "mentoring_direction": "Junior-to-Senior",
+          "status": "confirmed"
+        },
+        {
+          "request_id": 39,
+          "requester_name": "Manav Pillai",
+          "requester_year": "1st",
+          "author_name": "Vidya Gupta",
+          "author_year": "3rd",
+          "mentoring_direction": "Junior-to-Senior",
+          "status": "pending"
+        },
+        {
+          "request_id": 4,
+          "requester_name": "Siddharth Kulkarni",
+          "requester_year": "Postgraduate",
+          "author_name": "Rahul Reddy",
+          "author_year": "2nd",
+          "mentoring_direction": "Senior-to-Junior",
+          "status": "pending"
+        },
+        {
+          "request_id": 89,
+          "requester_name": "Ananya Deshmukh",
+          "requester_year": "2nd",
+          "author_name": "Vidya Gupta",
+          "author_year": "3rd",
+          "mentoring_direction": "Junior-to-Senior",
+          "status": "pending"
+        },
+        {
+          "request_id": 102,
+          "requester_name": "Manav Pillai",
+          "requester_year": "1st",
+          "author_name": "Farhan Das",
+          "author_year": "1st",
+          "mentoring_direction": "Same-Year",
+          "status": "declined"
+        },
+        {
+          "request_id": 35,
+          "requester_name": "Rhea Menon",
+          "requester_year": "2nd",
+          "author_name": "Manav Pillai",
+          "author_year": "1st",
+          "mentoring_direction": "Senior-to-Junior",
+          "status": "confirmed"
+        },
+        {
+          "request_id": 54,
+          "requester_name": "Ananya Deshmukh",
+          "requester_year": "2nd",
+          "author_name": "Sana Rao",
+          "author_year": "2nd",
+          "mentoring_direction": "Same-Year",
+          "status": "pending"
+        },
+        {
+          "request_id": 74,
+          "requester_name": "Ananya Reddy",
+          "requester_year": "Postgraduate",
+          "author_name": "Aarav Pillai",
+          "author_year": "3rd",
+          "mentoring_direction": "Senior-to-Junior",
+          "status": "confirmed"
+        },
+        {
+          "request_id": 107,
+          "requester_name": "Esha Das",
+          "requester_year": "2nd",
+          "author_name": "Divya Chatterjee",
+          "author_year": "1st",
+          "mentoring_direction": "Senior-to-Junior",
+          "status": "confirmed"
+        },
+        {
+          "request_id": 103,
+          "requester_name": "Varun Reddy",
+          "requester_year": "3rd",
+          "author_name": "Vidya Gupta",
+          "author_year": "3rd",
+          "mentoring_direction": "Same-Year",
+          "status": "confirmed"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Q5: Active Categories (8+ Posts)",
+      "concept": "GROUP BY + HAVING + Conditional SUM",
+      "sql": "SELECT sc.category_id, sc.name AS category_name, COUNT(sp.post_id) AS total_posts,\n  SUM(CASE WHEN sp.post_type = 'teach' THEN 1 ELSE 0 END) AS teach_posts,\n  SUM(CASE WHEN sp.post_type = 'learn' THEN 1 ELSE 0 END) AS learn_posts\nFROM skill_categories sc\nINNER JOIN skill_posts sp ON sp.category_id = sc.category_id\nGROUP BY sc.category_id, sc.name\nHAVING COUNT(sp.post_id) >= 8\nORDER BY total_posts DESC",
+      "rows": [
+        {
+          "category_id": 3,
+          "category_name": "Cloud & DevOps",
+          "total_posts": 15,
+          "teach_posts": "4",
+          "learn_posts": "11"
+        },
+        {
+          "category_id": 1,
+          "category_name": "Web Development",
+          "total_posts": 15,
+          "teach_posts": "12",
+          "learn_posts": "3"
+        },
+        {
+          "category_id": 6,
+          "category_name": "UI/UX & Design",
+          "total_posts": 11,
+          "teach_posts": "4",
+          "learn_posts": "7"
+        },
+        {
+          "category_id": 2,
+          "category_name": "Data & AI",
+          "total_posts": 10,
+          "teach_posts": "4",
+          "learn_posts": "6"
+        },
+        {
+          "category_id": 4,
+          "category_name": "Embedded & IoT",
+          "total_posts": 10,
+          "teach_posts": "5",
+          "learn_posts": "5"
+        },
+        {
+          "category_id": 8,
+          "category_name": "Competitive Coding",
+          "total_posts": 8,
+          "teach_posts": "4",
+          "learn_posts": "4"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Q6: Team Size Aggregates by Status",
+      "concept": "COUNT, SUM, AVG, MIN, MAX",
+      "sql": "SELECT tp.status, COUNT(*) AS team_count, SUM(tp.team_size) AS total_capacity,\n  ROUND(AVG(tp.team_size), 2) AS avg_team_size, MIN(tp.team_size) AS min_team_size, MAX(tp.team_size) AS max_team_size\nFROM team_posts tp\nGROUP BY tp.status",
+      "rows": [
+        {
+          "status": "open",
+          "team_count": 21,
+          "total_capacity": "86",
+          "avg_team_size": "4.10",
+          "min_team_size": 3,
+          "max_team_size": 5
+        },
+        {
+          "status": "closed",
+          "team_count": 4,
+          "total_capacity": "13",
+          "avg_team_size": "3.25",
+          "min_team_size": 3,
+          "max_team_size": 4
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Q7: Above-Average Post Authors",
+      "concept": "Scalar Subquery inside HAVING",
+      "sql": "SELECT st.student_id, st.full_name, d.name AS department_name, COUNT(sp.post_id) AS posts_authored\nFROM students st\nINNER JOIN departments d ON d.department_id = st.department_id\nINNER JOIN skill_posts sp ON sp.author_id = st.student_id\nGROUP BY st.student_id, st.full_name, d.name\nHAVING COUNT(sp.post_id) > (\n  SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM skill_posts GROUP BY author_id) avg_tbl\n)\nORDER BY posts_authored DESC",
+      "rows": [
+        {
+          "student_id": 24,
+          "full_name": "Farhan Das",
+          "department_name": "Electronics & Communication",
+          "posts_authored": 5
+        },
+        {
+          "student_id": 8,
+          "full_name": "Arjun Chatterjee",
+          "department_name": "Computer Science",
+          "posts_authored": 4
+        },
+        {
+          "student_id": 15,
+          "full_name": "Aditi Menon",
+          "department_name": "Computer Science",
+          "posts_authored": 4
+        },
+        {
+          "student_id": 28,
+          "full_name": "Farhan Menon",
+          "department_name": "Electronics & Communication",
+          "posts_authored": 4
+        },
+        {
+          "student_id": 57,
+          "full_name": "Vidya Gupta",
+          "department_name": "Humanities & Design",
+          "posts_authored": 4
+        },
+        {
+          "student_id": 43,
+          "full_name": "Lakshmi Bhat",
+          "department_name": "Civil Engineering",
+          "posts_authored": 3
+        },
+        {
+          "student_id": 9,
+          "full_name": "Tanvi Verma",
+          "department_name": "Computer Science",
+          "posts_authored": 3
+        },
+        {
+          "student_id": 19,
+          "full_name": "Ishaan Rao",
+          "department_name": "Electronics & Communication",
+          "posts_authored": 3
+        },
+        {
+          "student_id": 27,
+          "full_name": "Aarav Pillai",
+          "department_name": "Electronics & Communication",
+          "posts_authored": 3
+        },
+        {
+          "student_id": 56,
+          "full_name": "Ananya Reddy",
+          "department_name": "Humanities & Design",
+          "posts_authored": 3
+        },
+        {
+          "student_id": 60,
+          "full_name": "Varun Reddy",
+          "department_name": "Humanities & Design",
+          "posts_authored": 3
+        },
+        {
+          "student_id": 37,
+          "full_name": "Lakshmi Chatterjee",
+          "department_name": "Mechanical Engineering",
+          "posts_authored": 3
+        },
+        {
+          "student_id": 42,
+          "full_name": "Tarun Bose",
+          "department_name": "Civil Engineering",
+          "posts_authored": 2
+        },
+        {
+          "student_id": 45,
+          "full_name": "Bhavana Malhotra",
+          "department_name": "Civil Engineering",
+          "posts_authored": 2
+        },
+        {
+          "student_id": 4,
+          "full_name": "Farhan Verma",
+          "department_name": "Computer Science",
+          "posts_authored": 2
+        },
+        {
+          "student_id": 6,
+          "full_name": "Aarav Verma",
+          "department_name": "Computer Science",
+          "posts_authored": 2
+        },
+        {
+          "student_id": 21,
+          "full_name": "Pallavi Bose",
+          "department_name": "Electronics & Communication",
+          "posts_authored": 2
+        },
+        {
+          "student_id": 22,
+          "full_name": "Sana Iyer",
+          "department_name": "Electronics & Communication",
+          "posts_authored": 2
+        },
+        {
+          "student_id": 23,
+          "full_name": "Rhea Menon",
+          "department_name": "Electronics & Communication",
+          "posts_authored": 2
+        },
+        {
+          "student_id": 36,
+          "full_name": "Akash Iyer",
+          "department_name": "Mechanical Engineering",
+          "posts_authored": 2
+        },
+        {
+          "student_id": 38,
+          "full_name": "Dev Sharma",
+          "department_name": "Mechanical Engineering",
+          "posts_authored": 2
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Q8: Open Teams Requiring Python, SQL, or React",
+      "concept": "IN Subquery",
+      "sql": "SELECT tp.team_post_id, tp.title, tp.event_name, tp.event_date, tp.team_size\nFROM team_posts tp\nWHERE tp.status = 'open'\n  AND tp.team_post_id IN (\n    SELECT tps.team_post_id FROM team_post_skills tps\n    INNER JOIN skills s ON s.skill_id = tps.skill_id\n    WHERE s.name IN ('Python', 'SQL', 'React')\n  )\nORDER BY tp.event_date ASC",
+      "rows": [
+        {
+          "team_post_id": 1,
+          "title": "Team Campus #1",
+          "event_name": "Campus Hack 2026",
+          "event_date": "2026-12-28",
+          "team_size": 4
+        },
+        {
+          "team_post_id": 8,
+          "title": "Team EcoTech #8",
+          "event_name": "EcoTech Sustainability Challenge",
+          "event_date": "2027-01-15",
+          "team_size": 5
+        },
+        {
+          "team_post_id": 20,
+          "title": "Team EcoTech #20",
+          "event_name": "EcoTech Sustainability Challenge",
+          "event_date": "2027-01-15",
+          "team_size": 3
+        },
+        {
+          "team_post_id": 16,
+          "title": "Team Open #16",
+          "event_name": "Open Data Datathon",
+          "event_date": "2027-02-08",
+          "team_size": 5
+        },
+        {
+          "team_post_id": 6,
+          "title": "Team Smart #6",
+          "event_name": "Smart Campus Ideathon",
+          "event_date": "2027-03-05",
+          "team_size": 4
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Q9: Skill Posts with Confirmed Requests",
+      "concept": "EXISTS Correlated Predicate",
+      "sql": "SELECT sp.post_id, sp.title, sp.post_type, sc.name AS category_name\nFROM skill_posts sp\nINNER JOIN skill_categories sc ON sc.category_id = sp.category_id\nWHERE EXISTS (\n  SELECT 1 FROM skill_requests sr WHERE sr.post_id = sp.post_id AND sr.status = 'confirmed'\n)\nORDER BY sp.post_id\nLIMIT 20",
+      "rows": [
+        {
+          "post_id": 2,
+          "title": "Starter Bootcamp: C Programming",
+          "post_type": "teach",
+          "category_name": "Embedded & IoT"
+        },
+        {
+          "post_id": 4,
+          "title": "1-on-1 Coaching: C Programming",
+          "post_type": "teach",
+          "category_name": "Embedded & IoT"
+        },
+        {
+          "post_id": 5,
+          "title": "Peer Workshop: Cloud Deployment",
+          "post_type": "teach",
+          "category_name": "Cloud & DevOps"
+        },
+        {
+          "post_id": 6,
+          "title": "Hands-on Guide to Node.js",
+          "post_type": "teach",
+          "category_name": "Web Development"
+        },
+        {
+          "post_id": 7,
+          "title": "Starter Bootcamp: JavaScript",
+          "post_type": "teach",
+          "category_name": "Web Development"
+        },
+        {
+          "post_id": 15,
+          "title": "Hands-on Guide to Wireframing",
+          "post_type": "teach",
+          "category_name": "UI/UX & Design"
+        },
+        {
+          "post_id": 21,
+          "title": "Hands-on Guide to Data Visualization",
+          "post_type": "teach",
+          "category_name": "Data & AI"
+        },
+        {
+          "post_id": 22,
+          "title": "Hands-on Guide to User Research",
+          "post_type": "teach",
+          "category_name": "UI/UX & Design"
+        },
+        {
+          "post_id": 23,
+          "title": "Starter Bootcamp: User Research",
+          "post_type": "teach",
+          "category_name": "UI/UX & Design"
+        },
+        {
+          "post_id": 24,
+          "title": "Beginner Help Needed: Linux",
+          "post_type": "learn",
+          "category_name": "Cloud & DevOps"
+        },
+        {
+          "post_id": 25,
+          "title": "Peer Workshop: JavaScript",
+          "post_type": "teach",
+          "category_name": "Web Development"
+        },
+        {
+          "post_id": 26,
+          "title": "Peer Workshop: Graph Algorithms",
+          "post_type": "teach",
+          "category_name": "Competitive Coding"
+        },
+        {
+          "post_id": 31,
+          "title": "Peer Workshop: User Research",
+          "post_type": "teach",
+          "category_name": "UI/UX & Design"
+        },
+        {
+          "post_id": 32,
+          "title": "Need Study Buddy for Machine Learning",
+          "post_type": "learn",
+          "category_name": "Data & AI"
+        },
+        {
+          "post_id": 33,
+          "title": "1-on-1 Coaching: Graph Algorithms",
+          "post_type": "teach",
+          "category_name": "Competitive Coding"
+        },
+        {
+          "post_id": 34,
+          "title": "Project Prep: HTML & CSS",
+          "post_type": "learn",
+          "category_name": "Web Development"
+        },
+        {
+          "post_id": 36,
+          "title": "Need Study Buddy for Pandas",
+          "post_type": "learn",
+          "category_name": "Data & AI"
+        },
+        {
+          "post_id": 39,
+          "title": "Hands-on Guide to Git & GitHub",
+          "post_type": "teach",
+          "category_name": "Cloud & DevOps"
+        },
+        {
+          "post_id": 40,
+          "title": "Peer Workshop: MATLAB",
+          "post_type": "teach",
+          "category_name": "CAD & Hardware"
+        },
+        {
+          "post_id": 41,
+          "title": "Peer Workshop: JavaScript",
+          "post_type": "teach",
+          "category_name": "Web Development"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Q10: Open Learn Posts with Zero Confirmed Mentors",
+      "concept": "NOT EXISTS Anti-Join",
+      "sql": "SELECT sp.post_id, sp.title, sc.name AS category_name, st.full_name AS learner_name, sp.created_at\nFROM skill_posts sp\nINNER JOIN skill_categories sc ON sc.category_id = sp.category_id\nINNER JOIN students st ON st.student_id = sp.author_id\nWHERE sp.post_type = 'learn' AND sp.status = 'open'\n  AND NOT EXISTS (\n    SELECT 1 FROM skill_requests sr WHERE sr.post_id = sp.post_id AND sr.status = 'confirmed'\n  )\nORDER BY sp.created_at DESC",
+      "rows": [
+        {
+          "post_id": 12,
+          "title": "Project Prep: Git & GitHub",
+          "category_name": "Cloud & DevOps",
+          "learner_name": "Rhea Menon",
+          "created_at": "2026-12-26 12:27:00"
+        },
+        {
+          "post_id": 27,
+          "title": "Project Prep: Data Visualization",
+          "category_name": "Data & AI",
+          "learner_name": "Rahul Reddy",
+          "created_at": "2026-12-19 12:04:00"
+        },
+        {
+          "post_id": 1,
+          "title": "Looking to Learn SQL",
+          "category_name": "Data & AI",
+          "learner_name": "Farhan Das",
+          "created_at": "2026-12-09 16:59:00"
+        },
+        {
+          "post_id": 44,
+          "title": "Looking to Learn CI/CD",
+          "category_name": "Cloud & DevOps",
+          "learner_name": "Lakshmi Chatterjee",
+          "created_at": "2026-12-08 17:23:00"
+        },
+        {
+          "post_id": 61,
+          "title": "Need Study Buddy for Wireframing",
+          "category_name": "UI/UX & Design",
+          "learner_name": "Sana Rao",
+          "created_at": "2026-12-07 14:29:00"
+        },
+        {
+          "post_id": 80,
+          "title": "Beginner Help Needed: PCB Design",
+          "category_name": "CAD & Hardware",
+          "learner_name": "Rhea Menon",
+          "created_at": "2026-11-28 14:20:00"
+        },
+        {
+          "post_id": 13,
+          "title": "Beginner Help Needed: Cloud Deployment",
+          "category_name": "Cloud & DevOps",
+          "learner_name": "Vidya Gupta",
+          "created_at": "2026-11-25 14:59:00"
+        },
+        {
+          "post_id": 20,
+          "title": "Need Study Buddy for Git & GitHub",
+          "category_name": "Cloud & DevOps",
+          "learner_name": "Farhan Menon",
+          "created_at": "2026-11-02 20:34:00"
+        },
+        {
+          "post_id": 16,
+          "title": "Beginner Help Needed: Graph Algorithms",
+          "category_name": "Competitive Coding",
+          "learner_name": "Lakshmi Bhat",
+          "created_at": "2026-10-26 10:09:00"
+        },
+        {
+          "post_id": 47,
+          "title": "Need Study Buddy for SQL",
+          "category_name": "Data & AI",
+          "learner_name": "Arjun Chatterjee",
+          "created_at": "2026-10-14 12:43:00"
+        },
+        {
+          "post_id": 60,
+          "title": "Need Study Buddy for Presentation Skills",
+          "category_name": "Research & Writing",
+          "learner_name": "Arjun Kulkarni",
+          "created_at": "2026-10-07 18:05:00"
+        },
+        {
+          "post_id": 57,
+          "title": "Looking to Learn CI/CD",
+          "category_name": "Cloud & DevOps",
+          "learner_name": "Lakshmi Chatterjee",
+          "created_at": "2026-10-07 12:39:00"
+        },
+        {
+          "post_id": 58,
+          "title": "Beginner Help Needed: Sensor Interfacing",
+          "category_name": "Embedded & IoT",
+          "learner_name": "Varun Reddy",
+          "created_at": "2026-10-04 20:18:00"
+        },
+        {
+          "post_id": 69,
+          "title": "Project Prep: User Research",
+          "category_name": "UI/UX & Design",
+          "learner_name": "Priya Pillai",
+          "created_at": "2026-10-03 16:35:00"
+        },
+        {
+          "post_id": 18,
+          "title": "Need Study Buddy for Cloud Deployment",
+          "category_name": "Cloud & DevOps",
+          "learner_name": "Tarun Bose",
+          "created_at": "2026-10-02 20:24:00"
+        },
+        {
+          "post_id": 63,
+          "title": "Beginner Help Needed: CI/CD",
+          "category_name": "Cloud & DevOps",
+          "learner_name": "Uday Verma",
+          "created_at": "2026-09-23 15:38:00"
+        },
+        {
+          "post_id": 78,
+          "title": "Project Prep: Linux",
+          "category_name": "Cloud & DevOps",
+          "learner_name": "Farhan Das",
+          "created_at": "2026-09-20 14:37:00"
+        },
+        {
+          "post_id": 54,
+          "title": "Looking to Learn Sensor Interfacing",
+          "category_name": "Embedded & IoT",
+          "learner_name": "Bhavana Malhotra",
+          "created_at": "2026-09-20 12:10:00"
+        },
+        {
+          "post_id": 9,
+          "title": "Looking to Learn System Design",
+          "category_name": "Competitive Coding",
+          "learner_name": "Dev Sharma",
+          "created_at": "2026-09-17 10:43:00"
+        },
+        {
+          "post_id": 19,
+          "title": "Project Prep: React",
+          "category_name": "Web Development",
+          "learner_name": "Manav Reddy",
+          "created_at": "2026-09-06 10:47:00"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Q11: Department Counts via Correlated Subqueries",
+      "concept": "Correlated Subquery in SELECT",
+      "sql": "SELECT d.department_id, d.name AS department_name,\n  (SELECT COUNT(*) FROM students s WHERE s.department_id = d.department_id) AS student_count,\n  (SELECT COUNT(*) FROM skill_posts sp INNER JOIN students s ON s.student_id = sp.author_id WHERE s.department_id = d.department_id) AS total_skill_posts\nFROM departments d\nORDER BY total_skill_posts DESC",
+      "rows": [
+        {
+          "department_id": 1,
+          "department_name": "Computer Science",
+          "student_count": 18,
+          "total_skill_posts": 23
+        },
+        {
+          "department_id": 2,
+          "department_name": "Electronics & Communication",
+          "student_count": 11,
+          "total_skill_posts": 23
+        },
+        {
+          "department_id": 6,
+          "department_name": "Humanities & Design",
+          "student_count": 5,
+          "total_skill_posts": 12
+        },
+        {
+          "department_id": 3,
+          "department_name": "Mechanical Engineering",
+          "student_count": 10,
+          "total_skill_posts": 10
+        },
+        {
+          "department_id": 4,
+          "department_name": "Civil Engineering",
+          "student_count": 8,
+          "total_skill_posts": 9
+        },
+        {
+          "department_id": 5,
+          "department_name": "Biotechnology",
+          "student_count": 7,
+          "total_skill_posts": 3
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Q12: Category Confirmation Rate via Derived Table",
+      "concept": "Derived Table in FROM",
+      "sql": "SELECT cat_stats.category_name, cat_stats.total_requests, cat_stats.confirmed_requests,\n  ROUND(100.0 * cat_stats.confirmed_requests / NULLIF(cat_stats.total_requests, 0), 1) AS confirm_pct\nFROM (\n  SELECT sc.name AS category_name, COUNT(sr.request_id) AS total_requests,\n    SUM(CASE WHEN sr.status = 'confirmed' THEN 1 ELSE 0 END) AS confirmed_requests\n  FROM skill_categories sc\n  LEFT JOIN skill_posts sp ON sp.category_id = sc.category_id\n  LEFT JOIN skill_requests sr ON sr.post_id = sp.post_id\n  GROUP BY sc.category_id, sc.name\n) AS cat_stats\nORDER BY confirm_pct DESC",
+      "rows": [
+        {
+          "category_name": "Competitive Coding",
+          "total_requests": 17,
+          "confirmed_requests": "10",
+          "confirm_pct": "58.8"
+        },
+        {
+          "category_name": "CAD & Hardware",
+          "total_requests": 14,
+          "confirmed_requests": "8",
+          "confirm_pct": "57.1"
+        },
+        {
+          "category_name": "Embedded & IoT",
+          "total_requests": 17,
+          "confirmed_requests": "8",
+          "confirm_pct": "47.1"
+        },
+        {
+          "category_name": "Web Development",
+          "total_requests": 28,
+          "confirmed_requests": "13",
+          "confirm_pct": "46.4"
+        },
+        {
+          "category_name": "UI/UX & Design",
+          "total_requests": 24,
+          "confirmed_requests": "9",
+          "confirm_pct": "37.5"
+        },
+        {
+          "category_name": "Data & AI",
+          "total_requests": 18,
+          "confirmed_requests": "6",
+          "confirm_pct": "33.3"
+        },
+        {
+          "category_name": "Research & Writing",
+          "total_requests": 3,
+          "confirmed_requests": "1",
+          "confirm_pct": "33.3"
+        },
+        {
+          "category_name": "Cloud & DevOps",
+          "total_requests": 23,
+          "confirmed_requests": "6",
+          "confirm_pct": "26.1"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Q13: Top Skills Ranked Across Posts & Teams",
+      "concept": "CTE (WITH) + ROW_NUMBER() + RANK()",
+      "sql": "WITH skill_usage AS (\n  SELECT s.skill_id, s.name AS skill_name,\n    COUNT(DISTINCT sps.post_id) AS skill_post_count,\n    COUNT(DISTINCT tps.team_post_id) AS team_post_count,\n    (COUNT(DISTINCT sps.post_id) + COUNT(DISTINCT tps.team_post_id)) AS total_mentions\n  FROM skills s\n  LEFT JOIN skill_post_skills sps ON sps.skill_id = s.skill_id\n  LEFT JOIN team_post_skills tps ON tps.skill_id = s.skill_id\n  GROUP BY s.skill_id, s.name\n)\nSELECT ROW_NUMBER() OVER (ORDER BY total_mentions DESC, skill_name ASC) AS row_num,\n  RANK() OVER (ORDER BY total_mentions DESC) AS usage_rank,\n  skill_name, skill_post_count, team_post_count, total_mentions\nFROM skill_usage\nORDER BY total_mentions DESC, skill_name ASC\nLIMIT 15",
+      "rows": [
+        {
+          "row_num": 1,
+          "usage_rank": 1,
+          "skill_name": "Cloud Deployment",
+          "skill_post_count": 10,
+          "team_post_count": 1,
+          "total_mentions": 11
+        },
+        {
+          "row_num": 2,
+          "usage_rank": 2,
+          "skill_name": "Git & GitHub",
+          "skill_post_count": 9,
+          "team_post_count": 1,
+          "total_mentions": 10
+        },
+        {
+          "row_num": 3,
+          "usage_rank": 2,
+          "skill_name": "JavaScript",
+          "skill_post_count": 8,
+          "team_post_count": 2,
+          "total_mentions": 10
+        },
+        {
+          "row_num": 4,
+          "usage_rank": 4,
+          "skill_name": "CI/CD",
+          "skill_post_count": 8,
+          "team_post_count": 1,
+          "total_mentions": 9
+        },
+        {
+          "row_num": 5,
+          "usage_rank": 4,
+          "skill_name": "Node.js",
+          "skill_post_count": 6,
+          "team_post_count": 3,
+          "total_mentions": 9
+        },
+        {
+          "row_num": 6,
+          "usage_rank": 4,
+          "skill_name": "React",
+          "skill_post_count": 7,
+          "team_post_count": 2,
+          "total_mentions": 9
+        },
+        {
+          "row_num": 7,
+          "usage_rank": 4,
+          "skill_name": "SQL",
+          "skill_post_count": 5,
+          "team_post_count": 4,
+          "total_mentions": 9
+        },
+        {
+          "row_num": 8,
+          "usage_rank": 8,
+          "skill_name": "Accessibility",
+          "skill_post_count": 6,
+          "team_post_count": 2,
+          "total_mentions": 8
+        },
+        {
+          "row_num": 9,
+          "usage_rank": 8,
+          "skill_name": "Graph Algorithms",
+          "skill_post_count": 6,
+          "team_post_count": 2,
+          "total_mentions": 8
+        },
+        {
+          "row_num": 10,
+          "usage_rank": 8,
+          "skill_name": "HTML & CSS",
+          "skill_post_count": 7,
+          "team_post_count": 1,
+          "total_mentions": 8
+        },
+        {
+          "row_num": 11,
+          "usage_rank": 8,
+          "skill_name": "Machine Learning",
+          "skill_post_count": 4,
+          "team_post_count": 4,
+          "total_mentions": 8
+        },
+        {
+          "row_num": 12,
+          "usage_rank": 8,
+          "skill_name": "User Research",
+          "skill_post_count": 7,
+          "team_post_count": 1,
+          "total_mentions": 8
+        },
+        {
+          "row_num": 13,
+          "usage_rank": 13,
+          "skill_name": "Pandas",
+          "skill_post_count": 5,
+          "team_post_count": 2,
+          "total_mentions": 7
+        },
+        {
+          "row_num": 14,
+          "usage_rank": 14,
+          "skill_name": "Data Visualization",
+          "skill_post_count": 5,
+          "team_post_count": 1,
+          "total_mentions": 6
+        },
+        {
+          "row_num": 15,
+          "usage_rank": 14,
+          "skill_name": "Linux",
+          "skill_post_count": 5,
+          "team_post_count": 1,
+          "total_mentions": 6
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Q14: Cumulative Completed Session Hours by Month",
+      "concept": "Window Running SUM() OVER + DATE_FORMAT",
+      "sql": "WITH monthly_hours AS (\n  SELECT DATE_FORMAT(ss.start_at, '%Y-%m') AS session_month,\n    ROUND(SUM(TIMESTAMPDIFF(MINUTE, ss.start_at, ss.end_at) / 60.0), 2) AS hours_completed\n  FROM skill_sessions ss\n  WHERE ss.status = 'completed'\n  GROUP BY DATE_FORMAT(ss.start_at, '%Y-%m')\n)\nSELECT session_month, hours_completed,\n  ROUND(SUM(hours_completed) OVER (ORDER BY session_month), 2) AS running_total_hours\nFROM monthly_hours\nORDER BY session_month",
+      "rows": [
+        {
+          "session_month": "2026-09",
+          "hours_completed": "14.00",
+          "running_total_hours": "14.00"
+        },
+        {
+          "session_month": "2026-10",
+          "hours_completed": "12.00",
+          "running_total_hours": "26.00"
+        },
+        {
+          "session_month": "2026-11",
+          "hours_completed": "13.00",
+          "running_total_hours": "39.00"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Q15: Combined Campus Activity Feed (Latest 10)",
+      "concept": "DISTINCT + UNION ALL + ORDER BY + LIMIT",
+      "sql": "SELECT DISTINCT 'skill_post' AS item_type, sp.post_id AS item_id, sp.title, st.full_name AS actor_name, sp.created_at\nFROM skill_posts sp INNER JOIN students st ON st.student_id = sp.author_id\nUNION ALL\nSELECT DISTINCT 'team_post' AS item_type, tp.team_post_id AS item_id, tp.title, st.full_name AS actor_name, tp.created_at\nFROM team_posts tp INNER JOIN students st ON st.student_id = tp.host_id\nORDER BY created_at DESC\nLIMIT 10",
+      "rows": [
+        {
+          "item_type": "team_post",
+          "item_id": 24,
+          "title": "Team Smart #24",
+          "actor_name": "Tarun Bose",
+          "created_at": "2027-02-18 00:00:00"
+        },
+        {
+          "item_type": "team_post",
+          "item_id": 12,
+          "title": "Team Smart #12",
+          "actor_name": "Ananya Deshmukh",
+          "created_at": "2027-02-13 00:00:00"
+        },
+        {
+          "item_type": "team_post",
+          "item_id": 18,
+          "title": "Team Smart #18",
+          "actor_name": "Lakshmi Chatterjee",
+          "created_at": "2027-02-13 00:00:00"
+        },
+        {
+          "item_type": "team_post",
+          "item_id": 6,
+          "title": "Team Smart #6",
+          "actor_name": "Deepika Rao",
+          "created_at": "2027-02-12 00:00:00"
+        },
+        {
+          "item_type": "team_post",
+          "item_id": 23,
+          "title": "Team Design #23",
+          "actor_name": "Meera Chatterjee",
+          "created_at": "2027-02-04 00:00:00"
+        },
+        {
+          "item_type": "team_post",
+          "item_id": 17,
+          "title": "Team Design #17",
+          "actor_name": "Farhan Verma",
+          "created_at": "2027-02-01 00:00:00"
+        },
+        {
+          "item_type": "team_post",
+          "item_id": 11,
+          "title": "Team Design #11",
+          "actor_name": "Pranav Verma",
+          "created_at": "2027-02-01 00:00:00"
+        },
+        {
+          "item_type": "team_post",
+          "item_id": 5,
+          "title": "Team Design #5",
+          "actor_name": "Deepika Deshmukh",
+          "created_at": "2027-02-01 00:00:00"
+        },
+        {
+          "item_type": "team_post",
+          "item_id": 22,
+          "title": "Team Open #22",
+          "actor_name": "Meera Menon",
+          "created_at": "2027-01-25 00:00:00"
+        },
+        {
+          "item_type": "team_post",
+          "item_id": 4,
+          "title": "Team Open #4",
+          "actor_name": "Manav Pillai",
+          "created_at": "2027-01-16 00:00:00"
+        }
+      ]
+    }
+  ]
+}
