@@ -47,3 +47,15 @@ tmp/
 Downloaded packs/
 campus-connect-dashboard-react-vite/
 /profile/
+
+# Java / Maven & Python Docs Tooling
+target/
+**/target/
+*.class
+*.jar
+*.war
+**/application-local.properties
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/

@@ -1,0 +1,16 @@
+# Java & OOP Concepts Mapping (`docs/CONCEPTS.md`)
+
+Quick reference for the project report and viva, mapping each Java concept to its exact implementation.
+
+| # | Concept | Where Demonstrated | Notes |
+|---|---------|--------------------|-------|
+| 1 | **Classes, Objects & Encapsulation** | `model/Post.java`, `model/Student.java`, `model/SkillSession.java` | Private fields, getters/setters, constructor validation (`IllegalArgumentException` on invalid lengths/ranges), unmodifiable `Set` views. |
+| 2 | **Inheritance & Abstract Classes** | `model/Post.java` -> `model/SkillPost.java`, `model/TeamPost.java` | `Post` defines shared fields (`id`, `authorId`, `title`, `description`, `status`, `createdAt`), `isOpen()`, and abstract `getSummary()` overridden polymorphically by `SkillPost` and `TeamPost`. |
+| 3 | **Interfaces & Polymorphism** | `dao/Repository.java`, `dao/Searchable.java` | Generic CRUD contract `Repository<T, ID>` implemented by `StudentDao`, `SkillPostDao`, `SkillRequestDao`, `SkillSessionDao`, `TeamPostDao`; `Searchable<T>` implemented by searchable DAOs. |
+| 4 | **Collections & Generics** | `model/Page.java`, `model/SkillPost.java`, `service/DashboardService.java` | Generic `Page<T>` pagination wrapper; `List`, `Set` (`LinkedHashSet` for skill IDs), and `Map` (`LinkedHashMap` for ordered category counts). |
+| 5 | **Streams & Lambdas** | `service/DashboardService.java`, `service/SkillRequestService.java`, `model/enums/YearOfStudy.java`, `web/GlobalExceptionHandler.java` | `stream()`, `filter()`, `flatMap()`, `Collectors.groupingBy()`, `Collectors.counting()`, `sorted()`, `mapToDouble().average()` to compute all 3 Dashboard statistics in Java. |
+| 6 | **Custom Exceptions & Resource Management** | `exception/BusinessRuleException.java` (+ `SelfRequestException`, `PendingRequestLimitException`, `TeamFullException`, `ResourceNotFoundException`, `DuplicateResourceException`), `service/SkillPostService.java`, `dao/StudentDao.java` | Custom exception hierarchy mapped to JSON by `GlobalExceptionHandler`; `try-with-resources` in all JDBC DAOs; explicit `try / catch / finally` with `setAutoCommit(false)`, `commit()`, and `rollback()` in `SkillPostService` and `TeamPostService`. |
+| 7 | **Enums** | `model/enums/YearOfStudy.java`, `PostStatus.java`, `PostType.java`, `RequestStatus.java`, `SessionStatus.java`, `TeamMemberStatus.java` | Type-safe status and academic year enums with `dbValue` mapping and `fromDbValue(...)` lookup methods. |
+| 8 | **Packages & Layered Design** | `com.campusconnect.{model, exception, dao, service, web, task, db, config}` | Clean separation: controllers delegate to services, services enforce business rules and transactions, DAOs execute plain JDBC SQL, models hold domain state. |
+| 9 | **Multithreading** | `task/TeamExpirationScheduler.java` | Uses `Executors.newSingleThreadScheduledExecutor` (`ScheduledExecutorService`) with a daemon thread to periodically close expired `team_posts` whose `apply_by` date has passed. |
+| 10 | **Java Time API** | `model/Post.java`, `model/TeamPost.java`, `model/SkillSession.java`, `dao/TeamPostDao.java`, `dao/SkillSessionDao.java` | Uses `LocalDate` (`eventDate`, `applyBy`, `isExpired(LocalDate)`) and `LocalDateTime` (`createdAt`, `startAt`, `endAt`) converted cleanly to/from `java.sql.Date` and `java.sql.Timestamp`. |

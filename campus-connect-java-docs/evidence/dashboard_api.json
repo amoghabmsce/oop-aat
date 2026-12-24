@@ -1,0 +1,39 @@
+{
+  "stats": {
+    "studentCount": 59,
+    "skillPostCount": 80,
+    "requestCount": 144,
+    "sessionCount": 0,
+    "teamPostCount": 18,
+    "topRequestedSkills": [
+      {
+        "HTML & CSS": 33
+      },
+      {
+        "Figma": 27
+      },
+      {
+        "Technical Writing": 27
+      },
+      {
+        "Java": 26
+      },
+      {
+        "Data Structures": 25
+      }
+    ],
+    "requestsPerCategory": {
+      "Data & AI": 31,
+      "Competitive Coding": 31,
+      "Web Development": 30,
+      "CAD & Hardware": 14,
+      "Research & Writing": 13,
+      "Cloud & DevOps": 10,
+      "Embedded & IoT": 9,
+      "UI/UX & Design": 6
+    },
+    "averageTeamFillPercent": 69.9
+  },
+  "showSql": true,
+  "lastSql": "SELECT tp.team_post_id, tp.host_id, tp.title, tp.event_name, tp.event_date,\n       tp.event_location, tp.description, tp.team_size, tp.apply_by, tp.status, tp.created_at,\n       s.full_name AS host_name,\n       (SELECT COUNT(*) FROM team_members tm\n        WHERE tm.team_post_id = tp.team_post_id AND tm.status = 'member') AS admitted_count\nFROM team_posts tp\nJOIN students s ON s.student_id = tp.host_id\nORDER BY tp.event_date ASC\n"
+}
